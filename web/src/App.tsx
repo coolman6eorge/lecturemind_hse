@@ -4,7 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   CalendarDays,
-  Check,
+  GraduationCap,
   ChevronRight,
   CirclePlus,
   FolderOpen,
@@ -19,9 +19,7 @@ import {
 import {
   api,
   Context,
-  date,
   Dialog,
-  Empty,
   message,
   useApp,
   type Course,
@@ -34,7 +32,8 @@ import {
 } from "./core";
 import { Lessons, Materials, Reader } from "./Library";
 import { InboxPage } from "./Imports";
-import { Tasks, pending, conflict } from "./Tasks";
+import { Examples } from "./Examples";
+import { Tasks, DeadlineCalendar, pending, conflict } from "./Tasks";
 import { Questions } from "./Questions";
 
 const pages = {
@@ -192,7 +191,7 @@ function Login({ enter }: { enter: (u: User) => void }) {
           </button>
           {demo && <small>Учебный стенд · student / student-demo</small>}
           <small>
-            <LockKeyhole size={14} /> Локальная обработка данных
+            <LockKeyhole size={14} /> По умолчанию данные остаются на устройстве
           </small>
         </form>
       </div>
@@ -201,15 +200,6 @@ function Login({ enter }: { enter: (u: User) => void }) {
 }
 function Overview() {
   const { course, tasks, lessons, sources, go } = useApp();
-  const deadlines = tasks
-    .filter((t) => t.deadline)
-    .sort((a, b) => a.deadline!.localeCompare(b.deadline!));
-  const today = new Date().toLocaleDateString("sv-SE", {
-    timeZone: course.timezone,
-  });
-  const [past, setPast] = useState(false);
-  const upcoming = deadlines.filter((t) => t.deadline! >= today);
-  const list = past ? deadlines : upcoming;
   return (
     <>
       <section className="hero">
@@ -251,49 +241,7 @@ function Overview() {
           ),
         )}
       </div>
-      <section className="box">
-        <div className="between">
-          <h2>{past ? "Все сроки" : "Ближайшие сроки"}</h2>
-          <button className="link" onClick={() => setPast(!past)}>
-            {past ? "Ближайшие" : "Весь семестр"}
-          </button>
-        </div>
-        {list.length ? (
-          list.map((t) => (
-            <button
-              key={t.id}
-              className="line between"
-              onClick={() => go("Задания")}
-            >
-              <span className="row">
-                <Check size={17} />
-                {t.title}
-              </span>
-              <b>{date(t.deadline, true)}</b>
-            </button>
-          ))
-        ) : (
-          <Empty>
-            {deadlines.length
-              ? "Впереди нет сроков. Доступны прошлые события за семестр."
-              : "Подтверждённые даты появятся здесь"}
-          </Empty>
-        )}
-      </section>
-      {tasks.some((t) => !t.deadline) && (
-        <section className="box">
-          <h2>Пока без даты</h2>
-          <div className="row">
-            {tasks
-              .filter((t) => !t.deadline)
-              .map((t) => (
-                <button key={t.id} onClick={() => go("Задания", 3)}>
-                  {t.title}
-                </button>
-              ))}
-          </div>
-        </section>
-      )}
+      <DeadlineCalendar />
     </>
   );
 }
@@ -325,6 +273,7 @@ async function all<T>(url: string) {
 function Workspace({ user, logout }: { user: User; logout: () => void }) {
   const [courses, setCourses] = useState<Course[]>([]),
     [data, setData] = useState<Data>(),
+    [examples, showExamples] = useState(false),
     [newCourse, create] = useState(false);
   const [panel, open] = useState<Panel | null>(null),
     [selected, select] = useState<number[]>([]);
@@ -340,7 +289,8 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
   function visit(cid: number, page: Page = "Обзор", id = 0) {
     location.hash = [cid, page, id].join("/");
   }
-  const cid = courses.find((c) => c.id === where.cid)?.id || courses[0]?.id;
+  const cid =
+    courses.find((c) => c.id === where.cid)?.id || courses.at(-1)?.id || 0;
   const go = (page: Page, id = 0) => visit(cid, page, id);
   useEffect(() => {
     function change() {
@@ -452,6 +402,12 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
             </button>
           ))}
         </nav>
+        {user.demo && (
+          <button className="exampleLink" onClick={() => showExamples(true)}>
+            <GraduationCap size={19} />
+            Примеры предметов
+          </button>
+        )}
         <div className="account">
           <span className="avatar">{user.login[0].toUpperCase()}</span>
           <div>
@@ -478,7 +434,7 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
           <h1>{where.page}</h1>
           <small>
             <span className="dot" />
-            {user.ai ? "Локальные модели" : "Базовый режим"}
+            {user.ai ? "Локальный индекс" : "Базовый режим"}
           </small>
         </div>
         {!newCourse && !panel && noticeBox}
@@ -489,10 +445,17 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
               <p>
                 В нём будут храниться материалы, задания и история вопросов.
               </p>
-              <button onClick={() => create(true)}>
-                <Plus size={18} />
-                Создать курс
-              </button>
+              <div className="row">
+                <button onClick={() => create(true)}>
+                  <Plus size={18} />
+                  Создать курс
+                </button>
+                {user.demo && (
+                  <button className="ghost" onClick={() => showExamples(true)}>
+                    Выбрать пример
+                  </button>
+                )}
+              </div>
             </div>
             <Illustration />
           </div>
@@ -515,6 +478,14 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
               revision,
             }}
           >
+            {processing && where.page === "Задания" && (
+              <div role="status" className="between">
+                <p>Обрабатываем материалы. Найденные задания появятся здесь.</p>
+                <button className="link" onClick={() => go("Материалы")}>
+                  Ход обработки
+                </button>
+              </div>
+            )}
             {where.page === "Обзор" ? (
               <Overview />
             ) : where.page === "Занятия" ? (
@@ -536,6 +507,17 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
           </Context.Provider>
         )}
       </main>
+      {examples && (
+        <Examples
+          close={() => showExamples(false)}
+          onOpen={async (id) => {
+            setCourses(await all<Course>("/courses"));
+            refresh();
+            showExamples(false);
+            visit(id, "Задания");
+          }}
+        />
+      )}
       {newCourse && (
         <Dialog close={() => create(false)} title="Новый курс">
           <form
@@ -550,14 +532,14 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
                 name="name"
                 required
                 maxLength={100}
-                placeholder="Промышленное программирование"
+                placeholder="Например, Алгоритмы"
               />
             </label>
             <label>
               Семестр
               <input
                 name="semester"
-                defaultValue="Осень 2026"
+                defaultValue="Зима 2026/27"
                 maxLength={80}
                 required
               />

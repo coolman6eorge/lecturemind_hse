@@ -20,3 +20,6 @@
 !web/vite.config.ts
 !web/tests/
 !web/tests/**
+!examples/
+!examples/ru/
+!examples/ru/**

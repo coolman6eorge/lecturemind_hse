@@ -61,6 +61,9 @@ def upload(paths):
     nav("Занятия")
     page.locator("#files").set_input_files(paths)
     button("Загрузить").wait_for()
+    if any(p.suffix == ".mp4" for p in paths):
+        # Историческая регрессия AT-008 использует англоязычную дорожку.
+        page.get_by_label("Язык записи").select_option("en")
     if len(paths) >= 13:
         snap("preview")
     with page.expect_response(lambda r: r.url.endswith("/complete"), timeout=120000) as sent:

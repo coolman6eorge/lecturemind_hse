@@ -14,6 +14,8 @@ DOMAIN = {
     "retrieval",
     "materials",
     "ai",
+    "openrouter",
+    "examples",
 }
 
 

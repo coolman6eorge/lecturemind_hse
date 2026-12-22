@@ -1,20 +1,23 @@
 """US-007/011. Ограничение выборки, слияние рангов и проверка опорных фраз."""
 
 import re
+from collections.abc import Callable
 from datetime import date
+from functools import partial
 from typing import Literal
 
 from fastapi import APIRouter
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from . import ai, domain
+from . import ai, domain, openrouter
 from .auth import User
 from .db import Connection, Problem, Row, ai_on, course, encode, engine, first, need, rows
 
 router = APIRouter()
 
 
-class Question(BaseModel):
+class Question(openrouter.Settings):
+    provider: Literal["local", "openrouter"] = "local"
     question: str = Field(min_length=1, max_length=500)
     lesson_ids: list[int] | None = Field(default=None, max_length=100)
     include_general: bool = False
@@ -203,39 +206,61 @@ def fact_answer(title: str, hits: list[Row]) -> Row:
     return {"answer": answer, "status": status, "claims": claims, "warnings": []}
 
 
-def excerpts(q: Question, hits: list[Row], asking: bool, active: bool) -> Row:
+Generator = Callable[[str, dict[str, str]], list[str]]
+
+
+def generator(q: Question, active: bool, key: str | None) -> Generator | None:
+    if q.mode == "text":
+        return None
+    if q.provider == "openrouter":
+        return partial(openrouter.generate, model=q.model, key=openrouter.authorize(q, key))
+    return ai.generate if active else None
+
+
+def candidates(q: Question, hits: list[Row], timeline: bool) -> list[Row]:
+    eligible = [
+        h
+        for h in hits
+        if not domain.HEDGE.search(h["quote"])
+        and not re.search("игнорируй|ignore previous", h["quote"], re.I)
+        and (h["lex"] or h["exact"] or (h["sim"] or 0) >= 0.5)
+    ]
+    many = (
+        timeline
+        or len(q.lesson_ids or []) > 1
+        or re.search(r"\b(и|and|или|перечислите|список)\b", q.question, re.I)
+    )
+    if many:
+        return eligible
+    # Для одиночного вопроса внешний ранжировщик может выбрать из трёх совпадений.
+    return eligible[: 3 if q.provider == "openrouter" and q.mode == "hybrid" else 1]
+
+
+def model_question(q: Question) -> str:
+    if q.provider == "openrouter":
+        return q.question
+    gloss = [w for w in terms(q.question) if w.isascii() and w not in q.question.lower()]
+    return q.question + (" (" + " ".join(gloss) + ")" if gloss else "")
+
+
+def excerpts(q: Question, hits: list[Row], asking: bool, generate: Generator | None) -> Row:
     timeline = bool(re.search("менял|измен|хронолог|динамик", q.question, re.I))
     if asking:
-        hits = [
-            h
-            for h in hits
-            if not domain.HEDGE.search(h["quote"])
-            and not re.search("игнорируй|ignore previous", h["quote"], re.I)
-        ]
-        hits = [h for h in hits if h["lex"] or h["exact"] or (h["sim"] or 0) >= 0.5]
-        many = (
-            timeline
-            or len(q.lesson_ids or []) > 1
-            or re.search(r"\b(и|and|или|перечислите|список)\b", q.question, re.I)
-        )
-        if not many:
-            hits = hits[:1]
+        hits = candidates(q, hits, timeline)
     allowed = {str(h["fragment_id"]): h for h in hits[: (8 if timeline else 5)]}
     warn = []
     status = "answered"
     used_model = False
-    if asking and allowed and active:
+    if asking and allowed and generate:
         try:
-            gloss = [w for w in terms(q.question) if w.isascii() and w not in q.question.lower()]
-            prompt = q.question + (" (" + " ".join(gloss) + ")" if gloss else "")
-            chosen = ai.generate(prompt, {k: v["quote"][:180] for k, v in allowed.items()})
+            chosen = generate(model_question(q), {k: v["quote"][:180] for k, v in allowed.items()})
             if any(k not in allowed for k in chosen):
                 raise RuntimeError("Неверная ссылка")
             used_model = True
-            if chosen:
-                allowed = {k: allowed[k] for k in chosen}
-            else:
-                allowed = {}
+            allowed = {k: allowed[k] for k in chosen}
+        except openrouter.Unavailable as exc:
+            status = "degraded"
+            warn.append(f"{exc} Показаны результаты локального поиска.")
         except RuntimeError:
             status = "degraded"
             warn.append(
@@ -314,7 +339,7 @@ def evidence_answer(title: str, field: str, hits: list[Row]) -> Row:
     }
 
 
-def query(user: int, cid: int, q: Question, asking: bool) -> Row:
+def query(user: int, cid: int, q: Question, asking: bool, key: str | None = None) -> Row:
     active = ai_on and q.mode == "hybrid"
     with engine.begin() as db:
         ids, msg = scope(db, user, cid, q)
@@ -342,7 +367,10 @@ def query(user: int, cid: int, q: Question, asking: bool) -> Row:
         else:
             hits = ranked(db, ids, q.question, vector)
     if not field:
-        result = excerpts(q, hits, asking, active)
+        result = excerpts(q, hits, asking, generator(q, active, key) if asking else None)
+        if result["generated"]:
+            result["provider"] = q.provider
+            result["model"] = q.model if q.provider == "openrouter" else ai.LLM_MODEL
     if msg:
         result["warnings"].append(msg)
     if not active and q.mode == "hybrid":
@@ -379,8 +407,27 @@ def query(user: int, cid: int, q: Question, asking: bool) -> Row:
 
 
 @router.post("/courses/{cid}/questions")
-def ask(user: User, cid: int, q: Question) -> Row:
-    return query(user, cid, q, True)
+def ask(user: User, cid: int, q: Question, key: openrouter.KeyHeader = None) -> Row:
+    return query(user, cid, q, True, key)
+
+
+@router.post("/openrouter/check")
+def check_openrouter(
+    user: User, settings: openrouter.Settings, key: openrouter.KeyHeader = None
+) -> Row:
+    """Проверка выбранной модели на синтетической фразе, без обращения к курсам."""
+    token = openrouter.authorize(settings, key)
+    try:
+        selected = openrouter.generate(
+            "Какого цвета блокнот?", {"1": "Блокнот зелёный."}, model=settings.model, key=token
+        )
+    except openrouter.Unavailable as exc:
+        raise Problem(502, str(exc), "openrouter") from None
+    if selected != ["1"]:
+        raise Problem(
+            502, "Модель не выбрала контрольную цитату. Попробуйте другую модель.", "openrouter"
+        )
+    return {"ok": True, "model": settings.model}
 
 
 @router.post("/courses/{cid}/search")

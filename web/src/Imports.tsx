@@ -339,7 +339,7 @@ export function Imports({
   const { course, courses, refresh, run, error } = useApp();
   const [draft, setDraft] = useState<Draft[]>([]),
     [busy, setBusy] = useState(false),
-    [language, setLanguage] = useState("auto");
+    [language, setLanguage] = useState("ru");
   const [progress, setProgress] = useState<Record<number, number>>({});
   const [problem, warn] = useState("");
   const input = useRef<HTMLInputElement>(null),

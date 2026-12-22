@@ -38,6 +38,7 @@ COPY --from=web /frontend/dist web/dist
 COPY migrations migrations
 COPY alembic.ini .
 COPY src src
+COPY examples/ru examples/ru
 ARG VERSION=local
 LABEL org.opencontainers.image.revision=$VERSION
 ENV LM_VERSION=$VERSION

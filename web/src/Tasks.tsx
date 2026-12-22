@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DeadlineCalendar } from "./Calendar";
 import { CalendarDays, History, RefreshCw } from "lucide-react";
 import {
   api,
@@ -12,6 +13,7 @@ import {
   type Task,
   type Claim,
 } from "./core";
+export { DeadlineCalendar };
 type Log = {
   id: number;
   action: string;
@@ -204,21 +206,28 @@ function Card({ t }: { t: Task }) {
   );
 }
 export function Tasks({ initial }: { initial: number }) {
-  const { tasks, refresh } = useApp();
-  const [mode, set] = useState(initial),
-    [month, choose] = useState("");
+  const { tasks, refresh, go } = useApp();
+  const [mode, set] = useState(initial);
+  if (initial < 0) {
+    const task = tasks.find((t) => t.id === -initial);
+    return (
+      <>
+        <div className="row">
+          <button onClick={() => go("Задания", 4)}>
+            <CalendarDays size={16} />К календарю
+          </button>
+          <button className="link" onClick={() => go("Задания")}>
+            Все задания
+          </button>
+        </div>
+        {task ? <Card t={task} /> : <Empty>Задание недоступно</Empty>}
+      </>
+    );
+  }
   const filtered = tasks.filter(
-    [
-      () => true,
-      pending,
-      conflict,
-      (t: Task) => !t.deadline,
-      (t: Task) => t.deadline?.startsWith(month),
-    ][mode] || (() => true),
+    [() => true, pending, conflict, (t: Task) => !t.deadline][mode] ||
+      (() => true),
   );
-  const months = [
-    ...new Set(tasks.map((t) => t.deadline?.slice(0, 7)).filter(Boolean)),
-  ].sort();
   return (
     <>
       <div className="between">
@@ -236,28 +245,14 @@ export function Tasks({ initial }: { initial: number }) {
           Обновить
         </button>
       </div>
-      {mode === 4 && (
-        <select
-          aria-label="Месяц"
-          value={month}
-          onChange={(e) => choose(e.target.value)}
-        >
-          <option value="">Весь семестр</option>
-          {months.map((m) => (
-            <option key={m}>{m}</option>
-          ))}
-        </select>
-      )}
-      {filtered.length ? (
+      {mode === 4 ? (
+        <DeadlineCalendar onReview={() => set(1)} />
+      ) : filtered.length ? (
         filtered
           .sort((a, b) => (a.deadline || "Я").localeCompare(b.deadline || "Я"))
           .map((t) => <Card t={t} key={t.id} />)
       ) : (
-        <Empty>
-          {mode === 4
-            ? "Нет подтверждённых сроков"
-            : "Заданий в этой выборке нет"}
-        </Empty>
+        <Empty>Заданий в этой выборке нет</Empty>
       )}
     </>
   );

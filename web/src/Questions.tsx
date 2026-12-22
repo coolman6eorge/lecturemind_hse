@@ -6,6 +6,7 @@ import {
   Cite,
   Empty,
   date,
+  message,
   useApp,
   useLoad,
   type ResponseData,
@@ -18,8 +19,25 @@ function Answer({ turn }: { turn: Turn }) {
     <article className="answer">
       <div className="bubble">{turn.question}</div>
       <div className="box">
-        <Badge state={a.status} />
-        <h3>{a.answer}</h3>
+        <div className="between">
+          <Badge state={a.status} />
+          {a.generated && (
+            <small>
+              {a.provider === "openrouter"
+                ? "OpenRouter · " + a.model
+                : "Локальная модель"}
+            </small>
+          )}
+          {!a.generated &&
+            a.provider !== "openrouter" &&
+            a.status === "answered" && <small>По данным курса</small>}
+        </div>
+        <h3>
+          {a.answer.replace(
+            /(Подтверждённый срок )(\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2})?)/,
+            (_, prefix, value) => prefix + date(value, true),
+          )}
+        </h3>
         {a.claims.map((c, i) => (
           <div className="claim" key={i}>
             {c.citations.some((e) => e.quote === c.text) ? null : (
@@ -47,6 +65,42 @@ export function Questions() {
   const [chat, setChat] = useState(true),
     [busy, wait] = useState(false),
     [search, result] = useState<Turn>();
+  const [hybrid, setHybrid] = useState(true);
+  const [remote, setRemote] = useState(false);
+  const [key, setKey] = useState("");
+  const [model, setModel] = useState("openrouter/free");
+  const [agreed, agree] = useState(false);
+  const [checking, check] = useState(false);
+  const [connection, report] = useState("");
+  const external = remote && hybrid && chat;
+  const validModel =
+    /^(openrouter\/free|[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+:free)$/.test(model);
+  const validKey = /^[a-zA-Z0-9._-]{8,512}$/.test(key.trim());
+  const enabled = validKey && validModel && agreed;
+
+  function resetProvider() {
+    setRemote(false);
+    setKey("");
+    report("");
+    agree(false);
+  }
+  async function checkConnection() {
+    check(true);
+    report("");
+    try {
+      await api(
+        "/openrouter/check",
+        "POST",
+        { model, external_consent: agreed },
+        key.trim(),
+      );
+      report("Подключение работает. Модель выбрала контрольную цитату.");
+    } catch (error) {
+      report(message(error));
+    } finally {
+      check(false);
+    }
+  }
   const [scoped, restrict] = useState(!!selected.length);
   const archive = useLoad<{ id: number; question: string }[]>(
     "/courses/" + course.id + "/conversations",
@@ -58,6 +112,14 @@ export function Questions() {
   );
   const list = chat ? turns || [] : search ? [search] : [];
   function ask(form: HTMLFormElement) {
+    if (
+      busy ||
+      checking ||
+      !question.trim() ||
+      (external && !enabled) ||
+      (scoped && !selected.length)
+    )
+      return;
     run(async () => {
       const options = Object.fromEntries(new FormData(form));
       wait(true);
@@ -75,7 +137,11 @@ export function Questions() {
             topic: options.topic || undefined,
             assignment_id: Number(options.assignment) || undefined,
             include_general: !!options.general,
+            ...(external
+              ? { provider: "openrouter", model, external_consent: agreed }
+              : {}),
           },
+          external ? key.trim() : undefined,
         );
         if (chat) {
           change(response.conversation_id);
@@ -94,7 +160,13 @@ export function Questions() {
           <button aria-pressed={chat} onClick={() => setChat(true)}>
             Беседа
           </button>
-          <button aria-pressed={!chat} onClick={() => setChat(false)}>
+          <button
+            aria-pressed={!chat}
+            onClick={() => {
+              resetProvider();
+              setChat(false);
+            }}
+          >
             Поиск
           </button>
         </div>
@@ -151,11 +223,115 @@ export function Questions() {
             {selected.length === 1 ? "Эта пара" : "Выбранные занятия"} ·{" "}
             {selected.length}
           </button>
-          <select aria-label="Режим поиска" name="mode">
+          <select
+            aria-label="Режим поиска"
+            name="mode"
+            onChange={(e) => {
+              setHybrid(e.target.value === "hybrid");
+              resetProvider();
+            }}
+          >
             <option value="hybrid">Гибридный поиск</option>
             <option value="text">Текстовый поиск</option>
           </select>
+          {chat && hybrid && (
+            <select
+              aria-label="Провайдер LLM"
+              disabled={checking || busy}
+              value={remote ? "openrouter" : "local"}
+              onChange={(e) => {
+                resetProvider();
+                setRemote(e.target.value === "openrouter");
+              }}
+            >
+              <option value="local">Модель · локально</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+          )}
         </div>
+        {external && (
+          <div className="routerOptions">
+            <div className="fields">
+              <label>
+                Ключ OpenRouter
+                <input
+                  autoComplete="off"
+                  type="password"
+                  maxLength={512}
+                  value={key}
+                  placeholder="Вставьте API-ключ"
+                  disabled={checking || busy}
+                  onChange={(e) => {
+                    setKey(e.target.value);
+                    report("");
+                  }}
+                />
+              </label>
+              <label>
+                Бесплатная модель
+                <input
+                  value={model}
+                  autoComplete="off"
+                  maxLength={128}
+                  disabled={checking || busy}
+                  onChange={(e) => {
+                    setModel(e.target.value.trim());
+                    report("");
+                  }}
+                  aria-invalid={!validModel}
+                />
+              </label>
+            </div>
+            {key && !validKey && (
+              <small role="alert">
+                Проверьте длину и формат ключа OpenRouter.
+              </small>
+            )}
+            {!validModel && (
+              <small role="alert">
+                Укажите openrouter/free или идентификатор вида
+                автор/модель:free.
+              </small>
+            )}
+            <small>
+              Ключ хранится в памяти до выхода из раздела. Проверка отправляет
+              только учебную фразу. Модель выбирает цитаты. Сроки и требования
+              по конкретному заданию проверяются локально.
+            </small>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={agreed}
+                disabled={busy || checking}
+                onChange={(e) => agree(e.target.checked)}
+              />
+              Разрешаю передавать в OpenRouter и провайдеру модели вопрос и до 8
+              коротких цитат для каждого ответа в этом режиме.
+            </label>
+            <div className="row">
+              <button
+                type="button"
+                disabled={!enabled || checking || busy}
+                onClick={checkConnection}
+              >
+                {checking ? "Проверяем…" : "Проверить подключение"}
+              </button>
+              <button
+                type="button"
+                className="link"
+                onClick={resetProvider}
+                disabled={checking || busy}
+              >
+                Забыть ключ
+              </button>
+              {connection && (
+                <small className="grow" role="status">
+                  {connection}
+                </small>
+              )}
+            </div>
+          </div>
+        )}
         {scoped && (
           <div className="scroll selector">
             {lessons.map((l) => (
@@ -228,13 +404,34 @@ export function Questions() {
           <button
             className="primary"
             aria-label="Отправить"
-            disabled={busy || !question.trim() || (scoped && !selected.length)}
+            disabled={
+              busy ||
+              checking ||
+              !question.trim() ||
+              (scoped && !selected.length) ||
+              (external && !enabled)
+            }
           >
             <Send size={17} />
             {chat ? "Отправить" : "Найти"}
           </button>
         </div>
       </form>
+      {chat && !list.length && !busy && (
+        <div className="row">
+          {[
+            "Когда сдавать КТ-1?",
+            "Что требуется для КТ-2?",
+            lessons[0]?.topic
+              ? "Что обсуждали по теме «" + lessons[0].topic + "»?"
+              : "Куда отправлять КТ-1?",
+          ].map((q) => (
+            <button key={q} onClick={() => write(q)}>
+              {q}
+            </button>
+          ))}
+        </div>
+      )}
       {busy && <p role="status">Ищем подтверждения в материалах…</p>}
       {list.length
         ? list

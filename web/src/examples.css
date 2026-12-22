@@ -1,0 +1,73 @@
+.exampleLink {
+  color: var(--teal);
+  font-size: 14px;
+  grid-column: 1/-1;
+}
+dialog:has(.examples) {
+  width: min(900px, 95%);
+}
+.examples {
+  display: grid;
+  gap: 20px;
+  font-size: 14px;
+}
+.exampleCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.exampleCards section {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  min-width: 0;
+}
+.exampleCards section a {
+  align-self: center;
+}
+.exampleCards section p {
+  flex: 1;
+}
+.subjectIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--mint);
+  color: var(--teal);
+}
+.databases .subjectIcon {
+  background: #e8efff;
+  color: #36578f;
+}
+.design .subjectIcon {
+  background: #fce8cc;
+  color: #825126;
+}
+.examples ol {
+  padding-left: 22px;
+}
+.examples li {
+  margin: 6px 0;
+}
+@media (max-width: 750px) {
+  .exampleCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exampleCards section {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .exampleCards section p,
+  .exampleCards section small {
+    grid-column: 1/-1;
+  }
+  .exampleCards section a {
+    justify-self: center;
+  }
+}

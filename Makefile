@@ -7,7 +7,7 @@ include deploy/Makefile.ai
 include deploy/Makefile.cd
 .PHONY: smoke demo docs-check typecheck lint test integration ci contract
 demo:
-	.venv/bin/python scripts/smoke.py --demo
+	.venv/bin/python scripts/demo_ru.py $(if $(filter 1,$(SHOW_CALENDAR)),--show-calendar)
 smoke:
 	.venv/bin/python scripts/smoke.py
 contract:
@@ -53,3 +53,7 @@ acceptance:
 	.venv/bin/python scripts/acceptance.py
 evidence:
 	.venv/bin/python scripts/evidence.py
+
+.PHONY: e2e-ru
+e2e-ru:
+	.venv/bin/python scripts/browser_ru.py $(if $(filter 1,$(RECORD)),--record,)

@@ -97,6 +97,9 @@ export type ResponseData = {
   answer: string;
   claims: { text: string; citations: Citation[] }[];
   warnings: string[];
+  generated?: boolean;
+  provider?: "local" | "openrouter";
+  model?: string;
   conversation_id?: number;
 };
 export type Page =
@@ -127,10 +130,15 @@ export async function api<T>(
   url: string,
   method = "GET",
   body?: unknown,
+  openRouterKey?: string,
 ): Promise<T> {
   const res = await fetch(url.startsWith("/health") ? url : apiBase + url, {
     method,
-    headers: body ? { "Content-Type": "application/json" } : {},
+    headers: {
+      ...(body ? { "Content-Type": "application/json" } : {}),
+      ...(openRouterKey ? { "X-OpenRouter-Key": openRouterKey } : {}),
+    },
+    redirect: "error",
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(90000),
   });

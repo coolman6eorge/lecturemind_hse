@@ -148,6 +148,22 @@ def history(user: User, aid: int) -> list[Row]:
         return rows(db, "SELECT * FROM decisions WHERE assignment_id=:a ORDER BY id", a=aid)
 
 
+@router.get("/calendar")
+def personal_calendar(user: User) -> list[Row]:
+    """Только подтверждённые сроки по всем предметам текущего владельца."""
+    with engine.begin() as db:
+        return rows(
+            db,
+            """SELECT a.id,a.course_id,c.name course_name,a.title,a.progress,a.version,
+                      cl.value deadline,cl.precision,'[]'::jsonb claims
+               FROM courses c JOIN assignments a ON a.course_id=c.id
+               JOIN claims cl ON cl.assignment_id=a.id
+               WHERE c.owner=:u AND cl.state='confirmed' AND cl.attribute='deadline'
+                 AND cl.value IS NOT NULL ORDER BY cl.value,a.id""",
+            u=user,
+        )
+
+
 @router.get("/courses/{cid}/calendar")
 def calendar(user: User, cid: int, start: date | None = None, end: date | None = None) -> list[Row]:
     with engine.begin() as db:

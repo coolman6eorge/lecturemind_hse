@@ -354,3 +354,71 @@ it("не приписывает час неизвестной дате и сох
   expect(locator({ type: "pdf", page: 2 })).toBe("Страница 2");
   expect(bytes(1048576)).toBe("1.0 МБ");
 });
+it("показывает каталог и открывает выбранный учебный предмет", async () => {
+  data["/examples"] = [
+    {
+      slug: "algorithms",
+      name: "Алгоритмы",
+      author_id: "user81",
+      semester: "Зима 2026/27",
+      files: ["01 Объявления.zip"],
+      update: "перенос.zip",
+    },
+  ];
+  data["/examples/algorithms/import"] = { course_id: 1, batch_id: 2 };
+  await start();
+  expect(has("/examples")).toBe(false);
+  await button("Примеры предметов");
+  expect(
+    (await screen.findByRole("link", { name: /Скачать ZIP/ })).getAttribute(
+      "href",
+    ),
+  ).toBe("/api/v1/examples/algorithms/download");
+  await button(/Открыть пример/);
+  await waitFor(() => expect(has("/examples/algorithms/import")).toBe(true));
+  await screen.findByRole("button", { name: "Календарь" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+it("включает OpenRouter после согласия, сбрасывает ключ при выходе из режима", async () => {
+  await start("Вопросы");
+  await screen.findByLabelText("Провайдер LLM");
+  fill("Провайдер LLM", "openrouter");
+  fill("Ключ OpenRouter", "only-temporary");
+  fill("Ваш вопрос", "Как устроен алгоритм?");
+  const submit = screen.getByRole("button", {
+    name: "Отправить",
+  }) as HTMLButtonElement;
+  expect(submit.disabled).toBe(true);
+  fireEvent.click(screen.getByLabelText(/Разрешаю/));
+  fill("Бесплатная модель", "vendor/paid");
+  expect(submit.disabled).toBe(true);
+  fill("Бесплатная модель", "openrouter/free");
+  await button("Проверить подключение");
+  await screen.findByText(/Подключение работает/);
+  await button("Отправить");
+  await screen.findByText("Ответ из текста");
+  expect(JSON.stringify(calls)).not.toContain("only-temporary");
+  const endpoints = vi
+    .mocked(fetch)
+    .mock.calls.filter(
+      ([, opt]) =>
+        new Headers(opt?.headers).get("X-OpenRouter-Key") === "only-temporary",
+    )
+    .map(([url]) => url);
+  expect(endpoints).toEqual([
+    "/api/v1/openrouter/check",
+    "/api/v1/courses/1/questions",
+  ]);
+  expect(calls.find((c) => c.path.endsWith("/questions"))?.body).toMatchObject({
+    model: "openrouter/free",
+    provider: "openrouter",
+    external_consent: true,
+  });
+  await button("Забыть ключ");
+  fill("Провайдер LLM", "openrouter");
+  expect(
+    (screen.getByLabelText("Ключ OpenRouter") as HTMLInputElement).value,
+  ).toBe("");
+  fill("Режим поиска", "text");
+  expect(screen.queryByLabelText("Ключ OpenRouter")).toBeNull();
+});

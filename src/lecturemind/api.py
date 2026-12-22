@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 
-from . import auth, catalog, decisions, materials, monitoring, retrieval
+from . import auth, catalog, decisions, examples, materials, monitoring, retrieval
 from .db import Problem, Row, demo, encode, engine, first, storage
 
 prefix = "/api/v1"
@@ -21,7 +21,14 @@ app = FastAPI(
     version="1.0",
     description="Личный курс. Операции требуют cookie lm из POST /sessions.",
 )
-for router in [auth.router, catalog.router, retrieval.router, decisions.router, materials.router]:
+for router in [
+    auth.router,
+    catalog.router,
+    retrieval.router,
+    decisions.router,
+    materials.router,
+    examples.router,
+]:
     app.include_router(router, prefix=prefix)
 
 

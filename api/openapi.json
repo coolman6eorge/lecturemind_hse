@@ -1030,6 +1030,22 @@
               "type": "integer",
               "title": "Cid"
             }
+          },
+          {
+            "name": "X-OpenRouter-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Openrouter-Key"
+            }
           }
         ],
         "requestBody": {
@@ -1051,6 +1067,65 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Ask Api V1 Courses  Cid  Questions Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/openrouter/check": {
+      "post": {
+        "summary": "Check Openrouter",
+        "description": "Проверка выбранной модели на синтетической фразе, без обращения к курсам.",
+        "operationId": "check_openrouter_api_v1_openrouter_check_post",
+        "parameters": [
+          {
+            "name": "X-OpenRouter-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Openrouter-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Settings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Check Openrouter Api V1 Openrouter Check Post"
                 }
               }
             }
@@ -1436,6 +1511,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/calendar": {
+      "get": {
+        "summary": "Personal Calendar",
+        "description": "Только подтверждённые сроки по всем предметам текущего владельца.",
+        "operationId": "personal_calendar_api_v1_calendar_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response Personal Calendar Api V1 Calendar Get"
                 }
               }
             }
@@ -1963,6 +2062,173 @@
         }
       }
     },
+    "/api/v1/examples": {
+      "get": {
+        "tags": [
+          "Учебные примеры"
+        ],
+        "summary": "Examples",
+        "operationId": "examples_api_v1_examples_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Example"
+                  },
+                  "type": "array",
+                  "title": "Response Examples Api V1 Examples Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/examples/{slug}/download": {
+      "get": {
+        "tags": [
+          "Учебные примеры"
+        ],
+        "summary": "Download",
+        "description": "Распакуйте комплект и выберите все пять файлов при импорте.",
+        "operationId": "download_api_v1_examples__slug__download_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/examples/{slug}/update": {
+      "get": {
+        "tags": [
+          "Учебные примеры"
+        ],
+        "summary": "Update",
+        "description": "Загрузите этот ZIP в уже созданный курс для проверки переноса срока.",
+        "operationId": "update_api_v1_examples__slug__update_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/examples/{slug}/import": {
+      "post": {
+        "tags": [
+          "Учебные примеры"
+        ],
+        "summary": "Import Example",
+        "description": "Создать личную копию один раз и передать файлы на обычную фоновую обработку.",
+        "operationId": "import_example_api_v1_examples__slug__import_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Imported"
+                }
+              }
+            },
+            "headers": {
+              "X-LectureMind-Created": {
+                "description": "Единица, если запрос впервые создал этот курс",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/metrics": {
       "get": {
         "summary": "Metrics Endpoint",
@@ -2233,6 +2499,58 @@
         ],
         "title": "Destination"
       },
+      "Example": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "semester": {
+            "type": "string",
+            "title": "Semester",
+            "default": "Зима 2026/27"
+          },
+          "chat_id": {
+            "type": "string",
+            "title": "Chat Id"
+          },
+          "author_id": {
+            "type": "string",
+            "title": "Author Id"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "update": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Update"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "chat_id",
+          "author_id",
+          "files"
+        ],
+        "title": "Example"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2245,6 +2563,24 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Imported": {
+        "properties": {
+          "course_id": {
+            "type": "integer",
+            "title": "Course Id"
+          },
+          "batch_id": {
+            "type": "integer",
+            "title": "Batch Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "course_id",
+          "batch_id"
+        ],
+        "title": "Imported"
       },
       "Item": {
         "properties": {
@@ -2438,6 +2774,27 @@
       },
       "Question": {
         "properties": {
+          "model": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^(openrouter/free|[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+:free)$",
+            "title": "Model",
+            "default": "openrouter/free"
+          },
+          "external_consent": {
+            "type": "boolean",
+            "title": "External Consent",
+            "default": false
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "local",
+              "openrouter"
+            ],
+            "title": "Provider",
+            "default": "local"
+          },
           "question": {
             "type": "string",
             "maxLength": 500,
@@ -2556,6 +2913,24 @@
           "pattern"
         ],
         "title": "Rule"
+      },
+      "Settings": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^(openrouter/free|[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+:free)$",
+            "title": "Model",
+            "default": "openrouter/free"
+          },
+          "external_consent": {
+            "type": "boolean",
+            "title": "External Consent",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "Settings"
       },
       "ValidationError": {
         "properties": {
