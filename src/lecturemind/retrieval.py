@@ -138,7 +138,8 @@ def ranked(db: Connection, ids: list[int], query: str, vector: list[float] | Non
      SELECT *, (CASE WHEN lex>0 THEN 1.0/(60+lr) ELSE 0 END
        +CASE WHEN exact>0 THEN 1.0/(60+er) ELSE 0 END
        +CASE WHEN sim>=0.35 THEN 1.0/(60+vr) ELSE 0 END) score FROM ranks
-       WHERE lex>0 OR exact>0 OR sim>=0.35 ORDER BY score DESC,fragment_id LIMIT 20""",
+       WHERE lex>0 OR exact>0 OR sim>=0.35
+       ORDER BY (exact=cardinality(CAST(:tokens AS text[])) AND exact>1) DESC,score DESC,fragment_id LIMIT 20""",
         ts=" | ".join(tokens),
         tokens=tokens,
         ids=ids,
@@ -211,7 +212,6 @@ def excerpts(q: Question, hits: list[Row], asking: bool, active: bool) -> Row:
             if not domain.HEDGE.search(h["quote"])
             and not re.search("игнорируй|ignore previous", h["quote"], re.I)
         ]
-    if asking:
         hits = [h for h in hits if h["lex"] or h["exact"] or (h["sim"] or 0) >= 0.5]
         many = (
             timeline

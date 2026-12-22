@@ -291,3 +291,74 @@ def test_identity_and_limits(pack, monkeypatch):
                 "/metrics", headers={"Authorization": "Bearer " + os.environ["LM_METRICS_TOKEN"]}
             ).text
         )
+
+
+def test_exact_terms_survive_higher_vector_score(pack, monkeypatch):
+    """Более похожий по смыслу текст с одним общим словом не вытесняет точное сочетание."""
+    c, cid, url = pack
+    for i, body in enumerate(
+        ["A practical experiment in class", "The practical exercise is about charts"]
+    ):
+        out = c.post(url + "/sources", files={"file": (f"lesson{i}.txt", body.encode())}).json()
+        process(c, out)
+    with engine.begin() as db:
+        for i in [0, 1]:
+            vector = [float(i), float(1 - i)] + [0.0] * 382
+            rows(
+                db,
+                "UPDATE fragments f SET embedding=CAST(:v AS vector),model=:m FROM sources s WHERE f.source_id=s.id AND s.course_id=:c AND s.name=:n",
+                c=cid,
+                n=f"lesson{i}.txt",
+                v=str(vector),
+                m=retrieval.ai.EMBED_MODEL,
+            )
+    monkeypatch.setattr(retrieval, "ai_on", True)
+    monkeypatch.setattr(retrieval.ai, "embed", lambda _: [[0.0, 1.0] + [0.0] * 382])
+    answer = c.post(url + "/search", json={"question": "What is the practical exercise?"}).json()
+    assert "charts" in answer["claims"][0]["text"]
+
+
+def test_parallel_and_rights(pack):
+    c, cid, url = pack
+    clients = [account(), account()]
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(lambda client: send(client, cid, 1), clients))
+    assert {r["state"] for r in results} == {"accepted", "duplicate"}
+    assert len({r["job_id"] for r in results}) == 1
+    assert len(process(c, results[0])) == 7
+    guest = account("guest")
+    other = new(guest)
+    own_copy = send(guest, other, 1)
+    assert own_copy["state"] == "accepted"
+    assert own_copy["source_id"] != results[0]["source_id"]
+    assert c.get(f"courses/{other}").status_code == 404
+    assert c.post(f"courses/{other}/search", json={"question": "КТ-4"}).status_code == 404
+    assert not c.post(f"courses/{new(c)}/search", json={"question": "КТ-4"}).json()["claims"]
+    for path in ["content", "fragments"]:
+        assert guest.get(f"sources/{results[0]['source_id']}/{path}").status_code == 404
+
+
+def test_two_workers_delete_and_fix(pack):
+    c, cid, url = pack
+    while worker.tick():
+        pass
+    a = send(c, cid, 1)
+    b = send(c, cid, 5)
+    with ThreadPoolExecutor(2) as pool:
+        jobs = list(pool.map(lambda _: worker.claim(), range(2)))
+    assert {j["id"] for j in jobs} == {a["job_id"], b["job_id"]}
+    assert c.delete("sources/" + str(a["source_id"])).status_code == 200
+    for j in jobs:
+        worker.process(j)
+    assert c.get("jobs/" + str(a["job_id"])).status_code == 404
+    assert c.get("jobs/" + str(b["job_id"])).json()["state"] == "succeeded"
+    assert not c.post(url + "/search", json={"question": "ведомость"}).json()["claims"]
+    dst = new(c)
+    move = f"sources/{b['source_id']}/links"
+    assert (
+        c.put(move, json={"lesson_ids": [], "course_id": new(account("guest"))}).status_code == 404
+    )
+    assert c.put(move, json={"lesson_ids": [], "course_id": dst}).status_code == 200
+    assert worker.tick()
+    assert "Зелёный" in c.post(f"courses/{dst}/search", json={"question": "стенд"}).json()["answer"]
+    assert "Зелёный" not in c.post(url + "/search", json={"question": "стенд"}).json()["answer"]

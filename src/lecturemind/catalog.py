@@ -1,3 +1,4 @@
+import hashlib
 from datetime import date, time
 from typing import Annotated
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -166,6 +167,20 @@ def single(
         item = b["items"][0]
         if idempotency_key:
             rows(db, "SELECT id FROM courses WHERE id=:c FOR UPDATE", c=cid)
+            previous = first(
+                db,
+                "SELECT payload FROM uploads WHERE course_id=:c AND key=:k",
+                c=cid,
+                k=idempotency_key,
+            )
+            if previous:
+                h = hashlib.sha256()
+                for block in iter(lambda: file.file.read(1024**2), b""):
+                    h.update(block)
+                checksum = h.hexdigest()
+                file.file.seek(0)
+                if previous["payload"] != checksum + str(language) + str(chat_id):
+                    raise Problem(409, "Ключ уже использован для другого содержимого", "conflict")
         result = imports.accept(db, {**item, "owner": user}, file.file, request.state.rid)
         if idempotency_key:
             payload = result["sha"] + str(language) + str(chat_id)

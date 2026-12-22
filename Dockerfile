@@ -15,11 +15,12 @@ RUN apk update && apk upgrade && apk add ffmpeg tzdata libstdc++ && rm -rf /var/
     && mkdir /data && chown 10001:10001 /data && chmod 0700 /data
 COPY requirements.txt .
 
-FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 AS ai
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src LM_STORAGE=/data
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS ai
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src LM_STORAGE=/data PATH="/opt/venv/bin:$PATH"
 WORKDIR /app
-RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg \
-    && rm -rf /var/lib/apt/lists/* \
+RUN apt-get -o Acquire::Retries=4 update && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=4 upgrade -y \
+    && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=4 install -y --no-install-recommends ffmpeg tzdata ca-certificates python3.12-venv \
+    && rm -rf /var/lib/apt/lists/* && python3.12 -m venv /opt/venv \
     && groupadd -g 10001 lecturemind && useradd --uid 10001 --gid 10001 --create-home lecturemind \
     && install -d -o 10001 -g 10001 -m 0700 /data
 COPY requirements-ai.txt requirements.txt
