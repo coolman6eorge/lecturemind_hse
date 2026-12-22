@@ -45,3 +45,9 @@ secrets:
 
 diagrams:
 	python3 docs/architecture/export.py
+	python3 docs/architecture/erd.py
+	python3 docs/requirements/usm.py
+
+.PHONY: metrics
+metrics:
+	@docker compose exec -T api python -c "import os, urllib.request as u; t=os.environ.get('LM_METRICS_TOKEN'); t or exit('Задайте LM_METRICS_TOKEN и перезапустите API'); print(u.urlopen(u.Request('http://127.0.0.1:8000/metrics', headers={'Authorization': 'Bearer '+t}),timeout=10).read().decode())"

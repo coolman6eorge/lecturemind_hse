@@ -4,7 +4,7 @@
 <g font-family="Arial, Helvetica, sans-serif">
 <text x="42" y="44" text-anchor="start" font-size="30" font-weight="700" fill="#112E45">D-04    Проверка и поставка версии</text>
 <text x="1238" y="41" text-anchor="end" font-size="16" font-weight="700" fill="#456076">LECTUREMIND    /    v1    /    22.12.2026</text>
-<text x="42" y="82" text-anchor="start" font-size="19" font-weight="400" fill="#456076">Сверху — проверки PR без прав публикации. Ниже — план доверенной локальной поставки с КТ-3. Статус запуска фиксируется в отчёте.</text>
+<text x="42" y="82" text-anchor="start" font-size="19" font-weight="400" fill="#456076">Проверки PR не имеют прав публикации. Поставка идёт с доверенного компьютера. Статус запуска фиксируется в отчёте.</text>
 <text x="42" y="712" text-anchor="start" font-size="16" font-weight="400" fill="#456076">Стрелка задаёт направление передачи. Слева отправитель, справа получатель. Подпись указывает протокол или действие.</text>
 <text x="42" y="740" text-anchor="start" font-size="16" font-weight="400" fill="#456076">Владелец — автор проекта    •    Проектное решение</text>
 <a href="../adr/ADR-01.md">
@@ -41,7 +41,7 @@
 <text x="64" y="427" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Образ после проверок</text>
 <text x="64" y="456" text-anchor="start" font-size="17" font-weight="400" fill="#456076">Только на выделенном компьютере</text>
 <line x1="454" y1="444" x2="792" y2="444" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
-<text x="623" y="433" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">Push • loopback</text>
+<text x="623" y="433" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">Push • 127.0.0.1:55092</text>
 <text x="822" y="427" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Локальный registry</text>
 <text x="822" y="456" text-anchor="start" font-size="17" font-weight="400" fill="#456076">NFR-014 • фиксируется digest</text>
 <rect x="42" y="490" width="1196" height="83" rx="7" fill="#f2f6f9" stroke="none"/>
@@ -49,7 +49,7 @@
 <text x="64" y="551" text-anchor="start" font-size="17" font-weight="400" fill="#456076">Без пересборки на стенде</text>
 <line x1="454" y1="539" x2="792" y2="539" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
 <text x="623" y="528" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">Pull по digest</text>
-<text x="822" y="522" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Тестовый Compose</text>
+<text x="822" y="522" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">lm-cd-stage • 127.0.0.1:58084</text>
 <text x="822" y="551" text-anchor="start" font-size="17" font-weight="400" fill="#456076">NFR-014 • миграция, ready, smoke</text>
 <rect x="42" y="585" width="1196" height="83" rx="7" fill="#f2f8f6" stroke="none"/>
 <text x="64" y="617" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Неудачная поставка</text>

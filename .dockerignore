@@ -9,3 +9,14 @@
 **/__pycache__
 **/*.pyc
 !requirements-ai.txt
+!web/
+!web/package*.json
+!web/src/
+!web/src/**
+!web/public/
+!web/public/**
+!web/index.html
+!web/tsconfig*.json
+!web/vite.config.ts
+!web/tests/
+!web/tests/**

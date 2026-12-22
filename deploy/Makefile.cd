@@ -1,0 +1,28 @@
+.PHONY: build-release deploy-test rollback-test backup-test restore-test cd-test rehearse-test scan-image
+build-release: check security
+	.venv/bin/python deploy/stage.py build
+
+deploy-test:
+	.venv/bin/python deploy/stage.py deploy
+
+cd-test: build-release
+	.venv/bin/python deploy/stage.py deploy
+
+rehearse-test:
+	.venv/bin/python deploy/stage.py rehearse
+
+rollback-test:
+	.venv/bin/python deploy/stage.py rollback
+
+backup-test:
+	.venv/bin/python deploy/snapshot.py backup
+
+restore-test:
+	.venv/bin/python deploy/snapshot.py restore
+
+scan-image:
+	sh deploy/scan.sh "$(LM_IMAGE)"
+
+.PHONY: baseline-test
+baseline-test:
+	.venv/bin/python deploy/stage.py baseline

@@ -1,0 +1,14 @@
+AI_COMPOSE = LM_IMAGE=lecturemind:ai docker compose -f compose.yaml -f compose.ai.yaml
+
+.PHONY: up-ai down-ai
+up-ai: models
+	docker build --build-arg VERSION="$(LM_VERSION)" --build-arg PROFILE=ai --tag lecturemind:ai .
+	docker build --file deploy/Dockerfile.llm --tag lecturemind:llama-b13628 deploy
+	$(AI_COMPOSE) up --no-build --wait --wait-timeout 240
+	$(AI_COMPOSE) exec -T worker python -c "from lecturemind import ai; ai._load_asr(ai._root()); assert len(ai.embed(['Источник'])[0]) == 384; print('LLM', ai.generate('Какое слово?', {'1':'Кодовое слово — яблоко.'}))"
+	@url="http://$$($(AI_COMPOSE) port api 8000)"; \
+	  curl --fail --silent --show-error --max-time 10 "$$url/health/ready" && \
+	  printf '\nLectureMind • %s/ • %s/docs\n' "$$url" "$$url"
+
+down-ai:
+	$(AI_COMPOSE) down --timeout 40

@@ -39,13 +39,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
           mkdir -p artifacts
+          npm ci --prefix web --no-audit --no-fund
           python -m venv .venv
           .venv/bin/python -m pip install --no-deps -r requirements-dev.txt
           .venv/bin/python -m pip check
+          .venv/bin/python -m playwright install --with-deps chromium
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: Качество исходников
         run: |
-          make secrets lint typecheck docs-check 2>&1 | tee artifacts/static.log
+          make security lint typecheck docs-check 2>&1 | tee artifacts/static.log
         shell: bash
       - name: Миграция и тесты
         shell: bash
@@ -57,6 +59,9 @@ jobs:
         run: |
           make up 2>&1 | tee artifacts/build.log
           make smoke BASE_URL=http://127.0.0.1:8080 2>&1 | tee artifacts/smoke.log
+          make scan-image
+          make e2e
+          cp -R web/coverage artifacts/typescript
       - name: Сохранить отчёты
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

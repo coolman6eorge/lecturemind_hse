@@ -1,0 +1,18 @@
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+ARG TARGETARCH
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl ca-certificates libgomp1 libssl3t64 \
+    && rm -rf /var/lib/apt/lists/* \
+    && case "$TARGETARCH" in \
+       arm64) arch=arm64; sha=38c5fed74471a2b975ef287207b1095357c6421fde93ff7c94d15e4a7d5a54ea ;; \
+       amd64) arch=x64; sha=d68fb2f855c5be352074749205b421c065183efab8853c2e6d629dc96b66d959 ;; \
+       *) exit 2 ;; esac \
+    && curl --fail --location --retry 2 --max-time 240 -o /tmp/bin.tar.gz \
+       "https://github.com/ggml-org/llama.cpp/releases/download/b13628/llama-b13628-bin-ubuntu-$arch.tar.gz" \
+    && echo "$sha  /tmp/bin.tar.gz" | sha256sum --check \
+    && mkdir /srv/llama && tar xzf /tmp/bin.tar.gz --strip-components=1 -C /srv/llama \
+    && rm /tmp/bin.tar.gz
+WORKDIR /srv/llama
+ENV LD_LIBRARY_PATH=/srv/llama HOME=/tmp
+USER 10001:10001
+RUN ./llama-server --version
+ENTRYPOINT ["/srv/llama/llama-server"]

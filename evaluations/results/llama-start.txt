@@ -1,0 +1,12 @@
+0.00.059.927 I srv  llama_server: initializing ...
+0.00.059.932 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.060.275 I srv  init_listene: The UI is disabled
+0.00.060.277 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.062.367 I srv    load_model: loading model '.models/qwen.gguf'
+0.00.165.563 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.659.373 I cmn          init: llama threadpool init, n_threads = 4
+0.00.690.007 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'
+0.00.690.015 I srv    load_model: prompt sharing between slots is disabled: single slot
+0.00.690.039 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+0.00.691.641 I srv  server_run_i: model loaded
+0.00.691.697 I srv  server_on_li: listening on http://localhost:18082

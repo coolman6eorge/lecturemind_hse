@@ -1,0 +1,67 @@
+{
+  "utc": "2026-12-22T19:03:39.696312+00:00",
+  "git": "6940a52a8c69262afe83ba247fc95f244dd38a13",
+  "python": "3.12.16",
+  "host": "macOS-26.7.3-arm64-arm-64bit",
+  "voice": "macOS Milena",
+  "asr_en": {
+    "first_process_ms": 1729.2,
+    "warm_ms": [
+      1206.7,
+      1269.9,
+      1220.9,
+      1232.4,
+      1285.0
+    ],
+    "quantiles": {
+      "n": 5,
+      "p50_ms": 1232.4,
+      "p95_ms": 1285.0
+    }
+  },
+  "asr_ru": {
+    "first_process_ms": 1339.1,
+    "warm_ms": [
+      1272.3,
+      1301.1,
+      1301.0,
+      1292.5,
+      1301.1
+    ],
+    "quantiles": {
+      "n": 5,
+      "p50_ms": 1301.0,
+      "p95_ms": 1301.1
+    }
+  },
+  "embedding": {
+    "first_process_ms": 325.4,
+    "warm_ms": [
+      2.6,
+      2.6,
+      2.6,
+      2.5,
+      2.5
+    ],
+    "quantiles": {
+      "n": 5,
+      "p50_ms": 2.6,
+      "p95_ms": 2.6
+    }
+  },
+  "llm_ready": {
+    "first_process_ms": 415.3,
+    "warm_ms": [
+      176.9,
+      180.7,
+      184.0,
+      180.1,
+      190.4
+    ],
+    "quantiles": {
+      "n": 5,
+      "p50_ms": 180.7,
+      "p95_ms": 190.4
+    }
+  }
+}

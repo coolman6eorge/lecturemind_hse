@@ -1,6 +1,6 @@
 # Проверка качества поиска, ответов и распознавания
 
-Автор проекта · КТ-3 · версия набора 1 · PASS для предварительной проверки dev
+Автор проекта · КТ-3 · версия набора 1 · PASS по порогам синтетической проверки. [Итоговый отчёт](report.md)
 
 ## Как повторить
 
@@ -18,6 +18,7 @@ docker exec lm-eval-pg pg_isready -U lecturemind
 .venv/bin/pytest -q tests/test_evaluation.py
 PYTHONPATH=src .venv/bin/python -m evaluations.run --dev
 PYTHONPATH=src .venv/bin/python -m evaluations.run --media-only
+PYTHONPATH=src LM_AI=1 HF_HUB_OFFLINE=1 .venv/bin/python -m evaluations.profile
 PYTHONPATH=src .venv/bin/python -m evaluations.run
 ```
 

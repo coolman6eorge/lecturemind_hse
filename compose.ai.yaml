@@ -1,0 +1,38 @@
+x-models: &models
+  LM_AI: "1"
+  LM_MODELS: /models
+  LM_LLM_URL: http://llm:8080
+  HF_HUB_OFFLINE: "1"
+  HF_HUB_DISABLE_TELEMETRY: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  TOKENIZERS_PARALLELISM: "false"
+services:
+  llm:
+    image: lecturemind:llama-b13628
+    pull_policy: never
+    command: ["-m", "/models/qwen.gguf", "--host", "0.0.0.0", "--port", "8080", "-c", "4096", "-np", "1", "-ngl", "0", "-t", "4", "--offline", "--no-ui", "--no-agent", "--cors-origins", "localhost", "--cache-ram", "0"]
+    init: true
+    networks: [private]
+    read_only: true
+    tmpfs: ["/tmp:size=128m,mode=1777"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cpus: 4
+    mem_limit: 4g
+    pids_limit: 256
+    volumes:
+      - ./.models/qwen.gguf:/models/qwen.gguf:ro
+    healthcheck:
+      test: ["CMD", "curl", "--max-time", "3", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 3s
+      timeout: 4s
+      retries: 48
+  api:
+    environment: *models
+    volumes:
+      - ./.models/embed:/models/embed:ro
+  worker:
+    environment: *models
+    volumes:
+      - ./.models/embed:/models/embed:ro
+      - ./.models/asr:/models/asr:ro

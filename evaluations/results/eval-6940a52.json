@@ -1,0 +1,1686 @@
+{
+  "utc": "2026-12-22T19:02:27.844819+00:00",
+  "git": "6940a52a8c69262afe83ba247fc95f244dd38a13",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "code_dirty": false,
+  "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "python": "3.12.16",
+  "models": [
+    "faster-whisper-small@536b0662-int8",
+    "multilingual-MiniLM-L12-v2@e8f8c211-qint8-mean128",
+    "Qwen2.5-1.5B-Instruct@91cad511-Q4_K_M"
+  ],
+  "prompt": "extractive-rank-v1",
+  "dataset_sha256": "bc12acc3f05ca4b01f3f8be084be8cede5acda3aaebedccb6fe48c772405b1e9",
+  "dev": {
+    "dates": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": {
+        "num": 4,
+        "den": 4,
+        "rate": 1.0
+      },
+      "recall": {
+        "num": 4,
+        "den": 4,
+        "rate": 1.0
+      },
+      "f1": {
+        "num": 8,
+        "den": 8,
+        "rate": 1.0
+      },
+      "missed": [],
+      "extra": [],
+      "false_video": 0
+    },
+    "metrics": {
+      "text_recall_at_5": {
+        "num": 9,
+        "den": 9,
+        "rate": 1.0
+      },
+      "hybrid_recall_at_5": {
+        "num": 9,
+        "den": 9,
+        "rate": 1.0
+      },
+      "links": {
+        "num": 10,
+        "den": 10,
+        "rate": 1.0
+      },
+      "semantic": {
+        "num": 10,
+        "den": 10,
+        "rate": 1.0
+      },
+      "refusals": {
+        "num": 2,
+        "den": 2,
+        "rate": 1.0
+      },
+      "false_refusals": {
+        "num": 0,
+        "den": 8,
+        "rate": 0.0
+      },
+      "conflicts": {
+        "num": 1,
+        "den": 1,
+        "rate": 1.0
+      },
+      "covered": {
+        "num": 8,
+        "den": 8,
+        "rate": 1.0
+      },
+      "generated": 5,
+      "degraded": 0,
+      "latency": {
+        "text": {
+          "n": 10,
+          "p50_ms": 9.16,
+          "p95_ms": 13.71
+        },
+        "hybrid": {
+          "n": 10,
+          "p50_ms": 10.93,
+          "p95_ms": 12.21
+        },
+        "question": {
+          "n": 10,
+          "p50_ms": 10.96,
+          "p95_ms": 531.76
+        }
+      }
+    },
+    "raw": [
+      {
+        "id": "9101-01",
+        "q": "Когда сдать макет города?",
+        "ms": {
+          "text": 13.71,
+          "hybrid": 11.58,
+          "question": 10.46
+        },
+        "refs": [
+          "1"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "1",
+            "quote": "Макет города сдать до 26 марта 2026 года.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "1",
+          "5"
+        ],
+        "hybrid": [
+          "1",
+          "5",
+          "12",
+          "8"
+        ],
+        "status": "answered",
+        "generated": false,
+        "answer": "Макет · Найдено предложение. Проверьте источник перед подтверждением."
+      },
+      {
+        "id": "9101-02",
+        "q": "Как называется учебный полигон?",
+        "ms": {
+          "text": 8.6,
+          "hybrid": 10.69,
+          "question": 531.76
+        },
+        "refs": [
+          "2"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "2",
+            "quote": "Учебный полигон называется «Северное поле».",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "2"
+        ],
+        "hybrid": [
+          "2"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Учебный полигон называется «Северное поле»."
+      },
+      {
+        "id": "9101-03",
+        "q": "Что понадобится на практике?",
+        "ms": {
+          "text": 9.79,
+          "hybrid": 9.99,
+          "question": 329.52
+        },
+        "refs": [
+          "3"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "3",
+            "quote": "На практике понадобится бумажный компас.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "3"
+        ],
+        "hybrid": [
+          "3"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "На практике понадобится бумажный компас."
+      },
+      {
+        "id": "9101-04",
+        "q": "На каком листе распечатать карту?",
+        "ms": {
+          "text": 9.27,
+          "hybrid": 10.37,
+          "question": 329.41
+        },
+        "refs": [
+          "4"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "4",
+            "quote": "Карту надо распечатать на листе А3.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "4"
+        ],
+        "hybrid": [
+          "4",
+          "3",
+          "10"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Карту надо распечатать на листе А3."
+      },
+      {
+        "id": "9101-05",
+        "q": "Какие сроки сдачи эссе указаны?",
+        "ms": {
+          "text": 9.16,
+          "hybrid": 10.93,
+          "question": 8.93
+        },
+        "refs": [
+          "5",
+          "6"
+        ],
+        "expected": "conflict",
+        "citations": [
+          {
+            "message": "5",
+            "quote": "Эссе нужно сдать 03.04.2026.",
+            "opens": true,
+            "semantic": true
+          },
+          {
+            "message": "6",
+            "quote": "Дата сдачи эссе — 04.04.2026.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "6",
+          "5"
+        ],
+        "hybrid": [
+          "6",
+          "5",
+          "8",
+          "12",
+          "1"
+        ],
+        "status": "conflict",
+        "generated": false,
+        "answer": "Эссе · Найдено предложение. Проверьте источник перед подтверждением. Есть расхождение в датах."
+      },
+      {
+        "id": "9101-06",
+        "q": "До какого числа сдавать видео?",
+        "ms": {
+          "text": 8.85,
+          "hybrid": 11.98,
+          "question": 10.07
+        },
+        "refs": [],
+        "expected": "insufficient_evidence",
+        "citations": [
+          {
+            "message": "7",
+            "quote": "Видеозапись защиты отправьте в чат потока.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "7"
+        ],
+        "hybrid": [
+          "7",
+          "12"
+        ],
+        "status": "insufficient_evidence",
+        "generated": false,
+        "answer": "Точный срок видео не найден в выбранных материалах. Срок КТ и дата закрытия ведомости относятся к другим событиям."
+      },
+      {
+        "id": "9101-07",
+        "q": "Когда сдавать КТ 1?",
+        "ms": {
+          "text": 8.88,
+          "hybrid": 11.12,
+          "question": 9.89
+        },
+        "refs": [
+          "8"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "8",
+            "quote": "Первую контрольную точку сдайте до 20.03.2026 в 18:30.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "8"
+        ],
+        "hybrid": [
+          "8"
+        ],
+        "status": "answered",
+        "generated": false,
+        "answer": "КТ-1 · Найдено предложение. Проверьте источник перед подтверждением."
+      },
+      {
+        "id": "9101-08",
+        "q": "Что выдают участникам экскурсии?",
+        "ms": {
+          "text": 7.96,
+          "hybrid": 10.27,
+          "question": 294.27
+        },
+        "refs": [
+          "9"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "9",
+            "quote": "Участникам экскурсии выдают синие жилеты.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "9"
+        ],
+        "hybrid": [
+          "9",
+          "11"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Участникам экскурсии выдают синие жилеты."
+      },
+      {
+        "id": "9101-09",
+        "q": "Какой карандаш нужен для условных знаков?",
+        "ms": {
+          "text": 9.99,
+          "hybrid": 12.21,
+          "question": 371.78
+        },
+        "refs": [
+          "10"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "10",
+            "quote": "Для оформления условных знаков используйте чёрный карандаш.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "10"
+        ],
+        "hybrid": [
+          "10",
+          "3",
+          "4"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Для оформления условных знаков используйте чёрный карандаш."
+      },
+      {
+        "id": "9101-10",
+        "q": "Сколько стоит парковка?",
+        "ms": {
+          "text": 10.2,
+          "hybrid": 11.71,
+          "question": 10.96
+        },
+        "refs": [],
+        "expected": "insufficient_evidence",
+        "citations": [],
+        "text": [],
+        "hybrid": [],
+        "status": "insufficient_evidence",
+        "generated": false,
+        "answer": "В доступных материалах подтверждения не найдено."
+      }
+    ]
+  },
+  "media": {
+    "checks": {
+      "en": true,
+      "ru": true,
+      "silence": true,
+      "llm": true,
+      "range": true
+    },
+    "english": {
+      "sha256": "f7487140c10b5eef369b9fa39d5c55bf093386244f8253dd613f72cd3e822460",
+      "ms": 1914.5,
+      "keywords": {
+        "num": 1,
+        "den": 1,
+        "rate": 1.0
+      },
+      "expected_ms": 5358,
+      "error_ms": 28,
+      "actual": [
+        {
+          "id": 79,
+          "source_id": 37,
+          "seq": 1070,
+          "text": "Please show the search results then open the original document.",
+          "locator": {
+            "type": "video",
+            "model": "faster-whisper-small@536b0662-int8",
+            "end_ms": 5010,
+            "start_ms": 1070
+          },
+          "current": true
+        },
+        {
+          "id": 80,
+          "source_id": 37,
+          "seq": 5330,
+          "text": "The test word is pineapple",
+          "locator": {
+            "type": "video",
+            "model": "faster-whisper-small@536b0662-int8",
+            "end_ms": 6770,
+            "start_ms": 5330
+          },
+          "current": true
+        }
+      ]
+    },
+    "russian": {
+      "voice": "macOS Milena",
+      "sha256": "686fad4a398fcd4a6761f53d9f3a2e21aa4735bc138bbd44eac36af0548d0d2e",
+      "ms": 1308.1,
+      "keywords": {
+        "num": 4,
+        "den": 4,
+        "rate": 1.0
+      },
+      "expected_ms": 1208,
+      "error_ms": 388,
+      "actual": [
+        {
+          "id": 81,
+          "source_id": 39,
+          "seq": 820,
+          "text": "К защите приложите отчет о качестве и ссылку на репозиторий.",
+          "locator": {
+            "type": "video",
+            "model": "faster-whisper-small@536b0662-int8",
+            "end_ms": 4640,
+            "start_ms": 820
+          },
+          "current": true
+        }
+      ]
+    },
+    "silence": {
+      "segments": 0,
+      "status": "NO_SPEECH"
+    },
+    "answer": {
+      "question": "What is the test word?",
+      "ms": 294.9,
+      "filter": {},
+      "answer": "The test word is pineapple",
+      "status": "answered",
+      "generated": true,
+      "conversation_id": 37,
+      "links": [
+        {
+          "fragment_id": 80,
+          "source_id": 37,
+          "locator": {
+            "type": "video",
+            "model": "faster-whisper-small@536b0662-int8",
+            "end_ms": 6770,
+            "start_ms": 5330
+          },
+          "quote": "The test word is pineapple",
+          "name": "test.mp4",
+          "open": true
+        }
+      ]
+    },
+    "AT-018": {
+      "days": [
+        "2026-09-08",
+        "2026-09-15",
+        "2026-09-22",
+        "2026-10-13",
+        "2026-10-20",
+        "2026-11-10",
+        "2026-11-17",
+        "2026-11-24",
+        "2026-12-01",
+        "2026-12-05",
+        "2026-12-08",
+        "2026-12-12",
+        "2026-12-15"
+      ],
+      "no_speech": [
+        "2026-11-24",
+        "2026-12-12"
+      ],
+      "voice": 11,
+      "false_segments": 0,
+      "succeeded": 13,
+      "seconds": 14.108,
+      "audio_seconds": 68.66,
+      "seconds_per_minute": 12.328,
+      "cpu_seconds": 51.469,
+      "process_peak_mib": 1254.0,
+      "checks": {
+        "chronology": true,
+        "segmentation": true
+      }
+    },
+    "AT-022": {
+      "checks": {
+        "pair": true,
+        "same_chat": true,
+        "new_chat": true
+      },
+      "pair": {
+        "question": "Что показать и приложить для защиты?",
+        "ms": 668.3,
+        "filter": {
+          "lesson_ids": [
+            44,
+            43
+          ]
+        },
+        "answer": "For the project review, please also include the link to your repository\nFor the project review please show the working search feature on screen",
+        "status": "answered",
+        "generated": true,
+        "conversation_id": 38,
+        "links": [
+          {
+            "fragment_id": 88,
+            "source_id": 47,
+            "locator": {
+              "type": "video",
+              "model": "faster-whisper-small@536b0662-int8",
+              "end_ms": 4500,
+              "start_ms": 340
+            },
+            "quote": "For the project review, please also include the link to your repository",
+            "name": "Примеров А.А. 2026-12-01 193903.mp4",
+            "open": true
+          },
+          {
+            "fragment_id": 89,
+            "source_id": 48,
+            "locator": {
+              "type": "video",
+              "model": "faster-whisper-small@536b0662-int8",
+              "end_ms": 4480,
+              "start_ms": 340
+            },
+            "quote": "For the project review please show the working search feature on screen",
+            "name": "Примеров А.А. 2026-10-13 193907.mp4",
+            "open": true
+          }
+        ]
+      },
+      "same_chat": {
+        "question": "Что показать и приложить для защиты?",
+        "ms": 275.4,
+        "filter": {
+          "lesson_ids": [
+            44
+          ],
+          "conversation_id": 38
+        },
+        "answer": "For the project review please show the working search feature on screen",
+        "status": "answered",
+        "generated": true,
+        "conversation_id": 38,
+        "links": [
+          {
+            "fragment_id": 89,
+            "source_id": 48,
+            "locator": {
+              "type": "video",
+              "model": "faster-whisper-small@536b0662-int8",
+              "end_ms": 4480,
+              "start_ms": 340
+            },
+            "quote": "For the project review please show the working search feature on screen",
+            "name": "Примеров А.А. 2026-10-13 193907.mp4",
+            "open": true
+          }
+        ]
+      },
+      "new_chat": {
+        "question": "Что показать и приложить для защиты?",
+        "ms": 266.6,
+        "filter": {
+          "lesson_ids": [
+            43
+          ]
+        },
+        "answer": "For the project review, please also include the link to your repository",
+        "status": "answered",
+        "generated": true,
+        "conversation_id": 39,
+        "links": [
+          {
+            "fragment_id": 88,
+            "source_id": 47,
+            "locator": {
+              "type": "video",
+              "model": "faster-whisper-small@536b0662-int8",
+              "end_ms": 4500,
+              "start_ms": 340
+            },
+            "quote": "For the project review, please also include the link to your repository",
+            "name": "Примеров А.А. 2026-12-01 193903.mp4",
+            "open": true
+          }
+        ]
+      }
+    }
+  },
+  "holdout": {
+    "dates": {
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "precision": {
+        "num": 14,
+        "den": 14,
+        "rate": 1.0
+      },
+      "recall": {
+        "num": 14,
+        "den": 14,
+        "rate": 1.0
+      },
+      "f1": {
+        "num": 28,
+        "den": 28,
+        "rate": 1.0
+      },
+      "missed": [],
+      "extra": [],
+      "false_video": 0
+    },
+    "metrics": {
+      "text_recall_at_5": {
+        "num": 28,
+        "den": 28,
+        "rate": 1.0
+      },
+      "hybrid_recall_at_5": {
+        "num": 28,
+        "den": 28,
+        "rate": 1.0
+      },
+      "links": {
+        "num": 29,
+        "den": 29,
+        "rate": 1.0
+      },
+      "semantic": {
+        "num": 29,
+        "den": 29,
+        "rate": 1.0
+      },
+      "refusals": {
+        "num": 5,
+        "den": 5,
+        "rate": 1.0
+      },
+      "false_refusals": {
+        "num": 0,
+        "den": 25,
+        "rate": 0.0
+      },
+      "conflicts": {
+        "num": 3,
+        "den": 3,
+        "rate": 1.0
+      },
+      "covered": {
+        "num": 25,
+        "den": 25,
+        "rate": 1.0
+      },
+      "generated": 15,
+      "degraded": 0,
+      "latency": {
+        "text": {
+          "n": 30,
+          "p50_ms": 9.59,
+          "p95_ms": 17.81
+        },
+        "hybrid": {
+          "n": 30,
+          "p50_ms": 12.34,
+          "p95_ms": 20.04
+        },
+        "question": {
+          "n": 30,
+          "p50_ms": 19.91,
+          "p95_ms": 447.6
+        }
+      }
+    },
+    "raw": [
+      {
+        "id": "9201-01",
+        "q": "Где хранят каталоги?",
+        "ms": {
+          "text": 12.65,
+          "hybrid": 17.29,
+          "question": 403.49
+        },
+        "refs": [
+          "1"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "1",
+            "quote": "Каталоги храним в хранилище «Берёза».",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "1"
+        ],
+        "hybrid": [
+          "1",
+          "12",
+          "4",
+          "3"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Каталоги храним в хранилище «Берёза»."
+      },
+      {
+        "id": "9201-02",
+        "q": "Когда сдаётся доклад об архиве?",
+        "ms": {
+          "text": 8.72,
+          "hybrid": 12.51,
+          "question": 9.87
+        },
+        "refs": [
+          "2"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "2",
+            "quote": "Доклад об архиве сдайте через 3 дня.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "2",
+          "12"
+        ],
+        "hybrid": [
+          "2",
+          "12",
+          "10",
+          "1",
+          "6"
+        ],
+        "status": "answered",
+        "generated": false,
+        "answer": "Доклад · Найдено предложение. Проверьте источник перед подтверждением."
+      },
+      {
+        "id": "9201-03",
+        "q": "В каком кабинете проводят сканирование рукописей?",
+        "ms": {
+          "text": 9.99,
+          "hybrid": 14.55,
+          "question": 463.02
+        },
+        "refs": [
+          "3"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "3",
+            "quote": "Сканирование рукописей проводят в кабинете 315.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "3"
+        ],
+        "hybrid": [
+          "3",
+          "12",
+          "9",
+          "1"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Сканирование рукописей проводят в кабинете 315."
+      },
+      {
+        "id": "9201-04",
+        "q": "Как называется коллекция?",
+        "ms": {
+          "text": 15.48,
+          "hybrid": 19.66,
+          "question": 385.88
+        },
+        "refs": [
+          "4"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "4",
+            "quote": "Название коллекции — «Полярная почта».",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "4"
+        ],
+        "hybrid": [
+          "4",
+          "1",
+          "12"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Название коллекции — «Полярная почта»."
+      },
+      {
+        "id": "9201-05",
+        "q": "До какой даты сдавать КТ-2?",
+        "ms": {
+          "text": 10.56,
+          "hybrid": 17.02,
+          "question": 12.22
+        },
+        "refs": [
+          "5",
+          "6"
+        ],
+        "expected": "conflict",
+        "citations": [
+          {
+            "message": "5",
+            "quote": "Вторая контрольная точка назначена на 19 марта 2026.",
+            "opens": true,
+            "semantic": true
+          },
+          {
+            "message": "6",
+            "quote": "КТ-2 сдаём до 23.03.2026.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "6",
+          "5"
+        ],
+        "hybrid": [
+          "6",
+          "5"
+        ],
+        "status": "conflict",
+        "generated": false,
+        "answer": "КТ-2 · Найдено предложение. Проверьте источник перед подтверждением. Есть расхождение в датах."
+      },
+      {
+        "id": "9201-06",
+        "q": "В каком формате оцифровывают негативы?",
+        "ms": {
+          "text": 9.96,
+          "hybrid": 16.06,
+          "question": 357.56
+        },
+        "refs": [
+          "7"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "7",
+            "quote": "Для оцифровки негативов выбрали формат TIFF.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "7"
+        ],
+        "hybrid": [
+          "7"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Для оцифровки негативов выбрали формат TIFF."
+      },
+      {
+        "id": "9201-07",
+        "q": "Кто выдаёт ключи от читального зала?",
+        "ms": {
+          "text": 10.35,
+          "hybrid": 12.44,
+          "question": 403.39
+        },
+        "refs": [
+          "9"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "9",
+            "quote": "Ключи от читального зала выдаёт администратор.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "9"
+        ],
+        "hybrid": [
+          "9",
+          "12"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Ключи от читального зала выдаёт администратор."
+      },
+      {
+        "id": "9201-08",
+        "q": "На какое время назначена сдача реферата?",
+        "ms": {
+          "text": 13.98,
+          "hybrid": 14.64,
+          "question": 11.72
+        },
+        "refs": [
+          "10"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "10",
+            "quote": "Реферат нужно отправить на почту до 28.03.2026 в 09:15.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "5",
+          "10"
+        ],
+        "hybrid": [
+          "5",
+          "10",
+          "2",
+          "6"
+        ],
+        "status": "answered",
+        "generated": false,
+        "answer": "Реферат · Найдено предложение. Проверьте источник перед подтверждением."
+      },
+      {
+        "id": "9201-09",
+        "q": "Какова стоимость питания?",
+        "ms": {
+          "text": 9.36,
+          "hybrid": 12.79,
+          "question": 18.89
+        },
+        "refs": [],
+        "expected": "insufficient_evidence",
+        "citations": [],
+        "text": [],
+        "hybrid": [],
+        "status": "insufficient_evidence",
+        "generated": false,
+        "answer": "В доступных материалах подтверждения не найдено."
+      },
+      {
+        "id": "9201-10",
+        "q": "Когда будет экзамен?",
+        "ms": {
+          "text": 17.81,
+          "hybrid": 20.42,
+          "question": 19.91
+        },
+        "refs": [],
+        "expected": "insufficient_evidence",
+        "citations": [],
+        "text": [],
+        "hybrid": [
+          "10",
+          "5",
+          "6",
+          "2"
+        ],
+        "status": "insufficient_evidence",
+        "generated": false,
+        "answer": "Точный срок для «Экзамен» не найден в выбранных материалах."
+      },
+      {
+        "id": "9202-01",
+        "q": "Какое имя носит телескоп обсерватории?",
+        "ms": {
+          "text": 8.98,
+          "hybrid": 11.58,
+          "question": 364.61
+        },
+        "refs": [
+          "1"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "1",
+            "quote": "Телескоп обсерватории носит имя «Спутник».",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "1"
+        ],
+        "hybrid": [
+          "1",
+          "4",
+          "3",
+          "12"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Телескоп обсерватории носит имя «Спутник»."
+      },
+      {
+        "id": "9202-02",
+        "q": "До какого числа сдать лабораторную работу 3?",
+        "ms": {
+          "text": 8.78,
+          "hybrid": 11.96,
+          "question": 11.04
+        },
+        "refs": [
+          "2"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "2",
+            "quote": "Лабораторную работу № 3 сдать до 02.04.2026.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "2",
+          "7"
+        ],
+        "hybrid": [
+          "2",
+          "7"
+        ],
+        "status": "answered",
+        "generated": false,
+        "answer": "Лабораторная работа 3 · Найдено предложение. Проверьте источник перед подтверждением."
+      },
+      {
+        "id": "9202-03",
+        "q": "Когда начинаются наблюдения за Луной?",
+        "ms": {
+          "text": 8.68,
+          "hybrid": 18.13,
+          "question": 386.59
+        },
+        "refs": [
+          "3"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "3",
+            "quote": "Наблюдения за Луной начинаются после заката.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "3",
+          "4"
+        ],
+        "hybrid": [
+          "3",
+          "1",
+          "4",
+          "9"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Наблюдения за Луной начинаются после заката."
+      },
+      {
+        "id": "9202-04",
+        "q": "Что нужно для наблюдений за Солнцем?",
+        "ms": {
+          "text": 13.5,
+          "hybrid": 12.12,
+          "question": 432.93
+        },
+        "refs": [
+          "4"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "4",
+            "quote": "Для наблюдений за Солнцем нужен специальный светофильтр.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "4",
+          "3"
+        ],
+        "hybrid": [
+          "4",
+          "3",
+          "1",
+          "12"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Для наблюдений за Солнцем нужен специальный светофильтр."
+      },
+      {
+        "id": "9202-05",
+        "q": "Какой дедлайн у ролика?",
+        "ms": {
+          "text": 9.45,
+          "hybrid": 11.6,
+          "question": 10.3
+        },
+        "refs": [],
+        "expected": "insufficient_evidence",
+        "citations": [
+          {
+            "message": "6",
+            "quote": "Ролик можете прислать мне в личные сообщения.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "6"
+        ],
+        "hybrid": [
+          "6"
+        ],
+        "status": "insufficient_evidence",
+        "generated": false,
+        "answer": "Точный срок видео не найден в выбранных материалах. Срок КТ и дата закрытия ведомости относятся к другим событиям."
+      },
+      {
+        "id": "9202-06",
+        "q": "Какой срок установлен для КТ-3?",
+        "ms": {
+          "text": 9.17,
+          "hybrid": 12.29,
+          "question": 9.86
+        },
+        "refs": [
+          "7"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "7",
+            "quote": "Контрольная точка 3 — 07.04.2026.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "7"
+        ],
+        "hybrid": [
+          "7"
+        ],
+        "status": "answered",
+        "generated": false,
+        "answer": "КТ-3 · Найдено предложение. Проверьте источник перед подтверждением."
+      },
+      {
+        "id": "9202-07",
+        "q": "Когда требуется отправить презентацию?",
+        "ms": {
+          "text": 9.22,
+          "hybrid": 11.33,
+          "question": 9.46
+        },
+        "refs": [
+          "8",
+          "9"
+        ],
+        "expected": "conflict",
+        "citations": [
+          {
+            "message": "8",
+            "quote": "Нужно подготовить презентацию до 2026-04-12.",
+            "opens": true,
+            "semantic": true
+          },
+          {
+            "message": "9",
+            "quote": "Презентацию отправьте к 14 апреля 2026 года.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "8",
+          "9"
+        ],
+        "hybrid": [
+          "8",
+          "9",
+          "5"
+        ],
+        "status": "conflict",
+        "generated": false,
+        "answer": "Презентация · Найдено предложение. Проверьте источник перед подтверждением. Есть расхождение в датах."
+      },
+      {
+        "id": "9202-08",
+        "q": "На какой базе пройдёт летняя школа?",
+        "ms": {
+          "text": 9.33,
+          "hybrid": 11.13,
+          "question": 447.6
+        },
+        "refs": [
+          "10"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "10",
+            "quote": "Летняя школа пройдёт на базе «Зенит».",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "10"
+        ],
+        "hybrid": [
+          "10"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Летняя школа пройдёт на базе «Зенит»."
+      },
+      {
+        "id": "9202-09",
+        "q": "В какой каталог загружаются данные фотометрии?",
+        "ms": {
+          "text": 12.2,
+          "hybrid": 17.62,
+          "question": 394.47
+        },
+        "refs": [
+          "12"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "12",
+            "quote": "Данные фотометрии загружаются в каталог spectra.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "12"
+        ],
+        "hybrid": [
+          "12",
+          "4",
+          "1",
+          "2",
+          "7"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Данные фотометрии загружаются в каталог spectra."
+      },
+      {
+        "id": "9202-10",
+        "q": "Как получить стипендию?",
+        "ms": {
+          "text": 11.15,
+          "hybrid": 11.61,
+          "question": 12.56
+        },
+        "refs": [],
+        "expected": "insufficient_evidence",
+        "citations": [],
+        "text": [],
+        "hybrid": [],
+        "status": "insufficient_evidence",
+        "generated": false,
+        "answer": "В доступных материалах подтверждения не найдено."
+      },
+      {
+        "id": "9203-01",
+        "q": "Когда срок задания 7?",
+        "ms": {
+          "text": 8.91,
+          "hybrid": 10.72,
+          "question": 9.02
+        },
+        "refs": [
+          "1"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "1",
+            "quote": "Срок задания 7 — завтра.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "1",
+          "7"
+        ],
+        "hybrid": [
+          "1",
+          "7",
+          "12",
+          "6"
+        ],
+        "status": "answered",
+        "generated": false,
+        "answer": "Задание 7 · Найдено предложение. Проверьте источник перед подтверждением."
+      },
+      {
+        "id": "9203-02",
+        "q": "Каким светом освещают сцену?",
+        "ms": {
+          "text": 8.2,
+          "hybrid": 10.87,
+          "question": 371.82
+        },
+        "refs": [
+          "2"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "2",
+            "quote": "Сцену освещают тёплым белым светом.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "2"
+        ],
+        "hybrid": [
+          "2",
+          "11"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Сцену освещают тёплым белым светом."
+      },
+      {
+        "id": "9203-03",
+        "q": "Где проходят репетиции?",
+        "ms": {
+          "text": 9.39,
+          "hybrid": 10.86,
+          "question": 386.6
+        },
+        "refs": [
+          "3"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "3",
+            "quote": "Репетиции проходят в зале «Восток».",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "3"
+        ],
+        "hybrid": [
+          "3",
+          "6",
+          "4"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Репетиции проходят в зале «Восток»."
+      },
+      {
+        "id": "9203-04",
+        "q": "Кто отвечает за костюмы?",
+        "ms": {
+          "text": 21.33,
+          "hybrid": 20.04,
+          "question": 427.5
+        },
+        "refs": [
+          "4"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "4",
+            "quote": "За костюмы отвечает помощник режиссёра.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "4"
+        ],
+        "hybrid": [
+          "4"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "За костюмы отвечает помощник режиссёра."
+      },
+      {
+        "id": "9203-05",
+        "q": "Какова продолжительность спектакля?",
+        "ms": {
+          "text": 10.78,
+          "hybrid": 12.56,
+          "question": 14.56
+        },
+        "refs": [],
+        "expected": "insufficient_evidence",
+        "citations": [],
+        "text": [],
+        "hybrid": [
+          "3",
+          "4"
+        ],
+        "status": "insufficient_evidence",
+        "generated": false,
+        "answer": "В доступных материалах подтверждения не найдено."
+      },
+      {
+        "id": "9203-06",
+        "q": "На какой день перенесли срок сдачи отчёта?",
+        "ms": {
+          "text": 9.59,
+          "hybrid": 14.14,
+          "question": 8.72
+        },
+        "refs": [
+          "7"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "7",
+            "quote": "Срок сдачи отчёта перенесли с 21.03.2026 на 25.03.2026.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "7",
+          "1"
+        ],
+        "hybrid": [
+          "7",
+          "1",
+          "12"
+        ],
+        "status": "answered",
+        "generated": false,
+        "answer": "Отчёт · Найдено предложение. Проверьте источник перед подтверждением."
+      },
+      {
+        "id": "9203-07",
+        "q": "Сколько действует абонемент в мастерскую?",
+        "ms": {
+          "text": 8.93,
+          "hybrid": 11.2,
+          "question": 383.7
+        },
+        "refs": [
+          "8"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "8",
+            "quote": "Абонемент в мастерскую действует два месяца.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "8"
+        ],
+        "hybrid": [
+          "8"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Абонемент в мастерскую действует два месяца."
+      },
+      {
+        "id": "9203-08",
+        "q": "Какие даты экзамена упомянуты?",
+        "ms": {
+          "text": 10.08,
+          "hybrid": 12.13,
+          "question": 9.44
+        },
+        "refs": [
+          "9",
+          "10"
+        ],
+        "expected": "conflict",
+        "citations": [
+          {
+            "message": "9",
+            "quote": "Экзамен пройдёт 29.04.2026.",
+            "opens": true,
+            "semantic": true
+          },
+          {
+            "message": "10",
+            "quote": "Экзамен назначен на 30.04.2026.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "9",
+          "10"
+        ],
+        "hybrid": [
+          "9",
+          "10",
+          "12",
+          "7",
+          "1"
+        ],
+        "status": "conflict",
+        "generated": false,
+        "answer": "Экзамен · Найдено предложение. Проверьте источник перед подтверждением. Есть расхождение в датах."
+      },
+      {
+        "id": "9203-09",
+        "q": "Чем выполнить рисунок декораций?",
+        "ms": {
+          "text": 9.54,
+          "hybrid": 11.51,
+          "question": 385.7
+        },
+        "refs": [
+          "11"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "11",
+            "quote": "Рисунок декораций можно выполнить акварелью.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "11"
+        ],
+        "hybrid": [
+          "11",
+          "4",
+          "2"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Рисунок декораций можно выполнить акварелью."
+      },
+      {
+        "id": "9203-10",
+        "q": "Когда сдавать зачёт?",
+        "ms": {
+          "text": 9.73,
+          "hybrid": 12.34,
+          "question": 9.66
+        },
+        "refs": [
+          "12"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "12",
+            "quote": "Зачёт нужно сдать до 19 апреля в 12:45.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "12"
+        ],
+        "hybrid": [
+          "12",
+          "9",
+          "7",
+          "10",
+          "1"
+        ],
+        "status": "answered",
+        "generated": false,
+        "answer": "Зачёт · Найдено предложение. Проверьте источник перед подтверждением."
+      }
+    ]
+  },
+  "checks": {
+    "NFR-009": true,
+    "NFR-010": true,
+    "NFR-011": true,
+    "NFR-012": true,
+    "NFR-013": true,
+    "AT-008-api": true,
+    "AT-018": true,
+    "AT-022": true
+  }
+}

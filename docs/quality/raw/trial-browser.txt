@@ -1,0 +1,19 @@
+.venv/bin/python scripts/browser.py
+PASS Демо-профиль
+PASS Приём 2 файлов
+PASS AT-010
+PASS Вёрстка answer
+PASS Вёрстка message
+PASS AT-007
+PASS Вёрстка pdf
+PASS Приём 1 файлов
+PASS Вёрстка change
+PASS AT-005
+PASS Вёрстка history
+PASS Вёрстка overview
+PASS Вёрстка mobile
+PASS Ограниченный режим
+PASS Вёрстка mobile-question
+PASS Вёрстка mobile-source
+PASS Вёрстка mobile-lessons
+PASS Консоль и HTTP []

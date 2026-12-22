@@ -127,24 +127,22 @@ def link(db: Connection, lid: int, sid: int, part: int = 1) -> None:
 
 
 def reconcile(db: Connection, cid: int) -> None:
-    media = rows(
+    rows(
         db,
-        "SELECT s.name,ls.lesson_id FROM sources s JOIN lesson_sources ls ON s.id=ls.source_id WHERE s.course_id=:c AND s.kind='mp4'",
+        """DELETE FROM lesson_sources ls USING sources s WHERE ls.source_id=s.id AND s.course_id=:c
+              AND s.kind IN ('txt','srt','vtt','pdf') AND NOT s.manual""",
         c=cid,
     )
-    for doc in rows(
+    rows(
         db,
-        "SELECT id,name FROM sources WHERE course_id=:c AND kind IN ('txt','srt','vtt','pdf') AND NOT manual",
+        """INSERT INTO lesson_sources(lesson_id,source_id)
+       SELECT min(ls.lesson_id),d.id FROM sources d JOIN sources v ON v.course_id=d.course_id
+         AND lower(regexp_replace(v.name,'[.][^.]+$',''))=lower(regexp_replace(d.name,'[.][^.]+$',''))
+       JOIN lesson_sources ls ON ls.source_id=v.id WHERE v.kind='mp4' AND d.course_id=:c
+         AND d.kind IN ('txt','srt','vtt','pdf') AND NOT d.manual
+       GROUP BY d.id HAVING count(DISTINCT ls.lesson_id)=1 ON CONFLICT DO NOTHING""",
         c=cid,
-    ):
-        targets = {
-            r["lesson_id"]
-            for r in media
-            if Path(r["name"]).stem.casefold() == Path(doc["name"]).stem.casefold()
-        }
-        rows(db, "DELETE FROM lesson_sources WHERE source_id=:s", s=doc["id"])
-        if len(targets) == 1:
-            link(db, targets.pop(), doc["id"])
+    )
 
 
 def organize(db: Connection, cid: int, sid: int, kind: str, opt: Row) -> None:

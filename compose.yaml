@@ -2,9 +2,11 @@ name: lecturemind
 x-app: &app
   image: ${LM_IMAGE:-lecturemind:dev}
   pull_policy: never
-  environment:
+  environment: &environment
     DATABASE_URL: postgresql+psycopg://lecturemind:${LM_DB_PASSWORD:-lecturemind}@db:5432/lecturemind
     LM_STORAGE: /data
+    LM_TRANSFERS: ${LM_TRANSFERS:-2}
+    LM_QUEUE: ${LM_QUEUE:-1000}
     LM_DEMO: ${LM_DEMO:-1}
     LM_AI: ${LM_AI:-0}
   init: true
@@ -45,6 +47,10 @@ services:
         condition: service_healthy
   api:
     <<: *app
+    environment:
+      <<: *environment
+      LM_METRICS_TOKEN: ${LM_METRICS_TOKEN:-}
+      LM_SECURE: ${LM_SECURE:-0}
     networks: [private, edge]
     ports: ["127.0.0.1:${LM_PORT:-8080}:8000"]
     healthcheck:
