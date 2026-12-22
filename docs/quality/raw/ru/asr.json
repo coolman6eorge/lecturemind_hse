@@ -1,0 +1,373 @@
+{
+  "started_utc": "2026-12-22T23:31:37.736593+00:00",
+  "model": "faster-whisper-small@536b0662-int8",
+  "method": "lecturemind.ai.transcribe по исходным записям. WER — расстояние Левенштейна по словам в нижнем регистре без пунктуации с заменой ё на е, делённое на число слов исходного текста. Синтетическая речь, только этот комплект.",
+  "files": [
+    {
+      "path": "examples/ru/Алгоритмы/Двоичный поиск 2026-12-07 1000.mp4",
+      "sha256": "1259b8f278db420fb54bb6cd8056a8c2f20053fdf9a507d109af06af99fe31f1",
+      "reference": "Двоичный поиск работает в отсортированном массиве. Сначала сравниваем искомое число с центральным элементом. Затем отбрасываем половину массива.",
+      "words": 17,
+      "runs": {
+        "ru": {
+          "parts": [
+            {
+              "text": "Двоичный поиск работает в отсортированном массиве.",
+              "locator": {
+                "type": "video",
+                "start_ms": 430,
+                "end_ms": 3950,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "Сначала сравниваем искомое число с центральным элементом, затем отбрасываем половину массива.",
+              "locator": {
+                "type": "video",
+                "start_ms": 4250,
+                "end_ms": 10750,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            }
+          ],
+          "extracted_claims": [],
+          "word_edits": 0
+        },
+        "auto": {
+          "parts": [
+            {
+              "text": "Двоичный поиск работает в отсортированном массиве.",
+              "locator": {
+                "type": "video",
+                "start_ms": 430,
+                "end_ms": 3950,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "Сначала сравниваем искомое число с центральным элементом, затем отбрасываем половину массива.",
+              "locator": {
+                "type": "video",
+                "start_ms": 4250,
+                "end_ms": 10750,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            }
+          ],
+          "extracted_claims": [],
+          "word_edits": 0
+        }
+      }
+    },
+    {
+      "path": "examples/ru/Алгоритмы/Сортировка вставками 2026-12-14 1000.mp4",
+      "sha256": "4488e772785ce78cf086faa09c199a30d44547ced31b9d30d84da8165071656f",
+      "reference": "Сортировка вставками похожа на раскладку карт в руке. Каждую новую карту мы помещаем на своё место. Равные карты сохраняют исходный порядок.",
+      "words": 21,
+      "runs": {
+        "ru": {
+          "parts": [
+            {
+              "text": "Сортировка вставками похожа на раскладку карт в руке,",
+              "locator": {
+                "type": "video",
+                "start_ms": 500,
+                "end_ms": 4160,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "каждую новую карту мы помещаем на свое место,",
+              "locator": {
+                "type": "video",
+                "start_ms": 4500,
+                "end_ms": 7360,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "равные карты сохраняют исходный порядок.",
+              "locator": {
+                "type": "video",
+                "start_ms": 7780,
+                "end_ms": 10540,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            }
+          ],
+          "extracted_claims": [],
+          "word_edits": 0
+        },
+        "auto": {
+          "parts": [
+            {
+              "text": "Сортировка вставками похожа на раскладку карт в руке,",
+              "locator": {
+                "type": "video",
+                "start_ms": 500,
+                "end_ms": 4160,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "каждую новую карту мы помещаем на свое место,",
+              "locator": {
+                "type": "video",
+                "start_ms": 4500,
+                "end_ms": 7360,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "равные карты сохраняют исходный порядок.",
+              "locator": {
+                "type": "video",
+                "start_ms": 7780,
+                "end_ms": 10540,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            }
+          ],
+          "extracted_claims": [],
+          "word_edits": 0
+        }
+      }
+    },
+    {
+      "path": "examples/ru/Базы данных/Первичный ключ 2026-12-08 1200.mp4",
+      "sha256": "404b2d9f2f99639bf9a403536a77559b656e189347778bc5b808fb9cd8550f84",
+      "reference": "Первичный ключ однозначно определяет строку таблицы. В нашей мастерской у каждого инструмента есть уникальный номер. Название модели может повторяться.",
+      "words": 19,
+      "runs": {
+        "ru": {
+          "parts": [
+            {
+              "text": "Первичный ключ однозначно определяет строку таблицы, в нашей мастерской у каждого инструмента есть уникальный номер, название модели может повторяться.",
+              "locator": {
+                "type": "video",
+                "start_ms": 400,
+                "end_ms": 10820,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            }
+          ],
+          "extracted_claims": [],
+          "word_edits": 0
+        },
+        "auto": {
+          "parts": [
+            {
+              "text": "Первичный ключ однозначно определяет строку таблицы, в нашей мастерской у каждого инструмента есть уникальный номер, название модели может повторяться.",
+              "locator": {
+                "type": "video",
+                "start_ms": 400,
+                "end_ms": 10820,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            }
+          ],
+          "extracted_claims": [],
+          "word_edits": 0
+        }
+      }
+    },
+    {
+      "path": "examples/ru/Базы данных/Связи таблиц 2026-12-15 1200.mp4",
+      "sha256": "f2f5edca8825308d67cb4ee34ae8df53cd4c2e88c2f6aeab0bdb649be6e19758",
+      "reference": "Внешний ключ связывает две таблицы. В журнале выдачи мы храним номер инструмента. По этому номеру можно найти его название в каталоге.",
+      "words": 21,
+      "runs": {
+        "ru": {
+          "parts": [
+            {
+              "text": "Внешний ключ связывает две таблицы, в журнале выдачим и храним номер инструмента,",
+              "locator": {
+                "type": "video",
+                "start_ms": 400,
+                "end_ms": 6480,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "поэтому номеру можно найти его название в каталоге.",
+              "locator": {
+                "type": "video",
+                "start_ms": 6780,
+                "end_ms": 10060,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            }
+          ],
+          "extracted_claims": [],
+          "word_edits": 4
+        },
+        "auto": {
+          "parts": [
+            {
+              "text": "Внешний ключ связывает две таблицы, в журнале выдачим и храним номер инструмента,",
+              "locator": {
+                "type": "video",
+                "start_ms": 400,
+                "end_ms": 6480,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "поэтому номеру можно найти его название в каталоге.",
+              "locator": {
+                "type": "video",
+                "start_ms": 6780,
+                "end_ms": 10060,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            }
+          ],
+          "extracted_claims": [],
+          "word_edits": 4
+        }
+      }
+    },
+    {
+      "path": "examples/ru/Дизайн интерфейсов/Подписи полей 2026-12-09 1600.mp4",
+      "sha256": "1eb708f74f54f66566b79a89d019a4855e2e528d58db6765c3c1c0e14f9c2841",
+      "reference": "Подпись поля должна оставаться видимой после ввода текста. Подсказка внутри поля исчезает. Поэтому название лучше поставить над полем.",
+      "words": 18,
+      "runs": {
+        "ru": {
+          "parts": [
+            {
+              "text": "Подпись поля должна оставаться видимой после ввода текста,",
+              "locator": {
+                "type": "video",
+                "start_ms": 400,
+                "end_ms": 4360,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "подсказка внутри поля исчезает, поэтому название лучше поставить над полем.",
+              "locator": {
+                "type": "video",
+                "start_ms": 4740,
+                "end_ms": 10000,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            }
+          ],
+          "extracted_claims": [],
+          "word_edits": 0
+        },
+        "auto": {
+          "parts": [
+            {
+              "text": "Подпись поля должна оставаться видимой после ввода текста,",
+              "locator": {
+                "type": "video",
+                "start_ms": 400,
+                "end_ms": 4360,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "подсказка внутри поля исчезает, поэтому название лучше поставить над полем.",
+              "locator": {
+                "type": "video",
+                "start_ms": 4740,
+                "end_ms": 10000,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            }
+          ],
+          "extracted_claims": [],
+          "word_edits": 0
+        }
+      }
+    },
+    {
+      "path": "examples/ru/Дизайн интерфейсов/Сообщения об ошибках 2026-12-16 1600.mp4",
+      "sha256": "09b189dfd068b08dc6e8eb48abd1eae3fac8be689b903769ac0eff028735fe93",
+      "reference": "Назовите причину ошибки простыми словами. Если место занято, предложите другое место рядом. Сохраните выбранную дату и время.",
+      "words": 17,
+      "runs": {
+        "ru": {
+          "parts": [
+            {
+              "text": "Назовите причину ошибки простыми словами, если место",
+              "locator": {
+                "type": "video",
+                "start_ms": 400,
+                "end_ms": 4500,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "занято, предложите другой место рядом, сохраните",
+              "locator": {
+                "type": "video",
+                "start_ms": 4500,
+                "end_ms": 8340,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "выбранную дату и время.",
+              "locator": {
+                "type": "video",
+                "start_ms": 8340,
+                "end_ms": 9660,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            }
+          ],
+          "extracted_claims": [],
+          "word_edits": 1
+        },
+        "auto": {
+          "parts": [
+            {
+              "text": "Назовите причину ошибки простыми словами, если место",
+              "locator": {
+                "type": "video",
+                "start_ms": 400,
+                "end_ms": 4500,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "занято, предложите другой место рядом, сохраните",
+              "locator": {
+                "type": "video",
+                "start_ms": 4500,
+                "end_ms": 8340,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            },
+            {
+              "text": "выбранную дату и время.",
+              "locator": {
+                "type": "video",
+                "start_ms": 8340,
+                "end_ms": 9660,
+                "model": "faster-whisper-small@536b0662-int8"
+              }
+            }
+          ],
+          "extracted_claims": [],
+          "word_edits": 1
+        }
+      }
+    }
+  ],
+  "totals": {
+    "ru": {
+      "edits": 5,
+      "words": 113,
+      "wer": 0.04424778761061947
+    },
+    "auto": {
+      "edits": 5,
+      "words": 113,
+      "wer": 0.04424778761061947
+    }
+  }
+}

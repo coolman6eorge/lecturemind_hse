@@ -1,0 +1,64 @@
+{
+  "8080": {
+    "health": {
+      "ok": true,
+      "version": "d50cc453e3cd37964abbc0ccdcd3af38e7e894b0",
+      "demo": true,
+      "migration": "lm_001"
+    },
+    "examples": [
+      {
+        "name": "Алгоритмы",
+        "id": 3,
+        "ready": 5,
+        "confirmed": 4,
+        "assignments": 4
+      },
+      {
+        "name": "Базы данных",
+        "id": 4,
+        "ready": 5,
+        "confirmed": 4,
+        "assignments": 4
+      },
+      {
+        "name": "Дизайн интерфейсов",
+        "id": 5,
+        "ready": 5,
+        "confirmed": 4,
+        "assignments": 4
+      }
+    ]
+  },
+  "18093": {
+    "health": {
+      "ok": true,
+      "version": "d50cc453e3cd37964abbc0ccdcd3af38e7e894b0",
+      "demo": true,
+      "migration": "lm_001"
+    },
+    "examples": [
+      {
+        "name": "Алгоритмы",
+        "id": 1,
+        "ready": 5,
+        "confirmed": 4,
+        "assignments": 4
+      },
+      {
+        "name": "Базы данных",
+        "id": 2,
+        "ready": 5,
+        "confirmed": 4,
+        "assignments": 4
+      },
+      {
+        "name": "Дизайн интерфейсов",
+        "id": 3,
+        "ready": 5,
+        "confirmed": 4,
+        "assignments": 4
+      }
+    ]
+  }
+}

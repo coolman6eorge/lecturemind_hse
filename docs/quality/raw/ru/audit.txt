@@ -1,0 +1,17 @@
+d50cc453e3cd37964abbc0ccdcd3af38e7e894b0
+docker run --rm --network none -v "./.git:/repo/.git:ro" zricethezav/gitleaks:v8.24.3@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055 git --redact --no-banner /repo
+11:38PM INF 13 commits scanned.
+11:38PM INF scanned ~2364571 bytes (2.36 MB) in 702ms
+11:38PM INF no leaks found
+.venv/bin/python scripts/audit.py
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+{"bandit": 0, "pip": 0, "pip-ai": 0, "npm": 0}

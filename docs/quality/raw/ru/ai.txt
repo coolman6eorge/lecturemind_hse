@@ -1,0 +1,61 @@
+{"ok":true,"version":"d50cc453e3cd37964abbc0ccdcd3af38e7e894b0","demo":true,"migration":"lm_001"}
+LectureMind • http://127.0.0.1:18093/ • http://127.0.0.1:18093/docs
+.venv/bin/python scripts/demo_ru.py --show-calendar
+«Алгоритмы» загружен. В календарь добавлены четыре учебных срока.
+«Базы данных» загружен. В календарь добавлены четыре учебных срока.
+«Дизайн интерфейсов» загружен. В календарь добавлены четыре учебных срока.
+.venv/bin/python scripts/demo_ru.py --show-calendar
+«Алгоритмы» уже загружен, изменений нет.
+«Базы данных» уже загружен, изменений нет.
+«Дизайн интерфейсов» уже загружен, изменений нет.
+.venv/bin/python scripts/browser_ru.py --record
+PASS Вёрстка · каталог
+PASS Вёрстка · календарь
+PASS Вёрстка · телефон
+PASS Вёрстка · два-предмета
+PASS Общий календарь открывает правильный предмет
+PASS Вёрстка · семестр
+PASS Алгоритмы · 5 файлов, 2 занятия, 4 срока и 4 ответа
+PASS Базы данных · 5 файлов, 2 занятия, 4 срока и 4 ответа
+PASS Дизайн интерфейсов · 5 файлов, 2 занятия, 4 срока и 4 ответа
+PASS Вёрстка · провайдер
+PASS Вёрстка · пять-файлов
+PASS После ручной загрузки сроки ожидают решения
+PASS Локальная LLM выбрала фрагмент русской записи
+PASS Вёрстка · видео
+PASS Вёрстка · перенос
+PASS Перенос 24 → 26 декабря после решения
+PASS Ошибок браузера и HTTP нет
+PASS Демо-профиль
+PASS Вёрстка preview
+PASS Приём 13 файлов
+PASS AT-018
+PASS Приём 5 файлов
+PASS Вёрстка lessons
+PASS AT-022
+PASS Вёрстка pair
+PASS Вёрстка video-0
+PASS Вёрстка video-2
+PASS Открыты обе записи
+PASS Приём 3 файлов
+PASS AT-010
+PASS Вёрстка answer
+PASS Вёрстка message
+PASS Канал сдачи
+PASS Состав КТ
+PASS Вёрстка requirements
+PASS AT-007
+PASS Вёрстка pdf
+PASS AT-008
+PASS Вёрстка player
+PASS Приём 1 файлов
+PASS Вёрстка change
+PASS AT-005
+PASS Вёрстка history
+PASS Вёрстка overview
+PASS Вёрстка mobile
+PASS Ограниченный режим
+PASS Вёрстка mobile-question
+PASS Вёрстка mobile-source
+PASS Вёрстка mobile-lessons
+PASS Консоль и HTTP []

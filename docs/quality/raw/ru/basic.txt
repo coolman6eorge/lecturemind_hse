@@ -1,0 +1,28 @@
+{"ok":true,"version":"d50cc453e3cd37964abbc0ccdcd3af38e7e894b0","demo":true,"migration":"lm_001"}
+LectureMind • http://127.0.0.1:18094/ • http://127.0.0.1:18094/docs
+.venv/bin/python scripts/demo_ru.py --show-calendar
+«Алгоритмы» загружен. В календарь добавлены четыре учебных срока.
+«Базы данных» загружен. В календарь добавлены четыре учебных срока.
+«Дизайн интерфейсов» загружен. В календарь добавлены четыре учебных срока.
+.venv/bin/python scripts/browser.py
+PASS Демо-профиль
+PASS Приём 2 файлов
+PASS AT-010
+PASS Вёрстка answer
+PASS Вёрстка message
+PASS Канал сдачи
+PASS Состав КТ
+PASS Вёрстка requirements
+PASS AT-007
+PASS Вёрстка pdf
+PASS Приём 1 файлов
+PASS Вёрстка change
+PASS AT-005
+PASS Вёрстка history
+PASS Вёрстка overview
+PASS Вёрстка mobile
+PASS Ограниченный режим
+PASS Вёрстка mobile-question
+PASS Вёрстка mobile-source
+PASS Вёрстка mobile-lessons
+PASS Консоль и HTTP []

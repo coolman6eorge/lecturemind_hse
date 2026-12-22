@@ -1,0 +1,103 @@
+d50cc453e3cd37964abbc0ccdcd3af38e7e894b0
+.venv/bin/ruff format --check src tests scripts migrations
+45 files already formatted
+.venv/bin/ruff check src tests scripts migrations
+All checks passed!
+npm --prefix web run lint
+
+> lecturemind@1.0.0 lint
+> eslint src tests && prettier --check src tests
+
+Checking formatting...
+All matched files use Prettier code style!
+.venv/bin/python scripts/complexity.py
+retrieval.scope 18
+retrieval.fact_answer 16
+retrieval.excerpts 23
+retrieval.query 19
+.venv/bin/mypy src
+Success: no issues found in 18 source files
+npm --prefix web run typecheck
+
+> lecturemind@1.0.0 typecheck
+> tsc --noEmit
+
+.venv/bin/python scripts/check_docs.py
+Проверено 11 историй, 29 критериев, 3 цели, 14 НФТ и ссылки.
+.venv/bin/python scripts/contract.py --check
+mkdir -p artifacts
+.venv/bin/alembic upgrade head
+LM_DEMO=1 .venv/bin/pytest -q --cov=lecturemind --cov-report=term --cov-report=json:artifacts/python.json --cov-report=xml:artifacts/python.xml --cov-report=html:artifacts/html --junitxml=artifacts/junit.xml
+........................................................................ [ 61%]
+.............................................                            [100%]
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.16-final-0 _______________
+
+Name                            Stmts   Miss  Cover
+---------------------------------------------------
+src/lecturemind/__init__.py         0      0   100%
+src/lecturemind/ai.py             182      5    97%
+src/lecturemind/api.py             84     10    88%
+src/lecturemind/auth.py            43      1    98%
+src/lecturemind/catalog.py        154      3    98%
+src/lecturemind/db.py              36      0   100%
+src/lecturemind/decisions.py       90      7    92%
+src/lecturemind/domain.py         127      0   100%
+src/lecturemind/examples.py       101      3    97%
+src/lecturemind/imports.py        164     19    88%
+src/lecturemind/ingestion.py      275     20    93%
+src/lecturemind/materials.py      134      5    96%
+src/lecturemind/monitoring.py      20      0   100%
+src/lecturemind/openrouter.py      39      0   100%
+src/lecturemind/retrieval.py      215     13    94%
+src/lecturemind/schedule.py        28      1    96%
+src/lecturemind/seed.py            10      2    80%
+src/lecturemind/worker.py         160     43    73%
+---------------------------------------------------
+TOTAL                            1862    132    93%
+Coverage HTML written to dir artifacts/html
+Coverage XML written to file artifacts/python.xml
+Coverage JSON written to file artifacts/python.json
+117 passed in 16.52s
+npm --prefix web test
+
+> lecturemind@1.0.0 test
+> vitest run --coverage
+
+
+ RUN  v4.1.12 ./web
+      Coverage enabled with v8
+
+ ✓ tests/calendar.test.tsx (7 tests) 491ms
+ ✓ tests/app.test.tsx (9 tests) 1716ms
+   ✓ показывает конспект и ограничивает запрос выбранной парой  343ms
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  02:39:02
+   Duration  2.49s (transform 177ms, setup 0ms, import 517ms, tests 2.21s, environment 633ms)
+
+JUNIT report written to ./web/coverage/junit.xml
+ % Coverage report from v8
+---------------|---------|----------|---------|---------|-----------------------
+File           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+---------------|---------|----------|---------|---------|-----------------------
+All files      |   86.22 |    75.82 |   80.54 |   86.99 |
+ App.tsx       |   88.97 |    86.25 |   80.32 |   90.08 | ...39,373,449-512,522
+ Examples.tsx  |   80.76 |    69.23 |      70 |      84 | 48,64,73,126
+ Imports.tsx   |   75.15 |    54.19 |   68.05 |   76.12 | ...29,466-507,542-555
+ Library.tsx   |   84.07 |     64.6 |   75.86 |   84.61 | ...27,445,466,504,538
+ Questions.tsx |    86.2 |    86.55 |   75.75 |    87.2 | ...21,343-346,398-400
+ Tasks.tsx     |   94.11 |    78.18 |   90.62 |   93.61 | 83,95,252
+ core.tsx      |   91.52 |       75 |   95.65 |   94.11 | 148,164,242
+ main.tsx      |       0 |      100 |     100 |       0 | 5
+---------------|---------|----------|---------|---------|-----------------------
+
+=============================== Coverage summary ===============================
+Statements   : 86.22% ( 626/726 )
+Branches     : 75.82% ( 505/666 )
+Functions    : 80.54% ( 265/329 )
+Lines        : 86.99% ( 582/669 )
+================================================================================
+.venv/bin/python scripts/coverage_gate.py
+{'covered': 2312, 'total': 2531, 'percent': 91.347, 'pass': True} {'covered': 1981, 'total': 2184, 'percent': 90.705, 'pass': True}
