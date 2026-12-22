@@ -139,7 +139,7 @@ def _sentences(words: list[Any], base: int, left: int, right: int) -> Iterator[d
     start = 0
     for i, (_, end, token) in enumerate(chosen):
         # На разных CPU знаки препинания могут отличаться. Сохраняем также паузы речи.
-        pause = i + 1 < len(chosen) and chosen[i + 1][0] - end >= 280
+        pause = i - start >= 7 and i + 1 < len(chosen) and chosen[i + 1][0] - end >= 280
         if pause or token.rstrip().endswith((".", "!", "?")) or i + 1 == len(chosen):
             text = "".join(w[2] for w in chosen[start : i + 1]).strip()
             if text:

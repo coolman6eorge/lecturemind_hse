@@ -259,7 +259,7 @@ def delete(user: User, sid: int) -> Row:
         s = source(db, user, sid)
         cid = s["course_id"]
         rows(db, "SELECT id FROM jobs WHERE source_id=:s FOR UPDATE", s=sid)
-        rows(db, "SELECT id FROM courses WHERE id=:c FOR UPDATE", c=cid)
+        rows(db, "SELECT id FROM courses WHERE id=:c FOR NO KEY UPDATE", c=cid)
         forget(db, cid, sid)
         rows(
             db,

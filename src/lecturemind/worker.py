@@ -85,7 +85,7 @@ def fragment(db: Connection, s: Row, part: Row, seq: int) -> None:
     if loc["type"] != "telegram" or not fid:
         return
     key = {"c": s["course_id"], "chat": loc["chat_id"], "m": loc["message_id"]}
-    rows(db, "SELECT id FROM courses WHERE id=:c FOR UPDATE", **key)
+    rows(db, "SELECT id FROM courses WHERE id=:c FOR NO KEY UPDATE", **key)
     revision = first(
         db,
         """INSERT INTO revisions(course_id,chat_id,message_id,fingerprint,modified,revision)
@@ -200,7 +200,7 @@ def publish(j: Row) -> None:
     with engine.begin() as db:
         s = guard(db, j)
         cid = s["course_id"]
-        rows(db, "SELECT id FROM courses WHERE id=:c FOR UPDATE", c=cid)
+        rows(db, "SELECT id FROM courses WHERE id=:c FOR NO KEY UPDATE", c=cid)
         fragments = rows(db, "SELECT * FROM fragments WHERE source_id=:s ORDER BY seq", s=s["id"])
         facts = [(f, fact) for f in fragments for fact in domain.extract(f["text"], f["locator"])]
         step(db, j, "verify", facts=len(facts))

@@ -1,6 +1,5 @@
 import asyncio
 import os
-import tempfile
 import threading
 import time
 from uuid import uuid4
@@ -77,7 +76,6 @@ async def observe(req: Request, call_next: RequestResponseEndpoint) -> Response:
                 await asyncio.to_thread(auth.current, req)
             except Problem as exc:
                 return await error(req, exc)
-            tempfile.tempdir = str(storage)
             res = await asyncio.wait_for(call_next(req), 1800)
         else:
             res = await call_next(req)

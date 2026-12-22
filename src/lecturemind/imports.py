@@ -175,7 +175,7 @@ def organize(db: Connection, cid: int, sid: int, kind: str, opt: Row) -> None:
 def register(db: Connection, item: Row, path: Path, sha: str, kind: str, rid: str) -> Row:
     cid = item["course_id"]
     opt = item["options"]
-    rows(db, "SELECT id FROM courses WHERE id=:c FOR UPDATE", c=cid)
+    rows(db, "SELECT id FROM courses WHERE id=:c FOR NO KEY UPDATE", c=cid)
     old = first(db, "SELECT id FROM sources WHERE course_id=:c AND sha=:sha", c=cid, sha=sha)
     if old:
         sid = old["id"]

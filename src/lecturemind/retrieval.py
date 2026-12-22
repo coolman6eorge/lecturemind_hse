@@ -310,7 +310,7 @@ def query(user: int, cid: int, q: Question, asking: bool) -> Row:
     if not active and q.mode == "hybrid":
         result["warnings"].append("Семантическая модель отключена. Доступны точные совпадения.")
     with engine.begin() as db:
-        rows(db, "SELECT id FROM courses WHERE id=:c FOR UPDATE", c=cid)
+        rows(db, "SELECT id FROM courses WHERE id=:c FOR NO KEY UPDATE", c=cid)
         after, _ = scope(db, user, cid, q)
         if not set(before).issubset(after):
             raise Problem(409, "Набор материалов изменился, повторите запрос", "conflict")

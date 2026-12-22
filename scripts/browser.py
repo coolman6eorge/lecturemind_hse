@@ -139,13 +139,12 @@ with sync_playwright() as pw:
             expect(page.locator(".lesson")).to_have_count(15)
             page.locator(".lesson").filter(has_text="15:00:00").scroll_into_view_if_needed()
             snap("lessons")
-            for clock in ["19:39:07", "19:39:03"]:
-                if clock.endswith("07"):
-                    page.locator(".lesson").filter(has_text="working search").first.locator(
-                        "input"
-                    ).check()
-                else:
-                    page.locator(".lesson").filter(has_text=clock).first.locator("input").check()
+            for index, lesson in enumerate(get(f"courses/{cid}/lessons")):
+                if (lesson["day"], lesson["clock"]) in {
+                    ("2026-10-13", "19:39:07"),
+                    ("2026-12-01", "19:39:03"),
+                }:
+                    page.locator(".lesson").nth(index).locator("input").check()
             nav("Вопросы")
             result = ask("Что показать и приложить для защиты?")
             check(
@@ -153,8 +152,10 @@ with sync_playwright() as pw:
                 "search" in result["answer"].lower() and "repository" in result["answer"].lower(),
             )
             snap("pair")
+            opened = set()
             for i, c in enumerate(result["claims"]):
                 if c["citations"][0]["locator"]["type"] == "video":
+                    opened.add(c["citations"][0]["source_id"])
                     page.locator(".answer button[data-fragment]").nth(i).click()
                     expect(page.locator("video")).to_be_visible()
                     page.wait_for_function(
@@ -163,6 +164,7 @@ with sync_playwright() as pw:
                     delay(1)
                     snap(f"video-{i}")
                     button("Закрыть").click()
+            check("Открыты обе записи", len(opened) == 2)
         upload([samples[0], samples[4]] + ([samples[5]] if full else []))
         nav("Материалы")
         page.locator(".filename").filter(has_text="01_telegram").first.click()

@@ -166,7 +166,7 @@ def single(
         b = imports.create(db, user, cid, [data.model_dump()])
         item = b["items"][0]
         if idempotency_key:
-            rows(db, "SELECT id FROM courses WHERE id=:c FOR UPDATE", c=cid)
+            rows(db, "SELECT id FROM courses WHERE id=:c FOR NO KEY UPDATE", c=cid)
             previous = first(
                 db,
                 "SELECT payload FROM uploads WHERE course_id=:c AND key=:k",
