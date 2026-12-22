@@ -1,7 +1,7 @@
 {
   "health": {
     "ok": true,
-    "version": "f1df51a10bb6b946dd181d8376db1440d55c2002",
+    "version": "3eb551849c6f17af86185625c8962d89b733d868",
     "demo": true,
     "migration": "lm_001"
   },
@@ -21,6 +21,9 @@
     "AT-010",
     "Вёрстка answer",
     "Вёрстка message",
+    "Канал сдачи",
+    "Состав КТ",
+    "Вёрстка requirements",
     "AT-007",
     "Вёрстка pdf",
     "AT-008",

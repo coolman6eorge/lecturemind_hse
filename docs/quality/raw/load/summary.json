@@ -1,7 +1,7 @@
 {
-  "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002",
-  "date": "2026-12-22T19:31:30.676673+00:00",
-  "db": "lm_load_b22c46d588674fec",
+  "sha": "3eb551849c6f17af86185625c8962d89b733d868",
+  "date": "2026-12-22T19:48:37.028605+00:00",
+  "db": "lm_load_b8eb92e6815b4c27",
   "platform": "macOS-26.7.3-arm64-arm-64bit",
   "python": "3.12.16",
   "cores": 15,
@@ -9,7 +9,7 @@
   "media_bytes": 115201177,
   "ready": {
     "ok": true,
-    "version": "f1df51a10bb6b946dd181d8376db1440d55c2002",
+    "version": "3eb551849c6f17af86185625c8962d89b733d868",
     "demo": true,
     "migration": "lm_001"
   },
@@ -21,8 +21,8 @@
   },
   "initial": {
     "lm_request_seconds_count": 1054.0,
-    "lm_request_seconds_sum": 21.89602842720342,
-    "lm_request_seconds_created": 1797967893.10245,
+    "lm_request_seconds_sum": 18.899293079040945,
+    "lm_request_seconds_created": 1797968918.94259,
     "lm_queue": 1000.0,
     "lm_errors": 0.0,
     "lm_running": 0.0,
@@ -32,74 +32,74 @@
     "lm_job_seconds": 0.0
   },
   "submit_ms": {
-    "p50": 20.372,
-    "p95": 37.106,
-    "p99": 55.529
+    "p50": 17.497,
+    "p95": 35.867,
+    "p99": 54.634
   },
-  "stream_upload_ms": 262.712,
+  "stream_upload_ms": 258.857,
   "get": {
     "warm_s": 30,
-    "window_s": 300.0142,
+    "window_s": 300.0109,
     "scheduled_rps": 10,
-    "rps": 9.99953,
+    "rps": 9.99964,
     "n": 3000,
     "errors": 0,
     "status": {
       "200": 3000
     },
     "latency_ms": {
-      "p50": 7.151,
-      "p95": 12.643,
-      "p99": 27.323
+      "p50": 8.323,
+      "p95": 19.047,
+      "p99": 42.348
     },
     "start_lag_ms": {
-      "p50": 3.494,
-      "p95": 5.131,
-      "p99": 5.318
+      "p50": 3.375,
+      "p95": 5.124,
+      "p99": 5.394
     },
     "workers_peak": 1,
     "processes": {
       "api": {
-        "cpu_percent_of_core": 2.733,
-        "peak_mib": 48.672
+        "cpu_percent_of_core": 3.004,
+        "peak_mib": 46.344
       },
       "worker": {
-        "cpu_percent_of_core": 2.353,
-        "peak_mib": 104.938
+        "cpu_percent_of_core": 2.785,
+        "peak_mib": 89.984
       }
     }
   },
   "completed": 1000,
   "times": {
     "wait_s": {
-      "p50": 61.295,
-      "p95": 63.682,
-      "p99": 63.768
+      "p50": 61.492,
+      "p95": 78.502,
+      "p99": 79.572
     },
     "text_work_ms": {
-      "p50": 13.699,
-      "p95": 40.75,
-      "p99": 64.856
+      "p50": 22.096,
+      "p95": 61.947,
+      "p99": 89.337
     },
     "stream": {
       "job": 1,
       "offset": 3600000,
       "status": "NO_SPEECH",
-      "wait_s": 52.805544,
-      "work_s": 2.986299
+      "wait_s": 49.831829,
+      "work_s": 2.376052
     }
   },
   "final": {
     "lm_request_seconds_count": 4355.0,
-    "lm_request_seconds_sum": 44.63323451054748,
-    "lm_request_seconds_created": 1797967893.10245,
+    "lm_request_seconds_sum": 45.47367233069963,
+    "lm_request_seconds_created": 1797968918.94259,
     "lm_queue": 0.0,
     "lm_errors": 0.0,
     "lm_running": 0.0,
     "lm_jobs": 1000.0,
     "lm_retries": 0.0,
     "lm_timeouts": 0.0,
-    "lm_job_seconds": 61156.997598
+    "lm_job_seconds": 63487.142063
   },
   "trace": {
     "get": 3300,

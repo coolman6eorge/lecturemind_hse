@@ -8,19 +8,19 @@ lm_requests_total{method="POST",status="202"} 1000.0
 lm_requests_total{method="POST",status="429"} 1.0
 # HELP lm_requests_created Запросы
 # TYPE lm_requests_created gauge
-lm_requests_created{method="GET",status="200"} 1.7979678931472828e+09
-lm_requests_created{method="GET",status="403"} 1.797967893149837e+09
-lm_requests_created{method="POST",status="200"} 1.7979678931975129e+09
-lm_requests_created{method="POST",status="201"} 1.797967893206306e+09
-lm_requests_created{method="POST",status="202"} 1.797967893814455e+09
-lm_requests_created{method="POST",status="429"} 1.7979679161041238e+09
+lm_requests_created{method="GET",status="200"} 1.797968919009268e+09
+lm_requests_created{method="GET",status="403"} 1.797968919011235e+09
+lm_requests_created{method="POST",status="200"} 1.797968919051792e+09
+lm_requests_created{method="POST",status="201"} 1.797968919058667e+09
+lm_requests_created{method="POST",status="202"} 1.797968919569341e+09
+lm_requests_created{method="POST",status="429"} 1.797968938883502e+09
 # HELP lm_request_seconds Длительность HTTP
 # TYPE lm_request_seconds histogram
-lm_request_seconds_bucket{le="0.005"} 15.0
-lm_request_seconds_bucket{le="0.01"} 53.0
-lm_request_seconds_bucket{le="0.025"} 831.0
-lm_request_seconds_bucket{le="0.05"} 1042.0
-lm_request_seconds_bucket{le="0.075"} 1052.0
+lm_request_seconds_bucket{le="0.005"} 41.0
+lm_request_seconds_bucket{le="0.01"} 117.0
+lm_request_seconds_bucket{le="0.025"} 922.0
+lm_request_seconds_bucket{le="0.05"} 1041.0
+lm_request_seconds_bucket{le="0.075"} 1053.0
 lm_request_seconds_bucket{le="0.1"} 1053.0
 lm_request_seconds_bucket{le="0.25"} 1053.0
 lm_request_seconds_bucket{le="0.5"} 1054.0
@@ -32,10 +32,10 @@ lm_request_seconds_bucket{le="7.5"} 1054.0
 lm_request_seconds_bucket{le="10.0"} 1054.0
 lm_request_seconds_bucket{le="+Inf"} 1054.0
 lm_request_seconds_count 1054.0
-lm_request_seconds_sum 21.89602842720342
+lm_request_seconds_sum 18.899293079040945
 # HELP lm_request_seconds_created Длительность HTTP
 # TYPE lm_request_seconds_created gauge
-lm_request_seconds_created 1.79796789310245e+09
+lm_request_seconds_created 1.79796891894259e+09
 # HELP lm_queue queue
 # TYPE lm_queue gauge
 lm_queue 1000.0

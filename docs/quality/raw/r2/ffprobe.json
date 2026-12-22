@@ -1,0 +1,13 @@
+{
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 1440,
+            "height": 900
+        }
+    ],
+    "format": {
+        "duration": "142.080000",
+        "size": "3339865"
+    }
+}

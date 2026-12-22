@@ -1,0 +1,68 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load remote build context
+#1 DONE 0.0s
+
+#2 copy /context /
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62
+#4 DONE 0.0s
+
+#5 [web 1/6] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#5 resolve docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e 0.0s done
+#5 DONE 0.0s
+
+#6 [base 1/4] FROM docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62
+#6 resolve docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62 0.0s done
+#6 DONE 0.0s
+
+#7 [packages 1/1] RUN --mount=type=cache,id=lm-pip-base,target=/root/.cache/pip,sharing=locked     set -eu; for attempt in 1 2 3; do       if python -m pip install --retries 4 --timeout 90 --disable-pip-version-check --no-deps -r requirements.txt; then break; fi;       test "$attempt" -lt 3 || exit 1; sleep "$attempt";     done; python -m pip check
+#7 CACHED
+
+#8 [app 1/4] COPY --from=web /frontend/dist web/dist
+#8 CACHED
+
+#9 [app 2/4] COPY migrations migrations
+#9 CACHED
+
+#10 [base 4/4] COPY requirements.txt .
+#10 CACHED
+
+#11 [web 5/6] COPY web .
+#11 CACHED
+
+#12 [web 4/6] RUN npm ci --no-fund --no-audit
+#12 CACHED
+
+#13 [web 3/6] COPY web/package*.json ./
+#13 CACHED
+
+#14 [web 6/6] RUN npm run build
+#14 CACHED
+
+#15 [base 2/4] WORKDIR /app
+#15 CACHED
+
+#16 [base 3/4] RUN apk update && apk upgrade && apk add ffmpeg tzdata libstdc++ && rm -rf /var/cache/apk/*     && addgroup -g 10001 lecturemind && adduser -D -u 10001 -G lecturemind lecturemind     && mkdir /data && chown 10001:10001 /data && chmod 0700 /data
+#16 CACHED
+
+#17 [web 2/6] WORKDIR /frontend
+#17 CACHED
+
+#18 [app 3/4] COPY alembic.ini .
+#18 CACHED
+
+#19 [app 4/4] COPY src src
+#19 DONE 0.0s
+
+#20 exporting to image
+#20 exporting layers 0.0s done
+#20 exporting manifest sha256:640be4b3d17fc6f79d0c193973d5d3afc65f68a2dce2881c04fceb45cb1cc3d7 done
+#20 exporting config sha256:f237046e138e6d76daabe059e217f57c809c12c68271d02ff6134cd21a49d6e5 0.0s done
+#20 naming to docker.io/library/lecturemind:candidate-3eb551849c6f17af86185625c8962d89b733d868 done
+#20 unpacking to docker.io/library/lecturemind:candidate-3eb551849c6f17af86185625c8962d89b733d868 0.0s done
+#20 DONE 0.1s

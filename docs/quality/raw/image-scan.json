@@ -1841,6 +1841,32 @@
     "status": "PASS",
     "issues": []
   },
+  "3eb551849c6f17af86185625c8962d89b733d868-llm": {
+    "command": "sh deploy/scan.sh IMAGE OUT",
+    "scanner_db": [
+      "Version: 0.68.2",
+      "Vulnerability DB:",
+      "  Version: 2",
+      "  UpdatedAt: 2026-12-22 13:16:59.982225113 +0000 UTC",
+      "  NextUpdate: 2026-12-23 13:16:59.982224823 +0000 UTC",
+      "  DownloadedAt: 2026-12-22 18:52:19.57229238 +0000 UTC"
+    ],
+    "source_sha256": "f5412c1b32b421bd168b96c923767f6b4bd15c6b9a51d7c43afa610d301e70e8",
+    "config_id": "sha256:e7b3549d413cdccb5a565da0c1fe46e366fb15c4af826d230a6ccfe32d429d98",
+    "os": {
+      "Family": "ubuntu",
+      "Name": "24.04"
+    },
+    "date": "2026-12-22T19:50:24.127394965Z",
+    "targets": [
+      "/scan/image.tar (ubuntu 24.04)"
+    ],
+    "counts": {},
+    "total": 0,
+    "unique": 0,
+    "status": "PASS",
+    "issues": []
+  },
   "3d19e49d08b37fcb1537b489ac5258c41867ec8e": {
     "command": "sh deploy/scan.sh IMAGE OUT",
     "scanner_db": [
@@ -1858,6 +1884,33 @@
       "Name": "3.23.8"
     },
     "date": "2026-12-22T19:16:19.130058005Z",
+    "targets": [
+      "/scan/image.tar (alpine 3.23.8)",
+      "Python"
+    ],
+    "counts": {},
+    "total": 0,
+    "unique": 0,
+    "status": "PASS",
+    "issues": []
+  },
+  "3eb551849c6f17af86185625c8962d89b733d868": {
+    "command": "sh deploy/scan.sh IMAGE OUT",
+    "scanner_db": [
+      "Version: 0.68.2",
+      "Vulnerability DB:",
+      "  Version: 2",
+      "  UpdatedAt: 2026-12-22 13:16:59.982225113 +0000 UTC",
+      "  NextUpdate: 2026-12-23 13:16:59.982224823 +0000 UTC",
+      "  DownloadedAt: 2026-12-22 18:52:19.57229238 +0000 UTC"
+    ],
+    "source_sha256": "feeba990d4827708fcd95025c9648bbf613cfeb94710324da8f160e964ff0df0",
+    "config_id": "sha256:f237046e138e6d76daabe059e217f57c809c12c68271d02ff6134cd21a49d6e5",
+    "os": {
+      "Family": "alpine",
+      "Name": "3.23.8"
+    },
+    "date": "2026-12-22T19:49:23.18992184Z",
     "targets": [
       "/scan/image.tar (alpine 3.23.8)",
       "Python"
@@ -3308,6 +3361,33 @@
         "fixed": []
       }
     ]
+  },
+  "3eb551849c6f17af86185625c8962d89b733d868-ai": {
+    "command": "sh deploy/scan.sh IMAGE OUT",
+    "scanner_db": [
+      "Version: 0.68.2",
+      "Vulnerability DB:",
+      "  Version: 2",
+      "  UpdatedAt: 2026-12-22 13:16:59.982225113 +0000 UTC",
+      "  NextUpdate: 2026-12-23 13:16:59.982224823 +0000 UTC",
+      "  DownloadedAt: 2026-12-22 18:52:19.57229238 +0000 UTC"
+    ],
+    "source_sha256": "e92e2c7748e08f72af6a31eda49265c6cae55cdcca2fe18935ee0e8ba185674d",
+    "config_id": "sha256:8ee17e7381c07bfa7658af1057799687d26b5fc9ff8736b15ddc40fc86b56f85",
+    "os": {
+      "Family": "ubuntu",
+      "Name": "24.04"
+    },
+    "date": "2026-12-22T19:50:22.057576714Z",
+    "targets": [
+      "/scan/image.tar (ubuntu 24.04)",
+      "Python"
+    ],
+    "counts": {},
+    "total": 0,
+    "unique": 0,
+    "status": "PASS",
+    "issues": []
   },
   "f1df51a10bb6b946dd181d8376db1440d55c2002-ai": {
     "command": "sh deploy/scan.sh IMAGE OUT",

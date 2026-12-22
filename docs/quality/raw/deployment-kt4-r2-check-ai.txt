@@ -1,0 +1,130 @@
+.venv/bin/python scripts/models.py
+.models/asr/model.bin: 483546902 байт, SHA-256 совпадает
+.models/asr/config.json: 2370 байт, SHA-256 совпадает
+.models/asr/tokenizer.json: 2203239 байт, SHA-256 совпадает
+.models/asr/vocabulary.txt: 459861 байт, SHA-256 совпадает
+.models/embed/model_qint8_arm64.onnx: 118412398 байт, SHA-256 совпадает
+.models/embed/tokenizer.json: 9081518 байт, SHA-256 совпадает
+.models/qwen.gguf: 1117320736 байт, SHA-256 совпадает
+.venv/bin/python deploy/ai_stage.py
+ Network lm-cd-ai-check_edge Creating
+ Network lm-cd-ai-check_edge Creating
+ Network lm-cd-ai-check_private Creating
+ Network lm-cd-ai-check_private Creating
+ Network lm-cd-ai-check_private Created
+ Network lm-cd-ai-check_private Created
+ Container lm-cd-ai-check-db-1 Creating
+ Container lm-cd-ai-check-llm-1 Creating
+ Network lm-cd-ai-check_edge Created
+ Network lm-cd-ai-check_edge Created
+ Container lm-cd-ai-check-llm-1 Created
+ Container lm-cd-ai-check-db-1 Created
+ Container lm-cd-ai-check-migrate-1 Creating
+ Container lm-cd-ai-check-migrate-1 Created
+ Container lm-cd-ai-check-worker-1 Creating
+ Container lm-cd-ai-check-api-1 Creating
+ Container lm-cd-ai-check-worker-1 Created
+ Container lm-cd-ai-check-api-1 Created
+ Container lm-cd-ai-check-llm-1 Starting
+ Container lm-cd-ai-check-db-1 Starting
+ Container lm-cd-ai-check-llm-1 Started
+ Container lm-cd-ai-check-db-1 Started
+ Container lm-cd-ai-check-db-1 Waiting
+ Container lm-cd-ai-check-db-1 Healthy
+ Container lm-cd-ai-check-migrate-1 Starting
+ Container lm-cd-ai-check-migrate-1 Started
+ Container lm-cd-ai-check-migrate-1 Waiting
+ Container lm-cd-ai-check-migrate-1 Waiting
+ Container lm-cd-ai-check-migrate-1 Exited
+ Container lm-cd-ai-check-worker-1 Starting
+ Container lm-cd-ai-check-migrate-1 Exited
+ Container lm-cd-ai-check-api-1 Starting
+ Container lm-cd-ai-check-worker-1 Started
+ Container lm-cd-ai-check-api-1 Started
+ Container lm-cd-ai-check-migrate-1 Waiting
+ Container lm-cd-ai-check-api-1 Waiting
+ Container lm-cd-ai-check-worker-1 Waiting
+ Container lm-cd-ai-check-llm-1 Waiting
+ Container lm-cd-ai-check-db-1 Waiting
+ Container lm-cd-ai-check-worker-1 Healthy
+ Container lm-cd-ai-check-llm-1 Healthy
+ Container lm-cd-ai-check-migrate-1 Exited
+ Container lm-cd-ai-check-db-1 Healthy
+ Container lm-cd-ai-check-api-1 Healthy
+{"utc": "2026-12-22T19:49:50.400696+00:00", "action": "ai_ready", "project": "lm-cd-ai-check", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "compose_sha256": "7b0a852941fd70d89b757aad66d52021e20a2496d80bbe371a52e37a0540fbe8", "extra_sha256": "46d698cff68d127d05948d33ec23ed3cde25256c397032dd089ac3e6952aee6d", "ai": {"sha": "3eb551849c6f17af86185625c8962d89b733d868", "tag": "lecturemind:ai-3eb551849c6f17af86185625c8962d89b733d868", "id": "sha256:8ef7f0c6ceaa2c60e78672ae9e4d59bee2ab3b5eb0b4e170afaeb8ca34425d02", "role": "ai"}, "llm": {"sha": "3eb551849c6f17af86185625c8962d89b733d868", "tag": "lecturemind:llm-3eb551849c6f17af86185625c8962d89b733d868", "id": "sha256:7fcf7d4b8a3a57e6a376029ef346ec74a32d5a881005149f841e458cc3f8d753", "role": "llm"}}
+{"utc": "2026-12-22T19:49:54.163360+00:00", "action": "smoke", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "port": 58086, "output": "{'ok': True, 'version': '3eb551849c6f17af86185625c8962d89b733d868', 'demo': True, 'migration': 'lm_001'}\nПроверка 6fbb6dd7 5\nКТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS"}
+{"utc": "2026-12-22T19:50:08.109358+00:00", "action": "ai_smoke", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "project": "lm-cd-ai-check", "port": 58086, "status": "PASS", "generated": true, "answer": "Please show the search results then open the original document the test word is pineapple", "locator": {"type": "video", "model": "faster-whisper-small@536b0662-int8", "end_ms": 6730, "start_ms": 1070}}
+ Container lm-cd-ai-check-api-1 Stopping
+ Container lm-cd-ai-check-worker-1 Stopping
+ Container lm-cd-ai-check-llm-1 Stopping
+ Container lm-cd-ai-check-worker-1 Stopped
+ Container lm-cd-ai-check-worker-1 Removing
+ Container lm-cd-ai-check-worker-1 Removed
+ Container lm-cd-ai-check-api-1 Stopped
+ Container lm-cd-ai-check-api-1 Removing
+ Container lm-cd-ai-check-api-1 Removed
+ Container lm-cd-ai-check-migrate-1 Stopping
+ Container lm-cd-ai-check-migrate-1 Stopped
+ Container lm-cd-ai-check-migrate-1 Removing
+ Container lm-cd-ai-check-llm-1 Stopped
+ Container lm-cd-ai-check-llm-1 Removing
+ Container lm-cd-ai-check-migrate-1 Removed
+ Container lm-cd-ai-check-db-1 Stopping
+ Container lm-cd-ai-check-llm-1 Removed
+ Container lm-cd-ai-check-db-1 Stopped
+ Container lm-cd-ai-check-db-1 Removing
+ Container lm-cd-ai-check-db-1 Removed
+ Network lm-cd-ai-check_private Removing
+ Network lm-cd-ai-check_edge Removing
+ Network lm-cd-ai-check_private Removed
+ Network lm-cd-ai-check_edge Removed
+2026-12-22T19:50:19Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-22T19:50:21Z	INFO	Detected OS	family="ubuntu" version="24.04"
+2026-12-22T19:50:21Z	INFO	[ubuntu] Detecting vulnerabilities...	os_version="24.04" pkg_num=310
+2026-12-22T19:50:21Z	INFO	Number of language-specific files	num=1
+2026-12-22T19:50:21Z	INFO	[python-pkg] Detecting vulnerabilities...
+{"utc": "2026-12-22T19:50:22.139169+00:00", "action": "scan", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "role": "ai", "code": 0, "status": "PASS"}
+2026-12-22T19:50:23Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-22T19:50:24Z	INFO	Detected OS	family="ubuntu" version="24.04"
+2026-12-22T19:50:24Z	INFO	[ubuntu] Detecting vulnerabilities...	os_version="24.04" pkg_num=110
+2026-12-22T19:50:24Z	INFO	Number of language-specific files	num=0
+{"utc": "2026-12-22T19:50:24.208834+00:00", "action": "scan", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "role": "llm", "code": 0, "status": "PASS"}
+{"utc": "2026-12-22T19:50:24.505768+00:00", "action": "registry", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "tag": "lecturemind:ai-3eb551849c6f17af86185625c8962d89b733d868", "id": "sha256:8ef7f0c6ceaa2c60e78672ae9e4d59bee2ab3b5eb0b4e170afaeb8ca34425d02", "role": "ai", "scan": "PASS", "ref": "127.0.0.1:55092/lecturemind-ai@sha256:8ef7f0c6ceaa2c60e78672ae9e4d59bee2ab3b5eb0b4e170afaeb8ca34425d02"}
+{"utc": "2026-12-22T19:50:24.768908+00:00", "action": "registry", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "tag": "lecturemind:llm-3eb551849c6f17af86185625c8962d89b733d868", "id": "sha256:7fcf7d4b8a3a57e6a376029ef346ec74a32d5a881005149f841e458cc3f8d753", "role": "llm", "scan": "PASS", "ref": "127.0.0.1:55092/lecturemind-llm@sha256:7fcf7d4b8a3a57e6a376029ef346ec74a32d5a881005149f841e458cc3f8d753"}
+ Container lm-cd-ai-stage-db-1 Running
+ Container lm-cd-ai-stage-llm-1 Recreate
+ Container lm-cd-ai-stage-migrate-1 Recreate
+ Container lm-cd-ai-stage-migrate-1 Recreated
+ Container lm-cd-ai-stage-api-1 Recreate
+ Container lm-cd-ai-stage-worker-1 Recreate
+ Container lm-cd-ai-stage-llm-1 Recreated
+ Container lm-cd-ai-stage-worker-1 Recreated
+ Container lm-cd-ai-stage-api-1 Recreated
+ Container lm-cd-ai-stage-db-1 Waiting
+ Container lm-cd-ai-stage-llm-1 Starting
+ Container lm-cd-ai-stage-llm-1 Started
+ Container lm-cd-ai-stage-db-1 Healthy
+ Container lm-cd-ai-stage-migrate-1 Starting
+ Container lm-cd-ai-stage-migrate-1 Started
+ Container lm-cd-ai-stage-migrate-1 Waiting
+ Container lm-cd-ai-stage-migrate-1 Waiting
+ Container lm-cd-ai-stage-migrate-1 Exited
+ Container lm-cd-ai-stage-worker-1 Starting
+ Container lm-cd-ai-stage-migrate-1 Exited
+ Container lm-cd-ai-stage-api-1 Starting
+ Container lm-cd-ai-stage-worker-1 Started
+ Container lm-cd-ai-stage-api-1 Started
+ Container lm-cd-ai-stage-migrate-1 Waiting
+ Container lm-cd-ai-stage-api-1 Waiting
+ Container lm-cd-ai-stage-worker-1 Waiting
+ Container lm-cd-ai-stage-llm-1 Waiting
+ Container lm-cd-ai-stage-db-1 Waiting
+ Container lm-cd-ai-stage-worker-1 Healthy
+ Container lm-cd-ai-stage-db-1 Healthy
+ Container lm-cd-ai-stage-migrate-1 Exited
+ Container lm-cd-ai-stage-api-1 Healthy
+ Container lm-cd-ai-stage-llm-1 Healthy
+{"utc": "2026-12-22T19:50:36.416248+00:00", "action": "ai_ready", "project": "lm-cd-ai-stage", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "compose_sha256": "7b0a852941fd70d89b757aad66d52021e20a2496d80bbe371a52e37a0540fbe8", "extra_sha256": "46d698cff68d127d05948d33ec23ed3cde25256c397032dd089ac3e6952aee6d", "ai": {"sha": "3eb551849c6f17af86185625c8962d89b733d868", "tag": "lecturemind:ai-3eb551849c6f17af86185625c8962d89b733d868", "id": "sha256:8ef7f0c6ceaa2c60e78672ae9e4d59bee2ab3b5eb0b4e170afaeb8ca34425d02", "role": "ai", "scan": "PASS", "ref": "127.0.0.1:55092/lecturemind-ai@sha256:8ef7f0c6ceaa2c60e78672ae9e4d59bee2ab3b5eb0b4e170afaeb8ca34425d02"}, "llm": {"sha": "3eb551849c6f17af86185625c8962d89b733d868", "tag": "lecturemind:llm-3eb551849c6f17af86185625c8962d89b733d868", "id": "sha256:7fcf7d4b8a3a57e6a376029ef346ec74a32d5a881005149f841e458cc3f8d753", "role": "llm", "scan": "PASS", "ref": "127.0.0.1:55092/lecturemind-llm@sha256:7fcf7d4b8a3a57e6a376029ef346ec74a32d5a881005149f841e458cc3f8d753"}}
+{"utc": "2026-12-22T19:50:39.355647+00:00", "action": "smoke", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "port": 58087, "output": "{'ok': True, 'version': '3eb551849c6f17af86185625c8962d89b733d868', 'demo': True, 'migration': 'lm_001'}\nПроверка 88a74a77 8\nКТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS"}
+{"utc": "2026-12-22T19:50:47.378318+00:00", "action": "ai_smoke", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "project": "lm-cd-ai-stage", "port": 58087, "status": "PASS", "generated": true, "answer": "Please show the search results then open the original document the test word is pineapple", "locator": {"type": "video", "model": "faster-whisper-small@536b0662-int8", "end_ms": 6730, "start_ms": 1070}}
+{"utc": "2026-12-22T19:50:47.380549+00:00", "action": "ai_deploy", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "status": "PASS"}

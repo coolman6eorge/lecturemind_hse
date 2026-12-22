@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="7" failures="0" errors="0" time="1.483792875">
+    <testsuite name="tests/app.test.tsx" timestamp="2026-12-22T19:48:57.618Z" hostname="localhost" tests="7" failures="0" errors="0" skipped="0" time="1.483792875">
+        <testcase classname="tests/app.test.tsx" name="показывает ошибки входа, создаёт первый курс и завершает сессию" time="0.325294208">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="передаёт версию, обрабатывает конфликт и исправление" time="0.361806792">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="открывает контекст, удостоверяет автора и управляет источником" time="0.2196565">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="показывает конспект и ограничивает запрос выбранной парой" time="0.3677275">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="управляет правилами и файлами во входящих" time="0.101902959">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="запрашивает предварительное распределение и завершает партию" time="0.105904084">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="не приписывает час неизвестной дате и сохраняет локаторы" time="0.000479333">
+        </testcase>
+    </testsuite>
+</testsuites>

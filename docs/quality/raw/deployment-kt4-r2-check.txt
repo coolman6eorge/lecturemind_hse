@@ -1,0 +1,216 @@
+.venv/bin/ruff format --check src tests scripts migrations
+38 files already formatted
+.venv/bin/ruff check src tests scripts migrations
+All checks passed!
+npm --prefix web run lint
+
+> lecturemind@1.0.0 lint
+> eslint src tests && prettier --check src tests
+
+Checking formatting...
+All matched files use Prettier code style!
+.venv/bin/python scripts/complexity.py
+retrieval.scope 18
+retrieval.fact_answer 16
+retrieval.excerpts 39
+retrieval.query 16
+.venv/bin/mypy src
+Success: no issues found in 16 source files
+npm --prefix web run typecheck
+
+> lecturemind@1.0.0 typecheck
+> tsc --noEmit
+
+.venv/bin/python scripts/check_docs.py
+Проверено 11 историй, 29 критериев, 3 цели, 14 НФТ и ссылки.
+.venv/bin/python scripts/contract.py --check
+mkdir -p artifacts
+.venv/bin/alembic upgrade head
+LM_DEMO=1 .venv/bin/pytest -q --cov=lecturemind --cov-report=term --cov-report=json:artifacts/python.json --cov-report=xml:artifacts/python.xml --cov-report=html:artifacts/html --junitxml=artifacts/junit.xml
+........................................................................ [ 77%]
+.....................                                                    [100%]
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.16-final-0 _______________
+
+Name                            Stmts   Miss  Cover
+---------------------------------------------------
+src/lecturemind/__init__.py         0      0   100%
+src/lecturemind/ai.py             182      5    97%
+src/lecturemind/api.py             84     11    87%
+src/lecturemind/auth.py            43      1    98%
+src/lecturemind/catalog.py        154      3    98%
+src/lecturemind/db.py              36      0   100%
+src/lecturemind/decisions.py       86      7    92%
+src/lecturemind/domain.py         127      0   100%
+src/lecturemind/imports.py        164     20    88%
+src/lecturemind/ingestion.py      275     20    93%
+src/lecturemind/materials.py      134      5    96%
+src/lecturemind/monitoring.py      20      0   100%
+src/lecturemind/retrieval.py      186     15    92%
+src/lecturemind/schedule.py        28      1    96%
+src/lecturemind/seed.py            10      2    80%
+src/lecturemind/worker.py         160     43    73%
+---------------------------------------------------
+TOTAL                            1689    133    92%
+Coverage HTML written to dir artifacts/html
+Coverage XML written to file artifacts/python.xml
+Coverage JSON written to file artifacts/python.json
+93 passed in 17.73s
+npm --prefix web test
+
+> lecturemind@1.0.0 test
+> vitest run --coverage
+
+
+ RUN  v4.1.12 $WORKSPACE/web
+      Coverage enabled with v8
+
+ ✓ tests/app.test.tsx (7 tests) 1484ms
+   ✓ показывает ошибки входа, создаёт первый курс и завершает сессию  325ms
+   ✓ передаёт версию, обрабатывает конфликт и исправление  362ms
+   ✓ показывает конспект и ограничивает запрос выбранной парой  368ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  22:48:55
+   Duration  2.43s (transform 123ms, setup 0ms, import 293ms, tests 1.48s, environment 459ms)
+
+JUNIT report written to $WORKSPACE/web/coverage/junit.xml
+ % Coverage report from v8
+---------------|---------|----------|---------|---------|-----------------------
+File           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+---------------|---------|----------|---------|---------|-----------------------
+All files      |   83.79 |    69.58 |   77.37 |   84.64 |
+ App.tsx       |   88.02 |    86.58 |   78.78 |    89.6 | ...88-389,423,492-540
+ Imports.tsx   |   75.15 |    54.19 |   68.05 |   76.12 | ...29,466-507,542-555
+ Library.tsx   |   84.07 |     64.6 |   75.86 |   84.61 | ...27,445,466,504,538
+ Questions.tsx |      84 |    83.33 |   73.91 |      84 | ...49,167-170,222-224
+ Tasks.tsx     |      92 |    71.69 |    87.5 |   91.66 | 81,93,217,253
+ core.tsx      |   91.52 |    74.28 |   95.65 |   94.11 | 140,156,234
+ main.tsx      |       0 |      100 |     100 |       0 | 5
+---------------|---------|----------|---------|---------|-----------------------
+
+=============================== Coverage summary ===============================
+Statements   : 83.79% ( 486/580 )
+Branches     : 69.58% ( 350/503 )
+Functions    : 77.37% ( 212/274 )
+Lines        : 84.64% ( 452/534 )
+================================================================================
+.venv/bin/python scripts/coverage_gate.py
+{'covered': 2008, 'total': 2223, 'percent': 90.328, 'pass': True} {'covered': 1678, 'total': 1876, 'percent': 89.446, 'pass': True}
+docker run --rm --network none -v "$WORKSPACE/.git:/repo/.git:ro" zricethezav/gitleaks:v8.24.3@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055 git --redact --no-banner /repo
+7:48PM INF 11 commits scanned.
+7:48PM INF scanned ~1788310 bytes (1.79 MB) in 712ms
+7:48PM INF no leaks found
+.venv/bin/python scripts/audit.py
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+{"bandit": 0, "pip": 0, "pip-ai": 0, "npm": 0}
+.venv/bin/python deploy/stage.py build
+ Network lm-cd-check_edge Creating
+ Network lm-cd-check_edge Creating
+ Network lm-cd-check_private Creating
+ Network lm-cd-check_private Creating
+ Network lm-cd-check_edge Created
+ Network lm-cd-check_edge Created
+ Network lm-cd-check_private Created
+ Network lm-cd-check_private Created
+ Container lm-cd-check-db-1 Creating
+ Container lm-cd-check-db-1 Created
+ Container lm-cd-check-migrate-1 Creating
+ Container lm-cd-check-migrate-1 Created
+ Container lm-cd-check-worker-1 Creating
+ Container lm-cd-check-api-1 Creating
+ Container lm-cd-check-worker-1 Created
+ Container lm-cd-check-api-1 Created
+ Container lm-cd-check-db-1 Starting
+ Container lm-cd-check-db-1 Started
+ Container lm-cd-check-db-1 Waiting
+ Container lm-cd-check-db-1 Healthy
+ Container lm-cd-check-migrate-1 Starting
+ Container lm-cd-check-migrate-1 Started
+ Container lm-cd-check-migrate-1 Waiting
+ Container lm-cd-check-migrate-1 Waiting
+ Container lm-cd-check-migrate-1 Exited
+ Container lm-cd-check-api-1 Starting
+ Container lm-cd-check-migrate-1 Exited
+ Container lm-cd-check-worker-1 Starting
+ Container lm-cd-check-api-1 Started
+ Container lm-cd-check-worker-1 Started
+ Container lm-cd-check-worker-1 Waiting
+ Container lm-cd-check-db-1 Waiting
+ Container lm-cd-check-migrate-1 Waiting
+ Container lm-cd-check-api-1 Waiting
+ Container lm-cd-check-worker-1 Healthy
+ Container lm-cd-check-db-1 Healthy
+ Container lm-cd-check-migrate-1 Exited
+ Container lm-cd-check-api-1 Healthy
+{"utc": "2026-12-22T19:49:17.082598+00:00", "action": "ready", "project": "lm-cd-check", "elapsed": 12.514, "sha": "3eb551849c6f17af86185625c8962d89b733d868", "id": "sha256:640be4b3d17fc6f79d0c193973d5d3afc65f68a2dce2881c04fceb45cb1cc3d7", "tag": "lecturemind:candidate-3eb551849c6f17af86185625c8962d89b733d868", "compose_sha256": "7b0a852941fd70d89b757aad66d52021e20a2496d80bbe371a52e37a0540fbe8", "release": "PASS"}
+{"utc": "2026-12-22T19:49:17.914559+00:00", "action": "smoke", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "port": 58083, "output": "{'ok': True, 'version': '3eb551849c6f17af86185625c8962d89b733d868', 'demo': True, 'migration': 'lm_001'}\nПроверка 91ffd172 6\nКТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS"}
+ Container lm-cd-check-worker-1 Stopping
+ Container lm-cd-check-api-1 Stopping
+ Container lm-cd-check-worker-1 Stopped
+ Container lm-cd-check-worker-1 Removing
+ Container lm-cd-check-worker-1 Removed
+ Container lm-cd-check-api-1 Stopped
+ Container lm-cd-check-api-1 Removing
+ Container lm-cd-check-api-1 Removed
+ Container lm-cd-check-migrate-1 Stopping
+ Container lm-cd-check-migrate-1 Stopped
+ Container lm-cd-check-migrate-1 Removing
+ Container lm-cd-check-migrate-1 Removed
+ Container lm-cd-check-db-1 Stopping
+ Container lm-cd-check-db-1 Stopped
+ Container lm-cd-check-db-1 Removing
+ Container lm-cd-check-db-1 Removed
+ Network lm-cd-check_edge Removing
+ Network lm-cd-check_private Removing
+ Network lm-cd-check_private Removed
+ Network lm-cd-check_edge Removed
+2026-12-22T19:49:22Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-22T19:49:23Z	INFO	Detected OS	family="alpine" version="3.23.8"
+2026-12-22T19:49:23Z	WARN	This OS version is not on the EOL list	family="alpine" version="3.23"
+2026-12-22T19:49:23Z	INFO	[alpine] Detecting vulnerabilities...	os_version="3.23" repository="3.23" pkg_num=146
+2026-12-22T19:49:23Z	INFO	Number of language-specific files	num=1
+2026-12-22T19:49:23Z	INFO	[python-pkg] Detecting vulnerabilities...
+{"utc": "2026-12-22T19:49:23.272279+00:00", "action": "scan", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "status": "PASS", "code": 0}
+{"utc": "2026-12-22T19:49:23.553407+00:00", "action": "registry", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "id": "sha256:640be4b3d17fc6f79d0c193973d5d3afc65f68a2dce2881c04fceb45cb1cc3d7", "tag": "lecturemind:candidate-3eb551849c6f17af86185625c8962d89b733d868", "compose_sha256": "7b0a852941fd70d89b757aad66d52021e20a2496d80bbe371a52e37a0540fbe8", "release": "PASS", "scan": "PASS", "ref": "127.0.0.1:55092/lecturemind@sha256:640be4b3d17fc6f79d0c193973d5d3afc65f68a2dce2881c04fceb45cb1cc3d7"}
+.venv/bin/python deploy/stage.py deploy
+ Container lm-cd-stage-db-1 Running
+ Container lm-cd-stage-migrate-1 Recreate
+ Container lm-cd-stage-migrate-1 Recreated
+ Container lm-cd-stage-api-1 Recreate
+ Container lm-cd-stage-worker-1 Recreate
+ Container lm-cd-stage-worker-1 Recreated
+ Container lm-cd-stage-api-1 Recreated
+ Container lm-cd-stage-db-1 Waiting
+ Container lm-cd-stage-db-1 Healthy
+ Container lm-cd-stage-migrate-1 Starting
+ Container lm-cd-stage-migrate-1 Started
+ Container lm-cd-stage-migrate-1 Waiting
+ Container lm-cd-stage-migrate-1 Waiting
+ Container lm-cd-stage-migrate-1 Exited
+ Container lm-cd-stage-worker-1 Starting
+ Container lm-cd-stage-migrate-1 Exited
+ Container lm-cd-stage-api-1 Starting
+ Container lm-cd-stage-worker-1 Started
+ Container lm-cd-stage-api-1 Started
+ Container lm-cd-stage-worker-1 Waiting
+ Container lm-cd-stage-db-1 Waiting
+ Container lm-cd-stage-migrate-1 Waiting
+ Container lm-cd-stage-api-1 Waiting
+ Container lm-cd-stage-migrate-1 Exited
+ Container lm-cd-stage-db-1 Healthy
+ Container lm-cd-stage-worker-1 Healthy
+ Container lm-cd-stage-api-1 Healthy
+{"utc": "2026-12-22T19:49:33.072769+00:00", "action": "ready", "project": "lm-cd-stage", "elapsed": 9.413, "sha": "3eb551849c6f17af86185625c8962d89b733d868", "id": "sha256:640be4b3d17fc6f79d0c193973d5d3afc65f68a2dce2881c04fceb45cb1cc3d7", "tag": "lecturemind:candidate-3eb551849c6f17af86185625c8962d89b733d868", "compose_sha256": "7b0a852941fd70d89b757aad66d52021e20a2496d80bbe371a52e37a0540fbe8", "release": "PASS", "scan": "PASS", "ref": "127.0.0.1:55092/lecturemind@sha256:640be4b3d17fc6f79d0c193973d5d3afc65f68a2dce2881c04fceb45cb1cc3d7"}
+{"utc": "2026-12-22T19:49:33.864908+00:00", "action": "smoke", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "port": 58084, "output": "{'ok': True, 'version': '3eb551849c6f17af86185625c8962d89b733d868', 'demo': True, 'migration': 'lm_001'}\nПроверка da52814d 23\nКТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS"}
+{"utc": "2026-12-22T19:49:33.867666+00:00", "action": "deploy", "sha": "3eb551849c6f17af86185625c8962d89b733d868", "status": "PASS", "release": "PASS"}

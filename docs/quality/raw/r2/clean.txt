@@ -1,0 +1,353 @@
+Cloning into '$TMP/latest'...
+3eb551849c6f17af86185625c8962d89b733d868
+Tue Dec 22 19:49:20 UTC 2026
+Docker 29.8.2
+Docker Compose version v5.5.1
+CPU 15, RAM 16745164800 байт
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   926Gi   682Gi   217Gi    76%    2.6M  2.3G    0%   /System/Volumes/Data
+Python 3.15.2
+v26.13.1
+11.20.0
+ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers
+Без локальных весов доступен базовый профиль
+docker build --build-arg VERSION="3eb551849c6f17af86185625c8962d89b733d868" --tag "lecturemind:clean-r2" .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.24kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 332B done
+#4 DONE 0.0s
+
+#5 [base 1/4] FROM docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62
+#5 resolve docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62 0.0s done
+#5 DONE 0.0s
+
+#6 [web 1/6] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#6 resolve docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 387.91kB 0.0s done
+#7 DONE 0.0s
+
+#8 [web 5/6] COPY web .
+#8 CACHED
+
+#9 [base 2/4] WORKDIR /app
+#9 CACHED
+
+#10 [base 4/4] COPY requirements.txt .
+#10 CACHED
+
+#11 [web 6/6] RUN npm run build
+#11 CACHED
+
+#12 [app 1/4] COPY --from=web /frontend/dist web/dist
+#12 CACHED
+
+#13 [base 3/4] RUN apk update && apk upgrade && apk add ffmpeg tzdata libstdc++ && rm -rf /var/cache/apk/*     && addgroup -g 10001 lecturemind && adduser -D -u 10001 -G lecturemind lecturemind     && mkdir /data && chown 10001:10001 /data && chmod 0700 /data
+#13 CACHED
+
+#14 [web 4/6] RUN npm ci --no-fund --no-audit
+#14 CACHED
+
+#15 [app 2/4] COPY migrations migrations
+#15 CACHED
+
+#16 [web 2/6] WORKDIR /frontend
+#16 CACHED
+
+#17 [web 3/6] COPY web/package*.json ./
+#17 CACHED
+
+#18 [packages 1/1] RUN --mount=type=cache,id=lm-pip-base,target=/root/.cache/pip,sharing=locked     set -eu; for attempt in 1 2 3; do       if python -m pip install --retries 4 --timeout 90 --disable-pip-version-check --no-deps -r requirements.txt; then break; fi;       test "$attempt" -lt 3 || exit 1; sleep "$attempt";     done; python -m pip check
+#18 CACHED
+
+#19 [app 3/4] COPY alembic.ini .
+#19 CACHED
+
+#20 [app 4/4] COPY src src
+#20 DONE 0.0s
+
+#21 exporting to image
+#21 exporting layers 0.0s done
+#21 exporting manifest sha256:7b3d495d293552895d88e7c921aa33902c823bbdedb4956288f8e333dc7120a8 done
+#21 exporting config sha256:d520afd7297a0fce78fbf545cd8f1bcee8876f525da117b20abc450dbfaf62e8 done
+#21 exporting attestation manifest sha256:a8d01fef0e9ae9801ec5d81d6361abf5a117dafe8253168c0618074220de2d96 done
+#21 exporting manifest list sha256:28059619847e3b082b375d4627fc6c3a04a47e1e07c63ffeffee4051ab55f706 done
+#21 naming to docker.io/library/lecturemind:clean-r2 done
+#21 unpacking to docker.io/library/lecturemind:clean-r2 0.0s done
+#21 DONE 0.1s
+docker compose config -q
+docker compose up --wait --wait-timeout 240 --no-build
+ Volume lm-verif-r2_files Creating
+ Volume lm-verif-r2_files Creating
+ Volume lm-verif-r2_database Creating
+ Volume lm-verif-r2_database Creating
+ Network lm-verif-r2_private Creating
+ Network lm-verif-r2_private Creating
+ Network lm-verif-r2_edge Creating
+ Network lm-verif-r2_edge Creating
+ Volume lm-verif-r2_files Created
+ Volume lm-verif-r2_files Created
+ Volume lm-verif-r2_database Created
+ Volume lm-verif-r2_database Created
+ Network lm-verif-r2_private Created
+ Network lm-verif-r2_private Created
+ Container lm-verif-r2-db-1 Creating
+ Network lm-verif-r2_edge Created
+ Network lm-verif-r2_edge Created
+ Container lm-verif-r2-db-1 Created
+ Container lm-verif-r2-migrate-1 Creating
+ Container lm-verif-r2-migrate-1 Created
+ Container lm-verif-r2-worker-1 Creating
+ Container lm-verif-r2-api-1 Creating
+ Container lm-verif-r2-api-1 Created
+ Container lm-verif-r2-worker-1 Created
+ Container lm-verif-r2-db-1 Starting
+ Container lm-verif-r2-db-1 Started
+ Container lm-verif-r2-db-1 Waiting
+ Container lm-verif-r2-db-1 Healthy
+ Container lm-verif-r2-migrate-1 Starting
+ Container lm-verif-r2-migrate-1 Started
+ Container lm-verif-r2-migrate-1 Waiting
+ Container lm-verif-r2-migrate-1 Waiting
+ Container lm-verif-r2-migrate-1 Exited
+ Container lm-verif-r2-api-1 Starting
+ Container lm-verif-r2-migrate-1 Exited
+ Container lm-verif-r2-worker-1 Starting
+ Container lm-verif-r2-api-1 Started
+ Container lm-verif-r2-worker-1 Started
+ Container lm-verif-r2-worker-1 Waiting
+ Container lm-verif-r2-db-1 Waiting
+ Container lm-verif-r2-migrate-1 Waiting
+ Container lm-verif-r2-api-1 Waiting
+ Container lm-verif-r2-migrate-1 Exited
+ Container lm-verif-r2-db-1 Healthy
+ Container lm-verif-r2-worker-1 Healthy
+ Container lm-verif-r2-api-1 Healthy
+{"ok":true,"version":"3eb551849c6f17af86185625c8962d89b733d868","demo":true,"migration":"lm_001"}
+LectureMind • http://127.0.0.1:18090/ • http://127.0.0.1:18090/docs
+
+real	0m12.607s
+user	0m0.261s
+sys	0m0.240s
+docker compose exec -T api python -m lecturemind.seed
+docker compose exec -T api python -m lecturemind.seed
+ count
+-------
+     2
+(1 row)
+
+{'ok': True, 'version': '3eb551849c6f17af86185625c8962d89b733d868', 'demo': True, 'migration': 'lm_001'}
+НИС · учебный пример 1
+КТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS
+{'ok': True, 'version': '3eb551849c6f17af86185625c8962d89b733d868', 'demo': True, 'migration': 'lm_001'}
+НИС · учебный пример 1
+КТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS
+student 1
+guest 0
+docker compose down --timeout 40
+ Container lm-verif-r2-api-1 Stopping
+ Container lm-verif-r2-worker-1 Stopping
+ Container lm-verif-r2-worker-1 Stopped
+ Container lm-verif-r2-worker-1 Removing
+ Container lm-verif-r2-worker-1 Removed
+ Container lm-verif-r2-api-1 Stopped
+ Container lm-verif-r2-api-1 Removing
+ Container lm-verif-r2-api-1 Removed
+ Container lm-verif-r2-migrate-1 Stopping
+ Container lm-verif-r2-migrate-1 Stopped
+ Container lm-verif-r2-migrate-1 Removing
+ Container lm-verif-r2-migrate-1 Removed
+ Container lm-verif-r2-db-1 Stopping
+ Container lm-verif-r2-db-1 Stopped
+ Container lm-verif-r2-db-1 Removing
+ Container lm-verif-r2-db-1 Removed
+ Network lm-verif-r2_private Removing
+ Network lm-verif-r2_edge Removing
+ Network lm-verif-r2_private Removed
+ Network lm-verif-r2_edge Removed
+docker build --build-arg VERSION="3eb551849c6f17af86185625c8962d89b733d868" --tag "lecturemind:clean-r2" .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.24kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 332B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.78kB done
+#5 DONE 0.0s
+
+#6 [web 1/6] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#6 resolve docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e 0.0s done
+#6 DONE 0.0s
+
+#7 [base 1/4] FROM docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62
+#7 resolve docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62 0.0s done
+#7 DONE 0.0s
+
+#8 [base 3/4] RUN apk update && apk upgrade && apk add ffmpeg tzdata libstdc++ && rm -rf /var/cache/apk/*     && addgroup -g 10001 lecturemind && adduser -D -u 10001 -G lecturemind lecturemind     && mkdir /data && chown 10001:10001 /data && chmod 0700 /data
+#8 CACHED
+
+#9 [web 2/6] WORKDIR /frontend
+#9 CACHED
+
+#10 [web 6/6] RUN npm run build
+#10 CACHED
+
+#11 [app 2/4] COPY migrations migrations
+#11 CACHED
+
+#12 [web 3/6] COPY web/package*.json ./
+#12 CACHED
+
+#13 [base 4/4] COPY requirements.txt .
+#13 CACHED
+
+#14 [web 4/6] RUN npm ci --no-fund --no-audit
+#14 CACHED
+
+#15 [packages 1/1] RUN --mount=type=cache,id=lm-pip-base,target=/root/.cache/pip,sharing=locked     set -eu; for attempt in 1 2 3; do       if python -m pip install --retries 4 --timeout 90 --disable-pip-version-check --no-deps -r requirements.txt; then break; fi;       test "$attempt" -lt 3 || exit 1; sleep "$attempt";     done; python -m pip check
+#15 CACHED
+
+#16 [app 3/4] COPY alembic.ini .
+#16 CACHED
+
+#17 [app 1/4] COPY --from=web /frontend/dist web/dist
+#17 CACHED
+
+#18 [base 2/4] WORKDIR /app
+#18 CACHED
+
+#19 [web 5/6] COPY web .
+#19 CACHED
+
+#20 [app 4/4] COPY src src
+#20 CACHED
+
+#21 exporting to image
+#21 exporting layers done
+#21 exporting manifest sha256:7b3d495d293552895d88e7c921aa33902c823bbdedb4956288f8e333dc7120a8 done
+#21 exporting config sha256:d520afd7297a0fce78fbf545cd8f1bcee8876f525da117b20abc450dbfaf62e8 done
+#21 exporting attestation manifest sha256:aa9fa73140f26f8ea8b60ad67c7bcbffb09aa914bfd8c8a79f98805640d6158a 0.0s done
+#21 exporting manifest list sha256:95cb0ce205d3afcaeca127df720518d9e0af5df368c7345f32114e34aa1cdc03
+#21 exporting manifest list sha256:95cb0ce205d3afcaeca127df720518d9e0af5df368c7345f32114e34aa1cdc03 0.0s done
+#21 naming to docker.io/library/lecturemind:clean-r2 done
+#21 unpacking to docker.io/library/lecturemind:clean-r2 done
+#21 DONE 0.1s
+docker compose config -q
+docker compose up --wait --wait-timeout 240 --no-build
+ Network lm-verif-r2_edge Creating
+ Network lm-verif-r2_private Creating
+ Network lm-verif-r2_private Creating
+ Network lm-verif-r2_edge Creating
+ Network lm-verif-r2_edge Created
+ Network lm-verif-r2_edge Created
+ Network lm-verif-r2_private Created
+ Network lm-verif-r2_private Created
+ Container lm-verif-r2-db-1 Creating
+ Container lm-verif-r2-db-1 Created
+ Container lm-verif-r2-migrate-1 Creating
+ Container lm-verif-r2-migrate-1 Created
+ Container lm-verif-r2-worker-1 Creating
+ Container lm-verif-r2-api-1 Creating
+ Container lm-verif-r2-worker-1 Created
+ Container lm-verif-r2-api-1 Created
+ Container lm-verif-r2-db-1 Starting
+ Container lm-verif-r2-db-1 Started
+ Container lm-verif-r2-db-1 Waiting
+ Container lm-verif-r2-db-1 Healthy
+ Container lm-verif-r2-migrate-1 Starting
+ Container lm-verif-r2-migrate-1 Started
+ Container lm-verif-r2-migrate-1 Waiting
+ Container lm-verif-r2-migrate-1 Waiting
+ Container lm-verif-r2-migrate-1 Exited
+ Container lm-verif-r2-migrate-1 Exited
+ Container lm-verif-r2-worker-1 Starting
+ Container lm-verif-r2-api-1 Starting
+ Container lm-verif-r2-worker-1 Started
+ Container lm-verif-r2-api-1 Started
+ Container lm-verif-r2-db-1 Waiting
+ Container lm-verif-r2-migrate-1 Waiting
+ Container lm-verif-r2-api-1 Waiting
+ Container lm-verif-r2-worker-1 Waiting
+ Container lm-verif-r2-db-1 Healthy
+ Container lm-verif-r2-worker-1 Healthy
+ Container lm-verif-r2-migrate-1 Exited
+ Container lm-verif-r2-api-1 Healthy
+{"ok":true,"version":"3eb551849c6f17af86185625c8962d89b733d868","demo":true,"migration":"lm_001"}
+LectureMind • http://127.0.0.1:18090/ • http://127.0.0.1:18090/docs
+
+real	0m14.549s
+user	0m0.277s
+sys	0m0.283s
+{'ok': True, 'version': '3eb551849c6f17af86185625c8962d89b733d868', 'demo': True, 'migration': 'lm_001'}
+НИС · учебный пример 1
+КТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS
+{'ok': True, 'version': '3eb551849c6f17af86185625c8962d89b733d868', 'demo': True, 'migration': 'lm_001'}
+Проверка 149f0b62 2
+КТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS
+PASS Демо-профиль
+PASS Приём 2 файлов
+PASS AT-010
+PASS Вёрстка answer
+PASS Вёрстка message
+PASS Канал сдачи
+PASS Состав КТ
+PASS Вёрстка requirements
+PASS AT-007
+PASS Вёрстка pdf
+PASS Приём 1 файлов
+PASS Вёрстка change
+PASS AT-005
+PASS Вёрстка history
+PASS Вёрстка overview
+PASS Вёрстка mobile
+PASS Ограниченный режим
+PASS Вёрстка mobile-question
+PASS Вёрстка mobile-source
+PASS Вёрстка mobile-lessons
+PASS Консоль и HTTP []
+docker compose down --timeout 40
+ Container lm-verif-r2-worker-1 Stopping
+ Container lm-verif-r2-api-1 Stopping
+ Container lm-verif-r2-worker-1 Stopped
+ Container lm-verif-r2-worker-1 Removing
+ Container lm-verif-r2-worker-1 Removed
+ Container lm-verif-r2-api-1 Stopped
+ Container lm-verif-r2-api-1 Removing
+ Container lm-verif-r2-api-1 Removed
+ Container lm-verif-r2-migrate-1 Stopping
+ Container lm-verif-r2-migrate-1 Stopped
+ Container lm-verif-r2-migrate-1 Removing
+ Container lm-verif-r2-migrate-1 Removed
+ Container lm-verif-r2-db-1 Stopping
+ Container lm-verif-r2-db-1 Stopped
+ Container lm-verif-r2-db-1 Removing
+ Container lm-verif-r2-db-1 Removed
+ Network lm-verif-r2_private Removing
+ Network lm-verif-r2_edge Removing
+ Network lm-verif-r2_private Removed
+ Network lm-verif-r2_edge Removed
+Tue Dec 22 19:50:12 UTC 2026
