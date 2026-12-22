@@ -219,3 +219,9 @@ def extract(text: str, locator: dict[str, Any]) -> list[dict[str, Any]]:
                 }
             )
     return result
+
+
+def subject(question: str) -> str | None:
+    """Разрешаем только названное событие, без переноса сроков между событиями."""
+    point = CP.search(question)
+    return f"КТ-{_number(point)}" if point else _event(question)

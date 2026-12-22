@@ -1,4 +1,7 @@
+import asyncio
 import os
+import tempfile
+import threading
 import time
 from uuid import uuid4
 
@@ -10,7 +13,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 
-from . import auth, catalog
+from . import auth, catalog, decisions, materials, monitoring, retrieval
 from .db import Problem, Row, demo, encode, engine, first, storage
 
 prefix = "/api/v1"
@@ -19,8 +22,12 @@ app = FastAPI(
     version="1.0",
     description="Личный курс. Операции требуют cookie lm из POST /sessions.",
 )
-for router in [auth.router, catalog.router]:
+for router in [auth.router, catalog.router, retrieval.router, decisions.router, materials.router]:
     app.include_router(router, prefix=prefix)
+
+
+app.include_router(monitoring.router)
+slots = threading.BoundedSemaphore(int(os.getenv("LM_TRANSFERS", "2")))
 
 
 def problem(req: Request, status: int, code: str, msg: str) -> JSONResponse:
@@ -61,7 +68,26 @@ async def observe(req: Request, call_next: RequestResponseEndpoint) -> Response:
     start = time.monotonic()
     if int(req.headers.get("content-length", "0")) > 8192 * 1024**2 + 65536:
         return problem(req, 413, "size", "Превышен размер файла")
-    res = await call_next(req)
+    upload = req.headers.get("content-type", "").startswith("multipart/")
+    if upload and not slots.acquire(False):
+        return problem(req, 429, "busy", "Повторите после завершения других передач")
+    try:
+        if upload:
+            try:
+                await asyncio.to_thread(auth.current, req)
+            except Problem as exc:
+                return await error(req, exc)
+            tempfile.tempdir = str(storage)
+            res = await asyncio.wait_for(call_next(req), 1800)
+        else:
+            res = await call_next(req)
+    except TimeoutError:
+        res = problem(req, 408, "timeout", "Истекло время передачи")
+    finally:
+        if upload:
+            slots.release()
+    monitoring.requests.labels(req.method, str(res.status_code)).inc()
+    monitoring.latency.observe(time.monotonic() - start)
     res.headers["X-Request-ID"] = req.state.rid
     res.headers["Cache-Control"] = "private, no-store"
     res.headers["X-Content-Type-Options"] = "nosniff"
@@ -92,3 +118,16 @@ def ready() -> Row:
         if not rev or not os.access(storage, os.W_OK):
             raise Problem(503, "Хранилище не готово", "storage")
         return {**live(), "migration": rev["version_num"]}
+
+
+def mount_web() -> None:
+    from pathlib import Path
+
+    from fastapi.staticfiles import StaticFiles
+
+    root = Path("web/dist")
+    if root.is_dir():
+        app.mount("/", StaticFiles(directory=root, html=True), name="web")
+
+
+mount_web()

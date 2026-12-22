@@ -78,7 +78,6 @@ def trust(user: User, cid: int, data: Author) -> Row:
             c=cid,
             **data.model_dump(),
         )
-        rows(db, "DELETE FROM conversations WHERE course_id=:c", c=cid)
         return data.model_dump()
 
 

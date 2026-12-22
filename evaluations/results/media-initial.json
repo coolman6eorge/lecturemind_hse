@@ -1,0 +1,188 @@
+{
+  "checks": {
+    "en": true,
+    "ru": true,
+    "silence": true,
+    "llm": true,
+    "range": true
+  },
+  "english": {
+    "sha256": "f7487140c10b5eef369b9fa39d5c55bf093386244f8253dd613f72cd3e822460",
+    "ms": 2685.8,
+    "keywords": {
+      "num": 1,
+      "den": 1,
+      "rate": 1.0
+    },
+    "expected_ms": 5358,
+    "error_ms": 28,
+    "actual": [
+      {
+        "id": 25,
+        "source_id": 3,
+        "seq": 1070,
+        "text": "Please show the search results then open the original document.",
+        "locator": {
+          "type": "video",
+          "model": "faster-whisper-small@536b0662-int8",
+          "end_ms": 5010,
+          "start_ms": 1070
+        },
+        "current": true
+      },
+      {
+        "id": 26,
+        "source_id": 3,
+        "seq": 5330,
+        "text": "The test word is pineapple",
+        "locator": {
+          "type": "video",
+          "model": "faster-whisper-small@536b0662-int8",
+          "end_ms": 6770,
+          "start_ms": 5330
+        },
+        "current": true
+      }
+    ]
+  },
+  "russian": {
+    "voice": "macOS Milena",
+    "sha256": "686fad4a398fcd4a6761f53d9f3a2e21aa4735bc138bbd44eac36af0548d0d2e",
+    "ms": 1515.2,
+    "keywords": {
+      "num": 4,
+      "den": 4,
+      "rate": 1.0
+    },
+    "expected_ms": 1208,
+    "error_ms": 388,
+    "actual": [
+      {
+        "id": 27,
+        "source_id": 5,
+        "seq": 820,
+        "text": "К защите приложите отчет о качестве и ссылку на репозиторий.",
+        "locator": {
+          "type": "video",
+          "model": "faster-whisper-small@536b0662-int8",
+          "end_ms": 4640,
+          "start_ms": 820
+        },
+        "current": true
+      }
+    ]
+  },
+  "silence": {
+    "segments": 0,
+    "status": "NO_SPEECH"
+  },
+  "answer": {
+    "question": "What is the test word?",
+    "ms": 605.4,
+    "filter": {},
+    "answer": "The test word is pineapple",
+    "status": "answered",
+    "generated": true,
+    "conversation_id": 11,
+    "links": [
+      {
+        "fragment_id": 26,
+        "source_id": 3,
+        "locator": {
+          "type": "video",
+          "model": "faster-whisper-small@536b0662-int8",
+          "end_ms": 6770,
+          "start_ms": 5330
+        },
+        "quote": "The test word is pineapple",
+        "name": "test.mp4",
+        "open": true
+      }
+    ]
+  },
+  "AT-018": {
+    "days": [
+      "2026-09-08",
+      "2026-09-15",
+      "2026-09-22",
+      "2026-10-13",
+      "2026-10-20",
+      "2026-11-10",
+      "2026-11-17",
+      "2026-11-24",
+      "2026-12-01",
+      "2026-12-05",
+      "2026-12-08",
+      "2026-12-12",
+      "2026-12-15"
+    ],
+    "no_speech": [
+      "2026-11-24",
+      "2026-12-12"
+    ],
+    "voice": 11,
+    "false_segments": 0,
+    "succeeded": 13,
+    "seconds": 13.501,
+    "audio_seconds": 68.66,
+    "seconds_per_minute": 11.798,
+    "cpu_seconds": 50.703,
+    "process_peak_mib": 1254.5,
+    "checks": {
+      "chronology": true,
+      "segmentation": true
+    }
+  },
+  "AT-022": {
+    "checks": {
+      "pair": false,
+      "same_chat": false,
+      "new_chat": false
+    },
+    "pair": {
+      "question": "Что показать и приложить для защиты?",
+      "ms": 15.5,
+      "filter": {
+        "lesson_ids": [
+          12,
+          11
+        ]
+      },
+      "answer": "В доступных материалах подтверждения не найдено.",
+      "status": "insufficient_evidence",
+      "generated": false,
+      "conversation_id": 12,
+      "links": []
+    },
+    "same_chat": {
+      "question": "Что показать и приложить для защиты?",
+      "ms": 13.4,
+      "filter": {
+        "lesson_ids": [
+          12
+        ],
+        "conversation_id": 12
+      },
+      "answer": "В доступных материалах подтверждения не найдено.",
+      "status": "insufficient_evidence",
+      "generated": false,
+      "conversation_id": 12,
+      "links": []
+    },
+    "new_chat": {
+      "question": "Что показать и приложить для защиты?",
+      "ms": 13.9,
+      "filter": {
+        "lesson_ids": [
+          11
+        ]
+      },
+      "answer": "В доступных материалах подтверждения не найдено.",
+      "status": "insufficient_evidence",
+      "generated": false,
+      "conversation_id": 13,
+      "links": []
+    }
+  },
+  "observation": "Рабочая копия 22.12.2026 до фиксации КТ-3, предварительная проверка. Коммит проверенного дерева отсутствует."
+}

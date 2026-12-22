@@ -1,0 +1,438 @@
+{
+  "utc": "2026-12-22T18:56:16.312805+00:00",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "models": [
+    "faster-whisper-small@536b0662-int8",
+    "multilingual-MiniLM-L12-v2@e8f8c211-qint8-mean128",
+    "Qwen2.5-1.5B-Instruct@91cad511-Q4_K_M"
+  ],
+  "prompt": "extractive-rank-v1",
+  "dataset_sha256": "bc12acc3f05ca4b01f3f8be084be8cede5acda3aaebedccb6fe48c772405b1e9",
+  "dev": {
+    "dates": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": {
+        "num": 4,
+        "den": 4,
+        "rate": 1.0
+      },
+      "recall": {
+        "num": 4,
+        "den": 4,
+        "rate": 1.0
+      },
+      "f1": {
+        "num": 8,
+        "den": 8,
+        "rate": 1.0
+      },
+      "missed": [],
+      "extra": [],
+      "false_video": 0
+    },
+    "metrics": {
+      "text_recall_at_5": {
+        "num": 9,
+        "den": 9,
+        "rate": 1.0
+      },
+      "hybrid_recall_at_5": {
+        "num": 9,
+        "den": 9,
+        "rate": 1.0
+      },
+      "links": {
+        "num": 15,
+        "den": 15,
+        "rate": 1.0
+      },
+      "semantic": {
+        "num": 10,
+        "den": 15,
+        "rate": 0.666667
+      },
+      "refusals": {
+        "num": 2,
+        "den": 2,
+        "rate": 1.0
+      },
+      "false_refusals": {
+        "num": 0,
+        "den": 8,
+        "rate": 0.0
+      },
+      "conflicts": {
+        "num": 1,
+        "den": 1,
+        "rate": 1.0
+      },
+      "covered": {
+        "num": 8,
+        "den": 8,
+        "rate": 1.0
+      },
+      "generated": 5,
+      "degraded": 0,
+      "latency": {
+        "text": {
+          "n": 10,
+          "p50_ms": 8.37,
+          "p95_ms": 13.16
+        },
+        "hybrid": {
+          "n": 10,
+          "p50_ms": 10.13,
+          "p95_ms": 13.05
+        },
+        "question": {
+          "n": 10,
+          "p50_ms": 13.85,
+          "p95_ms": 575.91
+        }
+      }
+    },
+    "raw": [
+      {
+        "id": "9101-01",
+        "q": "Когда сдать макет города?",
+        "ms": {
+          "text": 13.16,
+          "hybrid": 11.36,
+          "question": 13.85
+        },
+        "refs": [
+          "1"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "1",
+            "quote": "Макет города сдать до 26 марта 2026 года.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "1",
+          "5"
+        ],
+        "hybrid": [
+          "1",
+          "5",
+          "12",
+          "8"
+        ],
+        "status": "answered",
+        "generated": false,
+        "answer": "Макет · Найдено предложение. Проверьте источник перед подтверждением."
+      },
+      {
+        "id": "9101-02",
+        "q": "Как называется учебный полигон?",
+        "ms": {
+          "text": 9.16,
+          "hybrid": 11.3,
+          "question": 532.86
+        },
+        "refs": [
+          "2"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "2",
+            "quote": "Учебный полигон называется «Северное поле».",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "2"
+        ],
+        "hybrid": [
+          "2"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Учебный полигон называется «Северное поле»."
+      },
+      {
+        "id": "9101-03",
+        "q": "Что понадобится на практике?",
+        "ms": {
+          "text": 10.6,
+          "hybrid": 10.45,
+          "question": 328.19
+        },
+        "refs": [
+          "3"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "3",
+            "quote": "На практике понадобится бумажный компас.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "3"
+        ],
+        "hybrid": [
+          "3"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "На практике понадобится бумажный компас."
+      },
+      {
+        "id": "9101-04",
+        "q": "На каком листе распечатать карту?",
+        "ms": {
+          "text": 9.6,
+          "hybrid": 10.71,
+          "question": 575.91
+        },
+        "refs": [
+          "4"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "4",
+            "quote": "Карту надо распечатать на листе А3.",
+            "opens": true,
+            "semantic": true
+          },
+          {
+            "message": "3",
+            "quote": "На практике понадобится бумажный компас.",
+            "opens": true,
+            "semantic": false
+          },
+          {
+            "message": "10",
+            "quote": "Для оформления условных знаков используйте чёрный карандаш.",
+            "opens": true,
+            "semantic": false
+          }
+        ],
+        "text": [
+          "4"
+        ],
+        "hybrid": [
+          "4",
+          "3",
+          "10"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Карту надо распечатать на листе А3.\nНа практике понадобится бумажный компас.\nДля оформления условных знаков используйте чёрный карандаш."
+      },
+      {
+        "id": "9101-05",
+        "q": "Какие сроки сдачи эссе указаны?",
+        "ms": {
+          "text": 8.01,
+          "hybrid": 10.13,
+          "question": 9.35
+        },
+        "refs": [
+          "5",
+          "6"
+        ],
+        "expected": "conflict",
+        "citations": [
+          {
+            "message": "5",
+            "quote": "Эссе нужно сдать 03.04.2026.",
+            "opens": true,
+            "semantic": true
+          },
+          {
+            "message": "6",
+            "quote": "Дата сдачи эссе — 04.04.2026.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "6",
+          "5"
+        ],
+        "hybrid": [
+          "6",
+          "5",
+          "8",
+          "12",
+          "1"
+        ],
+        "status": "conflict",
+        "generated": false,
+        "answer": "Эссе · Найдено предложение. Проверьте источник перед подтверждением. Есть расхождение в датах."
+      },
+      {
+        "id": "9101-06",
+        "q": "До какого числа сдавать видео?",
+        "ms": {
+          "text": 8.37,
+          "hybrid": 9.76,
+          "question": 9.64
+        },
+        "refs": [],
+        "expected": "insufficient_evidence",
+        "citations": [
+          {
+            "message": "7",
+            "quote": "Видеозапись защиты отправьте в чат потока.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "7"
+        ],
+        "hybrid": [
+          "7",
+          "12"
+        ],
+        "status": "insufficient_evidence",
+        "generated": false,
+        "answer": "Точный срок видео не найден в выбранных материалах. Срок КТ и дата закрытия ведомости относятся к другим событиям."
+      },
+      {
+        "id": "9101-07",
+        "q": "Когда сдавать КТ 1?",
+        "ms": {
+          "text": 8.09,
+          "hybrid": 13.05,
+          "question": 9.47
+        },
+        "refs": [
+          "8"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "8",
+            "quote": "Первую контрольную точку сдайте до 20.03.2026 в 18:30.",
+            "opens": true,
+            "semantic": true
+          }
+        ],
+        "text": [
+          "8"
+        ],
+        "hybrid": [
+          "8"
+        ],
+        "status": "answered",
+        "generated": false,
+        "answer": "КТ-1 · Найдено предложение. Проверьте источник перед подтверждением."
+      },
+      {
+        "id": "9101-08",
+        "q": "Что выдают участникам экскурсии?",
+        "ms": {
+          "text": 7.74,
+          "hybrid": 9.58,
+          "question": 467.57
+        },
+        "refs": [
+          "9"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "9",
+            "quote": "Участникам экскурсии выдают синие жилеты.",
+            "opens": true,
+            "semantic": true
+          },
+          {
+            "message": "11",
+            "quote": "Встречаемся у главного входа в музей.",
+            "opens": true,
+            "semantic": false
+          }
+        ],
+        "text": [
+          "9"
+        ],
+        "hybrid": [
+          "9",
+          "11"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Участникам экскурсии выдают синие жилеты.\nВстречаемся у главного входа в музей."
+      },
+      {
+        "id": "9101-09",
+        "q": "Какой карандаш нужен для условных знаков?",
+        "ms": {
+          "text": 7.8,
+          "hybrid": 10.0,
+          "question": 493.26
+        },
+        "refs": [
+          "10"
+        ],
+        "expected": "answered",
+        "citations": [
+          {
+            "message": "10",
+            "quote": "Для оформления условных знаков используйте чёрный карандаш.",
+            "opens": true,
+            "semantic": true
+          },
+          {
+            "message": "3",
+            "quote": "На практике понадобится бумажный компас.",
+            "opens": true,
+            "semantic": false
+          },
+          {
+            "message": "4",
+            "quote": "Карту надо распечатать на листе А3.",
+            "opens": true,
+            "semantic": false
+          }
+        ],
+        "text": [
+          "10"
+        ],
+        "hybrid": [
+          "10",
+          "3",
+          "4"
+        ],
+        "status": "answered",
+        "generated": true,
+        "answer": "Для оформления условных знаков используйте чёрный карандаш.\nНа практике понадобится бумажный компас.\nКарту надо распечатать на листе А3."
+      },
+      {
+        "id": "9101-10",
+        "q": "Сколько стоит парковка?",
+        "ms": {
+          "text": 9.55,
+          "hybrid": 9.79,
+          "question": 9.71
+        },
+        "refs": [],
+        "expected": "insufficient_evidence",
+        "citations": [],
+        "text": [],
+        "hybrid": [],
+        "status": "insufficient_evidence",
+        "generated": false,
+        "answer": "В доступных материалах подтверждения не найдено."
+      }
+    ]
+  },
+  "observation": "Рабочая копия 22.12.2026 до фиксации КТ-3, предварительная проверка. Коммит проверенного дерева отсутствует.",
+  "base_git": "e51f3d5da4fdd181a57d1053eaf11540edd46ed8"
+}

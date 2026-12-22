@@ -3,6 +3,7 @@
 import json
 import logging
 import random
+import re
 import threading
 import time
 from uuid import uuid4
@@ -210,6 +211,18 @@ def publish(j: Row) -> None:
         rows(db, "UPDATE sources SET status=:st WHERE id=:s", st=status, s=s["id"])
         if s["kind"] == "telegram":
             refresh(db, cid)
+        if s["kind"] == "mp4" and fragments:
+            excerpt = fragments[0]["text"].strip()
+            topic = " ".join(re.findall(r"[\w-]+", excerpt)[:6])
+            rows(
+                db,
+                """UPDATE lessons SET title=CASE WHEN title LIKE 'Занятие %' THEN :title ELSE title END,
+            topic=CASE WHEN topic='' THEN :topic ELSE topic END
+            WHERE NOT edited AND id IN (SELECT lesson_id FROM lesson_sources WHERE source_id=:s)""",
+                title=excerpt[:90],
+                topic=topic,
+                s=s["id"],
+            )
         step(db, j, "done", status=status)
         rows(
             db, "UPDATE jobs SET state='succeeded',finished=now(),token=NULL WHERE id=:i", i=j["id"]

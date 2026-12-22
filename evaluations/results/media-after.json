@@ -1,0 +1,257 @@
+{
+  "utc": "2026-12-22T18:58:50.371635+00:00",
+  "git": "e51f3d5da4fdd181a57d1053eaf11540edd46ed8",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "code_dirty": true,
+  "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "python": "3.12.16",
+  "models": [
+    "faster-whisper-small@536b0662-int8",
+    "multilingual-MiniLM-L12-v2@e8f8c211-qint8-mean128",
+    "Qwen2.5-1.5B-Instruct@91cad511-Q4_K_M"
+  ],
+  "prompt": "extractive-rank-v1",
+  "dataset_sha256": "bc12acc3f05ca4b01f3f8be084be8cede5acda3aaebedccb6fe48c772405b1e9",
+  "media": {
+    "checks": {
+      "en": true,
+      "ru": true,
+      "silence": true,
+      "llm": true,
+      "range": true
+    },
+    "english": {
+      "sha256": "f7487140c10b5eef369b9fa39d5c55bf093386244f8253dd613f72cd3e822460",
+      "ms": 2021.7,
+      "keywords": {
+        "num": 1,
+        "den": 1,
+        "rate": 1.0
+      },
+      "expected_ms": 5358,
+      "error_ms": 28,
+      "actual": [
+        {
+          "id": 52,
+          "source_id": 20,
+          "seq": 1070,
+          "text": "Please show the search results then open the original document.",
+          "locator": {
+            "type": "video",
+            "model": "faster-whisper-small@536b0662-int8",
+            "end_ms": 5010,
+            "start_ms": 1070
+          },
+          "current": true
+        },
+        {
+          "id": 53,
+          "source_id": 20,
+          "seq": 5330,
+          "text": "The test word is pineapple",
+          "locator": {
+            "type": "video",
+            "model": "faster-whisper-small@536b0662-int8",
+            "end_ms": 6770,
+            "start_ms": 5330
+          },
+          "current": true
+        }
+      ]
+    },
+    "russian": {
+      "voice": "macOS Milena",
+      "sha256": "686fad4a398fcd4a6761f53d9f3a2e21aa4735bc138bbd44eac36af0548d0d2e",
+      "ms": 1425.3,
+      "keywords": {
+        "num": 4,
+        "den": 4,
+        "rate": 1.0
+      },
+      "expected_ms": 1208,
+      "error_ms": 388,
+      "actual": [
+        {
+          "id": 54,
+          "source_id": 22,
+          "seq": 820,
+          "text": "К защите приложите отчет о качестве и ссылку на репозиторий.",
+          "locator": {
+            "type": "video",
+            "model": "faster-whisper-small@536b0662-int8",
+            "end_ms": 4640,
+            "start_ms": 820
+          },
+          "current": true
+        }
+      ]
+    },
+    "silence": {
+      "segments": 0,
+      "status": "NO_SPEECH"
+    },
+    "answer": {
+      "question": "What is the test word?",
+      "ms": 315.5,
+      "filter": {},
+      "answer": "The test word is pineapple",
+      "status": "answered",
+      "generated": true,
+      "conversation_id": 24,
+      "links": [
+        {
+          "fragment_id": 53,
+          "source_id": 20,
+          "locator": {
+            "type": "video",
+            "model": "faster-whisper-small@536b0662-int8",
+            "end_ms": 6770,
+            "start_ms": 5330
+          },
+          "quote": "The test word is pineapple",
+          "name": "test.mp4",
+          "open": true
+        }
+      ]
+    },
+    "AT-018": {
+      "days": [
+        "2026-09-08",
+        "2026-09-15",
+        "2026-09-22",
+        "2026-10-13",
+        "2026-10-20",
+        "2026-11-10",
+        "2026-11-17",
+        "2026-11-24",
+        "2026-12-01",
+        "2026-12-05",
+        "2026-12-08",
+        "2026-12-12",
+        "2026-12-15"
+      ],
+      "no_speech": [
+        "2026-11-24",
+        "2026-12-12"
+      ],
+      "voice": 11,
+      "false_segments": 0,
+      "succeeded": 13,
+      "seconds": 13.949,
+      "audio_seconds": 68.66,
+      "seconds_per_minute": 12.19,
+      "cpu_seconds": 51.672,
+      "process_peak_mib": 1205.5,
+      "checks": {
+        "chronology": true,
+        "segmentation": true
+      }
+    },
+    "AT-022": {
+      "checks": {
+        "pair": true,
+        "same_chat": true,
+        "new_chat": true
+      },
+      "pair": {
+        "question": "Что показать и приложить для защиты?",
+        "ms": 644.6,
+        "filter": {
+          "lesson_ids": [
+            28,
+            27
+          ]
+        },
+        "answer": "For the project review, please also include the link to your repository\nFor the project review please show the working search feature on screen",
+        "status": "answered",
+        "generated": true,
+        "conversation_id": 25,
+        "links": [
+          {
+            "fragment_id": 61,
+            "source_id": 30,
+            "locator": {
+              "type": "video",
+              "model": "faster-whisper-small@536b0662-int8",
+              "end_ms": 4500,
+              "start_ms": 340
+            },
+            "quote": "For the project review, please also include the link to your repository",
+            "name": "Примеров А.А. 2026-12-01 193903.mp4",
+            "open": true
+          },
+          {
+            "fragment_id": 62,
+            "source_id": 31,
+            "locator": {
+              "type": "video",
+              "model": "faster-whisper-small@536b0662-int8",
+              "end_ms": 4480,
+              "start_ms": 340
+            },
+            "quote": "For the project review please show the working search feature on screen",
+            "name": "Примеров А.А. 2026-10-13 193907.mp4",
+            "open": true
+          }
+        ]
+      },
+      "same_chat": {
+        "question": "Что показать и приложить для защиты?",
+        "ms": 257.3,
+        "filter": {
+          "lesson_ids": [
+            28
+          ],
+          "conversation_id": 25
+        },
+        "answer": "For the project review please show the working search feature on screen",
+        "status": "answered",
+        "generated": true,
+        "conversation_id": 25,
+        "links": [
+          {
+            "fragment_id": 62,
+            "source_id": 31,
+            "locator": {
+              "type": "video",
+              "model": "faster-whisper-small@536b0662-int8",
+              "end_ms": 4480,
+              "start_ms": 340
+            },
+            "quote": "For the project review please show the working search feature on screen",
+            "name": "Примеров А.А. 2026-10-13 193907.mp4",
+            "open": true
+          }
+        ]
+      },
+      "new_chat": {
+        "question": "Что показать и приложить для защиты?",
+        "ms": 258.9,
+        "filter": {
+          "lesson_ids": [
+            27
+          ]
+        },
+        "answer": "For the project review, please also include the link to your repository",
+        "status": "answered",
+        "generated": true,
+        "conversation_id": 26,
+        "links": [
+          {
+            "fragment_id": 61,
+            "source_id": 30,
+            "locator": {
+              "type": "video",
+              "model": "faster-whisper-small@536b0662-int8",
+              "end_ms": 4500,
+              "start_ms": 340
+            },
+            "quote": "For the project review, please also include the link to your repository",
+            "name": "Примеров А.А. 2026-12-01 193903.mp4",
+            "open": true
+          }
+        ]
+      }
+    }
+  }
+}

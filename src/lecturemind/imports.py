@@ -181,6 +181,21 @@ def register(db: Connection, item: Row, path: Path, sha: str, kind: str, rid: st
     old = first(db, "SELECT id FROM sources WHERE course_id=:c AND sha=:sha", c=cid, sha=sha)
     if old:
         sid = old["id"]
+        # Если первым пришёл дубль без даты, более точное имя уточняет ту же карточку.
+        if kind == "mp4" and opt.get("day"):
+            rows(
+                db,
+                """UPDATE lessons l SET day=:d,clock=:t,precision=:p,basis='Имя повторной копии',
+                title=CASE WHEN title LIKE 'Занятие без даты%' THEN :title ELSE title END
+                FROM lesson_sources ls WHERE ls.lesson_id=l.id AND ls.source_id=:s
+                AND l.day IS NULL AND NOT l.edited""",
+                d=opt["day"],
+                t=opt["clock"],
+                p=opt["precision"],
+                s=sid,
+                title="Занятие " + opt["day"],
+            )
+
     else:
         rows(db, "SELECT pg_advisory_xact_lock(4836902)")
         if first(
