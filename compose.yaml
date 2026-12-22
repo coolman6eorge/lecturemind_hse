@@ -1,0 +1,67 @@
+name: lecturemind
+x-app: &app
+  image: ${LM_IMAGE:-lecturemind:dev}
+  pull_policy: never
+  environment:
+    DATABASE_URL: postgresql+psycopg://lecturemind:${LM_DB_PASSWORD:-lecturemind}@db:5432/lecturemind
+    LM_STORAGE: /data
+    LM_DEMO: ${LM_DEMO:-1}
+    LM_AI: ${LM_AI:-0}
+  init: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  networks: [private]
+  volumes: [files:/data]
+  read_only: true
+  tmpfs: ["/tmp:size=512m,mode=1777"]
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+  pids_limit: 256
+  cpus: 2
+  mem_limit: 2g
+services:
+  db:
+    image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    environment:
+      POSTGRES_DB: lecturemind
+      POSTGRES_USER: lecturemind
+      POSTGRES_PASSWORD: ${LM_DB_PASSWORD:-lecturemind}
+    networks: [private]
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "lecturemind", "-d", "lecturemind"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    mem_limit: 2g
+    cpus: 2
+  migrate:
+    <<: *app
+    command: ["sh", "-ec", "alembic upgrade head && if [ \"$$LM_DEMO\" = 1 ]; then python -m lecturemind.seed; fi"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    <<: *app
+    networks: [private, edge]
+    ports: ["127.0.0.1:${LM_PORT:-8080}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready',timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+  worker:
+    <<: *app
+    command: ["python", "-m", "lecturemind.worker"]
+    mem_limit: 6g
+    cpus: 4
+    stop_grace_period: 35s
+volumes:
+  database:
+  files:
+networks:
+  private:
+    internal: true
+  edge:

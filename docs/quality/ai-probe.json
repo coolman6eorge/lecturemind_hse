@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "utc": "2026-12-22T18:45:08.933771+00:00",
+  "adapter_sha256": "479743f8f011bd352ca491a9c11db8296f290686fdd03bacc03bb835860724e7",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "models": [
+    "faster-whisper-small@536b0662-int8",
+    "multilingual-MiniLM-L12-v2@e8f8c211-qint8-mean128",
+    "Qwen2.5-1.5B-Instruct@91cad511-Q4_K_M"
+  ],
+  "prompt": "extractive-rank-v1",
+  "speech": {
+    "s1": {
+      "text": "Please show the search results then open the original document.",
+      "locator": {
+        "type": "video",
+        "start_ms": 1070,
+        "end_ms": 5010,
+        "model": "faster-whisper-small@536b0662-int8"
+      }
+    },
+    "s2": {
+      "text": "The test word is pineapple",
+      "locator": {
+        "type": "video",
+        "start_ms": 5330,
+        "end_ms": 6770,
+        "model": "faster-whisper-small@536b0662-int8"
+      }
+    }
+  },
+  "silent": [
+    [
+      4000,
+      4000,
+      []
+    ]
+  ],
+  "cosine": {
+    "s1": 0.1178,
+    "s2": 0.6049
+  },
+  "llm_order": [
+    "s2",
+    "s1"
+  ],
+  "question": "What is the test word?",
+  "asr_cold_ms": 1757,
+  "embedding_cold_ms": 306,
+  "llm_warm_ms": 385
+}

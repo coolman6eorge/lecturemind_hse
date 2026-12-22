@@ -32,6 +32,4 @@ for f in [Path("README.md"), Path("CHANGELOG.md"), *docs.rglob("*.md")]:
     for link in re.findall(r"\]\(([^)#]+)", f.read_text()):
         if "://" not in link:
             assert (f.parent / link).exists(), (f, link)
-print(
-    f"Проверено {len(ids)} историй, {len(checks)} критериев, 3 цели, 14 НФТ и ссылки."
-)
+print(f"Проверено {len(ids)} историй, {len(checks)} критериев, 3 цели, 14 НФТ и ссылки.")

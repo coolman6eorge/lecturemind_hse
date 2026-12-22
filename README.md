@@ -19,4 +19,19 @@
 
 |Этап|Версия|Изменение и материалы|Проверки, CI/CD и остаток|
 |---|---|---|---|
-|КТ-1|кандидат|[Объём, проверка и короткая защита](docs/reviews/cp1.md)|Локальная сверка, согласование открыто|
+|КТ-1|stage/requirements · d69943790f0ad51e00276506d6e8b20465a71f87|[Объём, проверка и короткая защита](docs/reviews/cp1.md)|Локальная сверка, согласование открыто|
+|КТ-2|stage/core|[Контракт и воркер](docs/reviews/cp2.md)|Локальные проверки, удалённый CI не запускался|
+
+## Запуск
+
+На машине с Git, Make, Docker Compose v2+ и свободным портом 8080 выполните `make up`. Миграция и демо-профили создаются до старта API. Локальный адрес http://127.0.0.1:8080, [контракт](api/openapi.json), интерактивные вызовы /docs, проверка /health/ready. Для КТ-2 начните с /docs. Базовый профиль обрабатывает переписку и PDF без весов. Зарезервируйте 4 ядра, 8 ГиБ ОЗУ и 10 ГиБ диска сверх входных данных. Проверены Python 3.12.16 и PostgreSQL 16, для локальных тестов нужен FFmpeg с ffprobe.
+
+Демо только на loopback. Пары student / student-demo и guest / guest-demo предназначены для синтетики. Для повторного заполнения служит `make seed`. Удаление данных при остановке не требуется, выполните `make down`. Переменные для локальной настройки перечислены в .env.example. Проверка среды — `make doctor`.
+
+Для инструментов на хосте подготовьте Python 3.12 через `python3.12 -m venv .venv && .venv/bin/python -m pip install -r requirements-dev.txt`. Выполните `make smoke` для сквозной проверки сервиса и `make lint typecheck docs-check` для исходников. Команда `make test` использует **отдельную** PostgreSQL с pgvector, параметры по умолчанию в src/lecturemind/db.py. Пустую тестовую БД можно запустить так.
+
+```sh
+docker run --name lm-verify-pg -d -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=lecturemind -e POSTGRES_USER=lecturemind -e POSTGRES_DB=lecturemind pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+```
+
+[Руководство API](docs/api/README.md) · [Тестовая стратегия](docs/quality/test-strategy.md) · [Локальные модели](docs/quality/models.md) · [Данные](docs/architecture/erd.svg) · [Контекст](docs/architecture/D-01.svg) · [Компоненты](docs/architecture/D-02.svg) · [Развёртывание](docs/architecture/D-03.svg) · [Поставка](docs/architecture/D-04.svg)

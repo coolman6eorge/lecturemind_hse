@@ -1,6 +1,7 @@
 """Проверка печатного объёма паспорта в Chromium."""
 
 from pathlib import Path
+
 import markdown
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader
@@ -13,9 +14,7 @@ with sync_playwright() as pw:
     page = browser.new_page()
     page.set_content(
         """<style>@page{size:A4;margin:16mm}body{font:11pt/1.35 Arial;color:#19354a}h1{font-size:20pt} h2{color:#10665d;font-size:15pt}table{border-collapse:collapse;font-size:10pt} th,td{border:1px solid #ccc;padding:6px;vertical-align:top}tr{break-inside:avoid}</style>"""
-        + markdown.markdown(
-            Path("docs/product/brief.md").read_text(), extensions=["tables"]
-        )
+        + markdown.markdown(Path("docs/product/brief.md").read_text(), extensions=["tables"])
     )
     page.pdf(path=target, prefer_css_page_size=True)
     browser.close()

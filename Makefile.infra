@@ -1,0 +1,47 @@
+# Контейнерный профиль. Продвижение образа на стенд выполняется отдельно, без сборки.
+LM_VERSION ?= $(shell git rev-parse --verify HEAD 2>/dev/null || echo local)
+LM_IMAGE ?= lecturemind:dev
+export LM_IMAGE
+GITLEAKS := zricethezav/gitleaks:v8.24.3@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055
+
+.PHONY: doctor up down seed migrate build-local serve-local secrets diagrams
+doctor:
+	@docker version --format 'Docker {{.Server.Version}}'
+	@docker compose version
+	@docker info --format 'CPU {{.NCPU}}, RAM {{.MemTotal}} байт'
+	@docker compose config -q
+	@df -h .
+	@for bin in python3 node npm ffmpeg; do \
+	  if command -v "$$bin" >/dev/null; then \
+	    if [ "$$bin" = ffmpeg ]; then ffmpeg -version | head -1; else "$$bin" --version; fi; \
+	  else printf '%s не найден на хосте, доступен контейнерный профиль\n' "$$bin"; fi; done
+	@if test -d .models; then du -sh .models; else printf 'Без локальных весов доступен базовый профиль\n'; fi
+
+build-local:
+	docker build --build-arg VERSION="$(LM_VERSION)" --tag "$(LM_IMAGE)" .
+
+up: build-local
+	@$(MAKE) --no-print-directory serve-local
+
+serve-local:
+	docker compose config -q
+	docker compose up --wait --wait-timeout 240 --no-build
+	@url="http://$$(docker compose port api 8000)"; \
+	  curl --fail --silent --show-error --max-time 10 "$$url/health/ready" && \
+	  printf '\nLectureMind • %s/ • %s/docs\n' "$$url" "$$url"
+
+seed:
+	docker compose exec -T api python -m lecturemind.seed
+
+migrate:
+	docker compose up -d --wait --wait-timeout 120 db
+	docker compose run --no-deps --rm migrate
+
+down:
+	docker compose down --timeout 40
+
+secrets:
+	docker run --rm --network none -v "$(CURDIR)/.git:/repo/.git:ro" $(GITLEAKS) git --redact --no-banner /repo
+
+diagrams:
+	python3 docs/architecture/export.py

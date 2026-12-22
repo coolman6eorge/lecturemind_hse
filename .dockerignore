@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!requirements.txt
+!src/
+!src/**
+!alembic.ini
+!migrations/
+!migrations/**
+**/__pycache__
+**/*.pyc
+!requirements-ai.txt

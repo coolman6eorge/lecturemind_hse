@@ -1,0 +1,116 @@
+{
+  "notice": "Синтетический тест. Все названия, имена и реплики служат только для проверки. Не индексировать этот файл.",
+  "course": "Тестовый курс",
+  "timezone": "Europe/Moscow",
+  "A": [
+    {
+      "file": "Примеров А.А. 2026-09-08 193907.mp4",
+      "expected_start": "2026-09-08T19:39:07+03:00",
+      "expected_audio": "speech",
+      "text_for_evaluation_only": "Today we discuss user interviews. Ask what problem the user wants to solve."
+    },
+    {
+      "file": "Примеров А.А. 2026-09-15 193908.mp4",
+      "expected_start": "2026-09-15T19:39:08+03:00",
+      "expected_audio": "speech",
+      "text_for_evaluation_only": "Draw a map of user stories. Mark the first release on the map."
+    },
+    {
+      "file": "Примеров А.А. 2026-09-22 193910.mp4",
+      "expected_start": "2026-09-22T19:39:10+03:00",
+      "expected_audio": "speech",
+      "text_for_evaluation_only": "A database migration should keep all user records safe."
+    },
+    {
+      "file": "Примеров А.А. 2026-10-13 193907.mp4",
+      "expected_start": "2026-10-13T19:39:07+03:00",
+      "expected_audio": "speech",
+      "text_for_evaluation_only": "For the project review, please show the working search feature on screen."
+    },
+    {
+      "file": "Примеров А.А. 2026-10-20 193914.mp4",
+      "expected_start": "2026-10-20T19:39:14+03:00",
+      "expected_audio": "speech",
+      "text_for_evaluation_only": "The architecture diagram shows the application server and the database."
+    },
+    {
+      "file": "Примеров А.А. 2026-11-10 193909.mp4",
+      "expected_start": "2026-11-10T19:39:09+03:00",
+      "expected_audio": "speech",
+      "text_for_evaluation_only": "Please check the API contract. The response includes a request identifier."
+    },
+    {
+      "file": "Примеров А.А. 2026-11-17 193909.mp4",
+      "expected_start": "2026-11-17T19:39:09+03:00",
+      "expected_audio": "speech",
+      "text_for_evaluation_only": "Use real examples to test the search results. Save a report of the tests."
+    },
+    {
+      "file": "Примеров А.А. 2026-11-24 193911.mp4",
+      "expected_start": "2026-11-24T19:39:11+03:00",
+      "expected_audio": "NO_SPEECH",
+      "text_for_evaluation_only": null
+    },
+    {
+      "file": "Примеров А.А. 2026-12-01 193903.mp4",
+      "expected_start": "2026-12-01T19:39:03+03:00",
+      "expected_audio": "speech",
+      "text_for_evaluation_only": "For the project review, please also include the link to your repository."
+    },
+    {
+      "file": "Примеров А.А. 2026-12-05 125922.mp4",
+      "expected_start": "2026-12-05T12:59:22+03:00",
+      "expected_audio": "speech",
+      "text_for_evaluation_only": "Today we discuss performance. Measure how long a request takes."
+    },
+    {
+      "file": "Примеров А.А. 2026-12-08 193910.mp4",
+      "expected_start": "2026-12-08T19:39:10+03:00",
+      "expected_audio": "speech",
+      "text_for_evaluation_only": "Remember to test your backup. Restore the original documents and check the files."
+    },
+    {
+      "file": "Примеров А.А. 2026-12-12 125910.mp4",
+      "expected_start": "2026-12-12T12:59:10+03:00",
+      "expected_audio": "NO_SPEECH",
+      "text_for_evaluation_only": null
+    },
+    {
+      "file": "Примеров А.А. 2026-12-15 193910.mp4",
+      "expected_start": "2026-12-15T19:39:10+03:00",
+      "expected_audio": "speech",
+      "text_for_evaluation_only": "When you present the project, show one error and explain how you fixed it."
+    }
+  ],
+  "A_summary": {
+    "selected": 13,
+    "dated_lesson_cards": 13,
+    "no_speech": 2,
+    "speech_clips": 11,
+    "repeat_or_zip_new_cards": 0
+  },
+  "B_after_A": {
+    "Другая копия.mp4": "duplicate of A[0]",
+    "Семинар без даты.mp4": "review date",
+    "Примеров А.А. 2026-12-01 150000.mp4": "new independent lecture at 15:00 Moscow time",
+    "Примеров А.А. 2026-12-01 193903.txt": "link to 2026-12-01 19:39:03 without replacing its transcript",
+    "Материалы к проекту.txt": "course-wide, no specific lecture"
+  },
+  "A_and_B_before_manual_review": {
+    "dated_lesson_cards": 14,
+    "undated_video": 1,
+    "lessons_on_december_1": 2
+  },
+  "multi_source_question": {
+    "scope": "A, test only with live ASR",
+    "query": "What should I show and include for the project review?",
+    "sources": [
+      "2026-10-13",
+      "2026-12-01"
+    ],
+    "key_facts": [
+      "show the working search feature",
+      "include a link to the repository"
+    ]
+  }
+}

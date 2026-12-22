@@ -1,0 +1,508 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1316" height="2319" viewBox="0 0 1316 2319"><rect width="100%" height="100%" fill="white"/><g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="44" font-size="30" fill="#112E45" font-weight="700">ERD-01    Связи данных LectureMind</text>
+<text x="938" y="42" font-size="17" fill="#456076" font-weight="700">КТ-2    /    v1    /    22.12.2026</text>
+<text x="24" y="82" font-size="19" fill="#112E45" font-weight="400">PostgreSQL 16 с pgvector. Граница схемы — одна база. Ссылки в таблицах ведут к родителю по id.</text>
+<text x="24" y="116" font-size="17" fill="#456076" font-weight="400">◆ первичный ключ      ? допускает NULL      U уникальность      U* составной уникальный ключ      I дополнительный индекс</text>
+<text x="24" y="145" font-size="17" fill="#456076" font-weight="400">→ внешний ключ N к 1 (для jobs 1 к 1). Удаление родителя     × каскад     ∅ сброс поля в NULL     • запрет при наличии ссылок</text>
+<text x="24" y="174" font-size="16" fill="#456076" font-weight="400">В claims значения NULL при проверке уникальности считаются равными. В остальных U* применяется поведение PostgreSQL по умолчанию.</text>
+<text x="24" y="222" font-size="22" fill="#112E45" font-weight="700">Доступ и приём</text>
+<g id="users"><rect x="24" y="244" width="412" height="149" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="24" y="244" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="37" y="269" font-size="20" fill="#006557" font-weight="700">users</text>
+<text x="37" y="303" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="190" y="303" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="37" y="326" font-size="16" fill="#112E45" font-weight="400">login</text>
+<text x="190" y="326" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="37" y="349" font-size="16" fill="#112E45" font-weight="400">password_hash</text>
+<text x="190" y="349" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="37" y="372" font-size="15" fill="#006557" font-weight="700">U login</text>
+</g>
+<g id="sessions"><rect x="24" y="411" width="412" height="125" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="24" y="411" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="37" y="436" font-size="20" fill="#006557" font-weight="700">sessions</text>
+<text x="37" y="470" font-size="16" fill="#112E45" font-weight="700">◆ token_hash</text>
+<text x="190" y="470" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="37" y="493" font-size="16" fill="#112E45" font-weight="400">owner</text>
+<text x="190" y="493" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#users">
+<text x="274" y="493" font-size="16" fill="#006557" font-weight="700">→ users •</text>
+</a>
+<text x="37" y="516" font-size="16" fill="#112E45" font-weight="400">expires</text>
+<text x="190" y="516" font-size="15" fill="#456076" font-weight="400">timestamptz</text>
+</g>
+<g id="courses"><rect x="24" y="554" width="412" height="221" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="24" y="554" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="37" y="579" font-size="20" fill="#006557" font-weight="700">courses</text>
+<text x="37" y="613" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="190" y="613" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="37" y="636" font-size="16" fill="#112E45" font-weight="400">owner</text>
+<text x="190" y="636" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#users">
+<text x="274" y="636" font-size="16" fill="#006557" font-weight="700">→ users •</text>
+</a>
+<text x="37" y="659" font-size="16" fill="#112E45" font-weight="400">name</text>
+<text x="190" y="659" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="37" y="682" font-size="16" fill="#112E45" font-weight="400">semester</text>
+<text x="190" y="682" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="37" y="705" font-size="16" fill="#112E45" font-weight="400">timezone</text>
+<text x="190" y="705" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="37" y="728" font-size="15" fill="#006557" font-weight="700">U* owner, name, semester</text>
+<text x="37" y="752" font-size="16" fill="#456076" font-weight="400">NFR-004 · граница доступа по owner</text>
+</g>
+<g id="trusted_authors"><rect x="24" y="793" width="412" height="125" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="24" y="793" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="37" y="818" font-size="20" fill="#006557" font-weight="700">trusted_authors</text>
+<text x="37" y="852" font-size="16" fill="#112E45" font-weight="700">◆ course_id</text>
+<text x="190" y="852" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#courses">
+<text x="274" y="852" font-size="16" fill="#006557" font-weight="700">→ courses ×</text>
+</a>
+<text x="37" y="875" font-size="16" fill="#112E45" font-weight="700">◆ chat_id</text>
+<text x="190" y="875" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="37" y="898" font-size="16" fill="#112E45" font-weight="700">◆ author_id</text>
+<text x="190" y="898" font-size="15" fill="#456076" font-weight="400">text</text>
+</g>
+<g id="rules"><rect x="24" y="936" width="412" height="149" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="24" y="936" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="37" y="961" font-size="20" fill="#006557" font-weight="700">rules</text>
+<text x="37" y="995" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="190" y="995" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="37" y="1018" font-size="16" fill="#112E45" font-weight="400">course_id</text>
+<text x="190" y="1018" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#courses">
+<text x="274" y="1018" font-size="16" fill="#006557" font-weight="700">→ courses ×</text>
+</a>
+<text x="37" y="1041" font-size="16" fill="#112E45" font-weight="400">pattern</text>
+<text x="190" y="1041" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="37" y="1064" font-size="15" fill="#006557" font-weight="700">U* course_id, pattern</text>
+</g>
+<g id="batches"><rect x="24" y="1103" width="412" height="171" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="24" y="1103" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="37" y="1128" font-size="20" fill="#006557" font-weight="700">batches</text>
+<text x="37" y="1162" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="190" y="1162" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="37" y="1185" font-size="16" fill="#112E45" font-weight="400">owner</text>
+<text x="190" y="1185" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#users">
+<text x="274" y="1185" font-size="16" fill="#006557" font-weight="700">→ users •</text>
+</a>
+<text x="37" y="1208" font-size="16" fill="#112E45" font-weight="400">course_id</text>
+<text x="190" y="1208" font-size="15" fill="#456076" font-weight="400">int?</text>
+<a href="#courses">
+<text x="274" y="1208" font-size="16" fill="#006557" font-weight="700">→ courses ×</text>
+</a>
+<text x="37" y="1231" font-size="16" fill="#112E45" font-weight="400">created</text>
+<text x="190" y="1231" font-size="15" fill="#456076" font-weight="400">timestamptz?</text>
+<text x="37" y="1254" font-size="16" fill="#112E45" font-weight="400">completed</text>
+<text x="190" y="1254" font-size="15" fill="#456076" font-weight="400">boolean?</text>
+</g>
+<g id="items"><rect x="24" y="1292" width="412" height="382" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="24" y="1292" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="37" y="1317" font-size="20" fill="#006557" font-weight="700">items</text>
+<text x="37" y="1351" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="190" y="1351" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="37" y="1374" font-size="16" fill="#112E45" font-weight="400">batch_id</text>
+<text x="190" y="1374" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#batches">
+<text x="274" y="1374" font-size="16" fill="#006557" font-weight="700">→ batches ×</text>
+</a>
+<text x="37" y="1397" font-size="16" fill="#112E45" font-weight="400">course_id</text>
+<text x="190" y="1397" font-size="15" fill="#456076" font-weight="400">int?</text>
+<a href="#courses">
+<text x="274" y="1397" font-size="16" fill="#006557" font-weight="700">→ courses ×</text>
+</a>
+<text x="37" y="1420" font-size="16" fill="#112E45" font-weight="400">name</text>
+<text x="190" y="1420" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="37" y="1443" font-size="16" fill="#112E45" font-weight="400">size</text>
+<text x="190" y="1443" font-size="15" fill="#456076" font-weight="400">bigint</text>
+<text x="37" y="1466" font-size="16" fill="#112E45" font-weight="400">received</text>
+<text x="190" y="1466" font-size="15" fill="#456076" font-weight="400">bigint?</text>
+<text x="37" y="1489" font-size="16" fill="#112E45" font-weight="400">sha</text>
+<text x="190" y="1489" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="37" y="1512" font-size="16" fill="#112E45" font-weight="400">options</text>
+<text x="190" y="1512" font-size="15" fill="#456076" font-weight="400">jsonb</text>
+<text x="37" y="1535" font-size="16" fill="#112E45" font-weight="400">source_id</text>
+<text x="190" y="1535" font-size="15" fill="#456076" font-weight="400">int?</text>
+<a href="#sources">
+<text x="274" y="1535" font-size="16" fill="#006557" font-weight="700">→ sources ∅</text>
+</a>
+<text x="37" y="1558" font-size="16" fill="#112E45" font-weight="400">state</text>
+<text x="190" y="1558" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="37" y="1581" font-size="16" fill="#112E45" font-weight="400">reason</text>
+<text x="190" y="1581" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="37" y="1604" font-size="16" fill="#112E45" font-weight="400">parent</text>
+<text x="190" y="1604" font-size="15" fill="#456076" font-weight="400">int?</text>
+<a href="#items">
+<text x="274" y="1604" font-size="16" fill="#006557" font-weight="700">→ items ×</text>
+</a>
+<text x="37" y="1627" font-size="15" fill="#006557" font-weight="700">I batch_lookup (batch_id)</text>
+<text x="37" y="1651" font-size="16" fill="#456076" font-weight="400">NFR-002 · received для дозагрузки</text>
+</g>
+<g id="uploads"><rect x="24" y="1692" width="412" height="148" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="24" y="1692" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="37" y="1717" font-size="20" fill="#006557" font-weight="700">uploads</text>
+<text x="37" y="1751" font-size="16" fill="#112E45" font-weight="700">◆ course_id</text>
+<text x="190" y="1751" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#courses">
+<text x="274" y="1751" font-size="16" fill="#006557" font-weight="700">→ courses ×</text>
+</a>
+<text x="37" y="1774" font-size="16" fill="#112E45" font-weight="700">◆ key</text>
+<text x="190" y="1774" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="37" y="1797" font-size="16" fill="#112E45" font-weight="400">payload</text>
+<text x="190" y="1797" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="37" y="1820" font-size="16" fill="#112E45" font-weight="400">source_id</text>
+<text x="190" y="1820" font-size="15" fill="#456076" font-weight="400">int?</text>
+<a href="#sources">
+<text x="274" y="1820" font-size="16" fill="#006557" font-weight="700">→ sources ×</text>
+</a>
+</g>
+<text x="452" y="222" font-size="22" fill="#112E45" font-weight="700">Занятия и очередь</text>
+<g id="lessons"><rect x="452" y="244" width="412" height="334" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="452" y="244" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="465" y="269" font-size="20" fill="#006557" font-weight="700">lessons</text>
+<text x="465" y="303" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="618" y="303" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="465" y="326" font-size="16" fill="#112E45" font-weight="400">course_id</text>
+<text x="618" y="326" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#courses">
+<text x="702" y="326" font-size="16" fill="#006557" font-weight="700">→ courses ×</text>
+</a>
+<text x="465" y="349" font-size="16" fill="#112E45" font-weight="400">day</text>
+<text x="618" y="349" font-size="15" fill="#456076" font-weight="400">date?</text>
+<text x="465" y="372" font-size="16" fill="#112E45" font-weight="400">clock</text>
+<text x="618" y="372" font-size="15" fill="#456076" font-weight="400">time?</text>
+<text x="465" y="395" font-size="16" fill="#112E45" font-weight="400">precision</text>
+<text x="618" y="395" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="465" y="418" font-size="16" fill="#112E45" font-weight="400">title</text>
+<text x="618" y="418" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="465" y="441" font-size="16" fill="#112E45" font-weight="400">topic</text>
+<text x="618" y="441" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="465" y="464" font-size="16" fill="#112E45" font-weight="400">basis</text>
+<text x="618" y="464" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="465" y="487" font-size="16" fill="#112E45" font-weight="400">grouping</text>
+<text x="618" y="487" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="465" y="510" font-size="16" fill="#112E45" font-weight="400">edited</text>
+<text x="618" y="510" font-size="15" fill="#456076" font-weight="400">boolean?</text>
+<text x="465" y="533" font-size="15" fill="#006557" font-weight="700">U* course_id, grouping</text>
+<text x="465" y="557" font-size="15" fill="#006557" font-weight="700">I timeline (course_id,day,clock)</text>
+</g>
+<g id="lesson_sources"><rect x="452" y="596" width="412" height="125" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="452" y="596" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="465" y="621" font-size="20" fill="#006557" font-weight="700">lesson_sources</text>
+<text x="465" y="655" font-size="16" fill="#112E45" font-weight="700">◆ lesson_id</text>
+<text x="618" y="655" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#lessons">
+<text x="702" y="655" font-size="16" fill="#006557" font-weight="700">→ lessons ×</text>
+</a>
+<text x="465" y="678" font-size="16" fill="#112E45" font-weight="700">◆ source_id</text>
+<text x="618" y="678" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#sources">
+<text x="702" y="678" font-size="16" fill="#006557" font-weight="700">→ sources ×</text>
+</a>
+<text x="465" y="701" font-size="16" fill="#112E45" font-weight="400">part</text>
+<text x="618" y="701" font-size="15" fill="#456076" font-weight="400">int?</text>
+</g>
+<g id="sources"><rect x="452" y="739" width="412" height="429" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="452" y="739" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="465" y="764" font-size="20" fill="#006557" font-weight="700">sources</text>
+<text x="465" y="798" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="618" y="798" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="465" y="821" font-size="16" fill="#112E45" font-weight="400">course_id</text>
+<text x="618" y="821" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#courses">
+<text x="702" y="821" font-size="16" fill="#006557" font-weight="700">→ courses ×</text>
+</a>
+<text x="465" y="844" font-size="16" fill="#112E45" font-weight="400">name</text>
+<text x="618" y="844" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="465" y="867" font-size="16" fill="#112E45" font-weight="400">kind</text>
+<text x="618" y="867" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="465" y="890" font-size="16" fill="#112E45" font-weight="400">sha</text>
+<text x="618" y="890" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="465" y="913" font-size="16" fill="#112E45" font-weight="400">size</text>
+<text x="618" y="913" font-size="15" fill="#456076" font-weight="400">bigint</text>
+<text x="465" y="936" font-size="16" fill="#112E45" font-weight="400">file_key</text>
+<text x="618" y="936" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="465" y="959" font-size="16" fill="#112E45" font-weight="400">created</text>
+<text x="618" y="959" font-size="15" fill="#456076" font-weight="400">timestamptz?</text>
+<text x="465" y="982" font-size="16" fill="#112E45" font-weight="400">language</text>
+<text x="618" y="982" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="465" y="1005" font-size="16" fill="#112E45" font-weight="400">chat_id</text>
+<text x="618" y="1005" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="465" y="1028" font-size="16" fill="#112E45" font-weight="400">duration_ms</text>
+<text x="618" y="1028" font-size="15" fill="#456076" font-weight="400">int?</text>
+<text x="465" y="1051" font-size="16" fill="#112E45" font-weight="400">status</text>
+<text x="618" y="1051" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="465" y="1074" font-size="16" fill="#112E45" font-weight="400">manual</text>
+<text x="618" y="1074" font-size="15" fill="#456076" font-weight="400">boolean?</text>
+<text x="465" y="1097" font-size="15" fill="#006557" font-weight="700">U file_key</text>
+<text x="465" y="1121" font-size="15" fill="#006557" font-weight="700">U* course_id, sha</text>
+<text x="465" y="1145" font-size="16" fill="#456076" font-weight="400">NFR-008 · file_key на файловом томе</text>
+</g>
+<g id="jobs"><rect x="452" y="1186" width="412" height="452" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="452" y="1186" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="465" y="1211" font-size="20" fill="#006557" font-weight="700">jobs</text>
+<text x="465" y="1245" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="618" y="1245" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="465" y="1268" font-size="16" fill="#112E45" font-weight="400">source_id</text>
+<text x="618" y="1268" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#sources">
+<text x="702" y="1268" font-size="16" fill="#006557" font-weight="700">→ sources ×</text>
+</a>
+<text x="465" y="1291" font-size="16" fill="#112E45" font-weight="400">request_id</text>
+<text x="618" y="1291" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="465" y="1314" font-size="16" fill="#112E45" font-weight="400">state</text>
+<text x="618" y="1314" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="465" y="1337" font-size="16" fill="#112E45" font-weight="400">step</text>
+<text x="618" y="1337" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="465" y="1360" font-size="16" fill="#112E45" font-weight="400">attempts</text>
+<text x="618" y="1360" font-size="15" fill="#456076" font-weight="400">int?</text>
+<text x="465" y="1383" font-size="16" fill="#112E45" font-weight="400">token</text>
+<text x="618" y="1383" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="465" y="1406" font-size="16" fill="#112E45" font-weight="400">lease</text>
+<text x="618" y="1406" font-size="15" fill="#456076" font-weight="400">timestamptz?</text>
+<text x="465" y="1429" font-size="16" fill="#112E45" font-weight="400">heartbeat</text>
+<text x="618" y="1429" font-size="15" fill="#456076" font-weight="400">timestamptz?</text>
+<text x="465" y="1452" font-size="16" fill="#112E45" font-weight="400">available</text>
+<text x="618" y="1452" font-size="15" fill="#456076" font-weight="400">timestamptz?</text>
+<text x="465" y="1475" font-size="16" fill="#112E45" font-weight="400">error</text>
+<text x="618" y="1475" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="465" y="1498" font-size="16" fill="#112E45" font-weight="400">created</text>
+<text x="618" y="1498" font-size="15" fill="#456076" font-weight="400">timestamptz?</text>
+<text x="465" y="1521" font-size="16" fill="#112E45" font-weight="400">finished</text>
+<text x="618" y="1521" font-size="15" fill="#456076" font-weight="400">timestamptz?</text>
+<text x="465" y="1544" font-size="16" fill="#112E45" font-weight="400">offset_ms</text>
+<text x="618" y="1544" font-size="15" fill="#456076" font-weight="400">int?</text>
+<text x="465" y="1567" font-size="15" fill="#006557" font-weight="700">U source_id</text>
+<text x="465" y="1591" font-size="15" fill="#006557" font-weight="700">I queue (state,available,lease)</text>
+<text x="465" y="1615" font-size="16" fill="#456076" font-weight="400">NFR-003 · token и lease защищают запись</text>
+</g>
+<g id="steps"><rect x="452" y="1656" width="412" height="217" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="452" y="1656" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="465" y="1681" font-size="20" fill="#006557" font-weight="700">steps</text>
+<text x="465" y="1715" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="618" y="1715" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="465" y="1738" font-size="16" fill="#112E45" font-weight="400">job_id</text>
+<text x="618" y="1738" font-size="15" fill="#456076" font-weight="400">int?</text>
+<a href="#jobs">
+<text x="702" y="1738" font-size="16" fill="#006557" font-weight="700">→ jobs ×</text>
+</a>
+<text x="465" y="1761" font-size="16" fill="#112E45" font-weight="400">step</text>
+<text x="618" y="1761" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="465" y="1784" font-size="16" fill="#112E45" font-weight="400">attempt</text>
+<text x="618" y="1784" font-size="15" fill="#456076" font-weight="400">int</text>
+<text x="465" y="1807" font-size="16" fill="#112E45" font-weight="400">version</text>
+<text x="618" y="1807" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="465" y="1830" font-size="16" fill="#112E45" font-weight="400">recorded</text>
+<text x="618" y="1830" font-size="15" fill="#456076" font-weight="400">timestamptz?</text>
+<text x="465" y="1853" font-size="16" fill="#112E45" font-weight="400">stats</text>
+<text x="618" y="1853" font-size="15" fill="#456076" font-weight="400">jsonb?</text>
+</g>
+<g id="fragments"><rect x="452" y="1891" width="412" height="360" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="452" y="1891" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="465" y="1916" font-size="20" fill="#006557" font-weight="700">fragments</text>
+<text x="465" y="1950" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="618" y="1950" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="465" y="1973" font-size="16" fill="#112E45" font-weight="400">source_id</text>
+<text x="618" y="1973" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#sources">
+<text x="702" y="1973" font-size="16" fill="#006557" font-weight="700">→ sources ×</text>
+</a>
+<text x="465" y="1996" font-size="16" fill="#112E45" font-weight="400">seq</text>
+<text x="618" y="1996" font-size="15" fill="#456076" font-weight="400">int</text>
+<text x="465" y="2019" font-size="16" fill="#112E45" font-weight="400">text</text>
+<text x="618" y="2019" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="465" y="2042" font-size="16" fill="#112E45" font-weight="400">locator</text>
+<text x="618" y="2042" font-size="15" fill="#456076" font-weight="400">jsonb</text>
+<text x="465" y="2065" font-size="16" fill="#112E45" font-weight="400">embedding</text>
+<text x="618" y="2065" font-size="15" fill="#456076" font-weight="400">vector(384)?</text>
+<text x="465" y="2088" font-size="16" fill="#112E45" font-weight="400">model</text>
+<text x="618" y="2088" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="465" y="2111" font-size="16" fill="#112E45" font-weight="400">cleaned</text>
+<text x="618" y="2111" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="465" y="2134" font-size="16" fill="#112E45" font-weight="400">version</text>
+<text x="618" y="2134" font-size="15" fill="#456076" font-weight="400">int?</text>
+<text x="465" y="2157" font-size="16" fill="#112E45" font-weight="400">current</text>
+<text x="618" y="2157" font-size="15" fill="#456076" font-weight="400">boolean?</text>
+<text x="465" y="2180" font-size="15" fill="#006557" font-weight="700">U* source_id, seq</text>
+<text x="465" y="2204" font-size="15" fill="#006557" font-weight="700">I fts · GIN to_tsvector(russian, cleaned)</text>
+<text x="465" y="2228" font-size="16" fill="#456076" font-weight="400">NFR-010 · индекс GIN и вектор модели</text>
+</g>
+<text x="880" y="222" font-size="22" fill="#112E45" font-weight="700">Доказательства и решения</text>
+<g id="revisions"><rect x="880" y="244" width="412" height="241" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="880" y="244" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="893" y="269" font-size="20" fill="#006557" font-weight="700">revisions</text>
+<text x="893" y="303" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="1046" y="303" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="893" y="326" font-size="16" fill="#112E45" font-weight="400">course_id</text>
+<text x="1046" y="326" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#courses">
+<text x="1130" y="326" font-size="16" fill="#006557" font-weight="700">→ courses ×</text>
+</a>
+<text x="893" y="349" font-size="16" fill="#112E45" font-weight="400">chat_id</text>
+<text x="1046" y="349" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="893" y="372" font-size="16" fill="#112E45" font-weight="400">message_id</text>
+<text x="1046" y="372" font-size="15" fill="#456076" font-weight="400">bigint</text>
+<text x="893" y="395" font-size="16" fill="#112E45" font-weight="400">fingerprint</text>
+<text x="1046" y="395" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="893" y="418" font-size="16" fill="#112E45" font-weight="400">modified</text>
+<text x="1046" y="418" font-size="15" fill="#456076" font-weight="400">timestamptz?</text>
+<text x="893" y="441" font-size="16" fill="#112E45" font-weight="400">revision</text>
+<text x="1046" y="441" font-size="15" fill="#456076" font-weight="400">int</text>
+<text x="893" y="464" font-size="15" fill="#006557" font-weight="700">U* course_id, chat_id, message_id, fingerprint</text>
+</g>
+<g id="origins"><rect x="880" y="503" width="412" height="102" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="880" y="503" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="893" y="528" font-size="20" fill="#006557" font-weight="700">origins</text>
+<text x="893" y="562" font-size="16" fill="#112E45" font-weight="700">◆ revision_id</text>
+<text x="1046" y="562" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#revisions">
+<text x="1130" y="562" font-size="16" fill="#006557" font-weight="700">→ revisions ×</text>
+</a>
+<text x="893" y="585" font-size="16" fill="#112E45" font-weight="700">◆ fragment_id</text>
+<text x="1046" y="585" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#fragments">
+<text x="1130" y="585" font-size="16" fill="#006557" font-weight="700">→ fragments ×</text>
+</a>
+</g>
+<g id="assignments"><rect x="880" y="623" width="412" height="195" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="880" y="623" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="893" y="648" font-size="20" fill="#006557" font-weight="700">assignments</text>
+<text x="893" y="682" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="1046" y="682" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="893" y="705" font-size="16" fill="#112E45" font-weight="400">course_id</text>
+<text x="1046" y="705" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#courses">
+<text x="1130" y="705" font-size="16" fill="#006557" font-weight="700">→ courses ×</text>
+</a>
+<text x="893" y="728" font-size="16" fill="#112E45" font-weight="400">title</text>
+<text x="1046" y="728" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="893" y="751" font-size="16" fill="#112E45" font-weight="400">version</text>
+<text x="1046" y="751" font-size="15" fill="#456076" font-weight="400">int?</text>
+<text x="893" y="774" font-size="16" fill="#112E45" font-weight="400">progress</text>
+<text x="1046" y="774" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="893" y="797" font-size="15" fill="#006557" font-weight="700">U* course_id, title</text>
+</g>
+<g id="claims"><rect x="880" y="836" width="412" height="338" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="880" y="836" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="893" y="861" font-size="20" fill="#006557" font-weight="700">claims</text>
+<text x="893" y="895" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="1046" y="895" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="893" y="918" font-size="16" fill="#112E45" font-weight="400">assignment_id</text>
+<text x="1046" y="918" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#assignments">
+<text x="1130" y="918" font-size="16" fill="#006557" font-weight="700">→ assignments ×</text>
+</a>
+<text x="893" y="941" font-size="16" fill="#112E45" font-weight="400">attribute</text>
+<text x="1046" y="941" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="893" y="964" font-size="16" fill="#112E45" font-weight="400">value</text>
+<text x="1046" y="964" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="893" y="987" font-size="16" fill="#112E45" font-weight="400">precision</text>
+<text x="1046" y="987" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="893" y="1010" font-size="16" fill="#112E45" font-weight="400">reason</text>
+<text x="1046" y="1010" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="893" y="1033" font-size="16" fill="#112E45" font-weight="400">state</text>
+<text x="1046" y="1033" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="893" y="1056" font-size="16" fill="#112E45" font-weight="400">created</text>
+<text x="1046" y="1056" font-size="15" fill="#456076" font-weight="400">timestamptz?</text>
+<text x="893" y="1079" font-size="15" fill="#006557" font-weight="700">U* assignment_id, attribute, value</text>
+<text x="893" y="1103" font-size="15" fill="#006557" font-weight="700">U one_deadline (assignment_id)</text>
+<text x="893" y="1127" font-size="15" fill="#006557" font-weight="700">при deadline в состоянии confirmed</text>
+<text x="893" y="1151" font-size="16" fill="#456076" font-weight="400">NFR-009 · единственный принятый срок</text>
+</g>
+<g id="evidence"><rect x="880" y="1192" width="412" height="151" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="880" y="1192" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="893" y="1217" font-size="20" fill="#006557" font-weight="700">evidence</text>
+<text x="893" y="1251" font-size="16" fill="#112E45" font-weight="700">◆ claim_id</text>
+<text x="1046" y="1251" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#claims">
+<text x="1130" y="1251" font-size="16" fill="#006557" font-weight="700">→ claims ×</text>
+</a>
+<text x="893" y="1274" font-size="16" fill="#112E45" font-weight="700">◆ fragment_id</text>
+<text x="1046" y="1274" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#fragments">
+<text x="1130" y="1274" font-size="16" fill="#006557" font-weight="700">→ fragments ×</text>
+</a>
+<text x="893" y="1297" font-size="16" fill="#112E45" font-weight="400">quote</text>
+<text x="1046" y="1297" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="893" y="1320" font-size="16" fill="#456076" font-weight="400">NFR-011 · цитата из фрагмента</text>
+</g>
+<g id="decisions"><rect x="880" y="1361" width="412" height="286" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="880" y="1361" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="893" y="1386" font-size="20" fill="#006557" font-weight="700">decisions</text>
+<text x="893" y="1420" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="1046" y="1420" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="893" y="1443" font-size="16" fill="#112E45" font-weight="400">owner</text>
+<text x="1046" y="1443" font-size="15" fill="#456076" font-weight="400">int?</text>
+<a href="#users">
+<text x="1130" y="1443" font-size="16" fill="#006557" font-weight="700">→ users •</text>
+</a>
+<text x="893" y="1466" font-size="16" fill="#112E45" font-weight="400">assignment_id</text>
+<text x="1046" y="1466" font-size="15" fill="#456076" font-weight="400">int?</text>
+<a href="#assignments">
+<text x="1130" y="1466" font-size="16" fill="#006557" font-weight="700">→ assignments ×</text>
+</a>
+<text x="893" y="1489" font-size="16" fill="#112E45" font-weight="400">lesson_id</text>
+<text x="1046" y="1489" font-size="15" fill="#456076" font-weight="400">int?</text>
+<a href="#lessons">
+<text x="1130" y="1489" font-size="16" fill="#006557" font-weight="700">→ lessons ×</text>
+</a>
+<text x="893" y="1512" font-size="16" fill="#112E45" font-weight="400">claim_id</text>
+<text x="1046" y="1512" font-size="15" fill="#456076" font-weight="400">int?</text>
+<a href="#claims">
+<text x="1130" y="1512" font-size="16" fill="#006557" font-weight="700">→ claims ×</text>
+</a>
+<text x="893" y="1535" font-size="16" fill="#112E45" font-weight="400">action</text>
+<text x="1046" y="1535" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="893" y="1558" font-size="16" fill="#112E45" font-weight="400">reason</text>
+<text x="1046" y="1558" font-size="15" fill="#456076" font-weight="400">text?</text>
+<text x="893" y="1581" font-size="16" fill="#112E45" font-weight="400">version</text>
+<text x="1046" y="1581" font-size="15" fill="#456076" font-weight="400">int?</text>
+<text x="893" y="1604" font-size="16" fill="#112E45" font-weight="400">created</text>
+<text x="1046" y="1604" font-size="15" fill="#456076" font-weight="400">timestamptz?</text>
+<text x="893" y="1627" font-size="16" fill="#112E45" font-weight="400">details</text>
+<text x="1046" y="1627" font-size="15" fill="#456076" font-weight="400">jsonb?</text>
+</g>
+<g id="conversations"><rect x="880" y="1665" width="412" height="125" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="880" y="1665" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="893" y="1690" font-size="20" fill="#006557" font-weight="700">conversations</text>
+<text x="893" y="1724" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="1046" y="1724" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="893" y="1747" font-size="16" fill="#112E45" font-weight="400">course_id</text>
+<text x="1046" y="1747" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#courses">
+<text x="1130" y="1747" font-size="16" fill="#006557" font-weight="700">→ courses ×</text>
+</a>
+<text x="893" y="1770" font-size="16" fill="#112E45" font-weight="400">created</text>
+<text x="1046" y="1770" font-size="15" fill="#456076" font-weight="400">timestamptz?</text>
+</g>
+<g id="turns"><rect x="880" y="1808" width="412" height="171" rx="7" stroke="#bfd3da" fill="#f3f8fa"/>
+<rect x="880" y="1808" width="412" height="37" rx="7" fill="#d9ece9"/>
+<text x="893" y="1833" font-size="20" fill="#006557" font-weight="700">turns</text>
+<text x="893" y="1867" font-size="16" fill="#112E45" font-weight="700">◆ id</text>
+<text x="1046" y="1867" font-size="15" fill="#456076" font-weight="400">serial</text>
+<text x="893" y="1890" font-size="16" fill="#112E45" font-weight="400">conversation_id</text>
+<text x="1046" y="1890" font-size="15" fill="#456076" font-weight="400">int</text>
+<a href="#conversations">
+<text x="1130" y="1890" font-size="16" fill="#006557" font-weight="700">→ conversations ×</text>
+</a>
+<text x="893" y="1913" font-size="16" fill="#112E45" font-weight="400">question</text>
+<text x="1046" y="1913" font-size="15" fill="#456076" font-weight="400">text</text>
+<text x="893" y="1936" font-size="16" fill="#112E45" font-weight="400">response</text>
+<text x="1046" y="1936" font-size="15" fill="#456076" font-weight="400">jsonb</text>
+<text x="893" y="1959" font-size="16" fill="#112E45" font-weight="400">created</text>
+<text x="1046" y="1959" font-size="15" fill="#456076" font-weight="400">timestamptz?</text>
+</g>
+<text x="24" y="2293" font-size="16" fill="#456076" font-weight="400">Владелец — автор проекта    •    Проектное решение    •    Миграция initial.sql</text>
+<a href="../adr/ADR-02.md">
+<text x="805" y="2293" font-size="16" fill="#006557" font-weight="700">ADR-02 ↗</text>
+</a>
+<a href="../adr/ADR-03.md">
+<text x="909" y="2293" font-size="16" fill="#006557" font-weight="700">ADR-03 ↗</text>
+</a>
+<a href="../requirements/nfr.md">
+<text x="1013" y="2293" font-size="16" fill="#006557" font-weight="700">Реестр НФТ ↗</text>
+</a>
+<a href="../../migrations/versions/initial.sql">
+<text x="1158" y="2293" font-size="16" fill="#006557" font-weight="700">SQL ↗</text>
+</a>
+</g></svg>

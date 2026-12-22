@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0,0 L7,4 L0,8 Z" fill="#006557"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="42" y="44" text-anchor="start" font-size="30" font-weight="700" fill="#112E45">D-04    Проверка и поставка версии</text>
+<text x="1238" y="41" text-anchor="end" font-size="16" font-weight="700" fill="#456076">LECTUREMIND    /    v1    /    22.12.2026</text>
+<text x="42" y="82" text-anchor="start" font-size="19" font-weight="400" fill="#456076">Сверху — проверки PR без прав публикации. Ниже — план доверенной локальной поставки с КТ-3. Статус запуска фиксируется в отчёте.</text>
+<text x="42" y="712" text-anchor="start" font-size="16" font-weight="400" fill="#456076">Стрелка задаёт направление передачи. Слева отправитель, справа получатель. Подпись указывает протокол или действие.</text>
+<text x="42" y="740" text-anchor="start" font-size="16" font-weight="400" fill="#456076">Владелец — автор проекта    •    Проектное решение</text>
+<a href="../adr/ADR-01.md">
+<text x="734" y="740" text-anchor="start" font-size="16" font-weight="700" fill="#006557">ADR-01</text>
+</a>
+<a href="../adr/ADR-02.md">
+<text x="829" y="740" text-anchor="start" font-size="16" font-weight="700" fill="#006557">ADR-02</text>
+</a>
+<a href="../requirements/nfr.md">
+<text x="1238" y="740" text-anchor="end" font-size="16" font-weight="700" fill="#006557">Реестр НФТ ↗</text>
+</a>
+<rect x="42" y="110" width="1196" height="83" rx="7" fill="#f2f6f9" stroke="none"/>
+<text x="64" y="142" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Запрос на слияние • PR</text>
+<text x="64" y="171" text-anchor="start" font-size="17" font-weight="400" fill="#456076">Без доступа к секретам среды</text>
+<line x1="454" y1="159" x2="792" y2="159" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
+<text x="623" y="148" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">Checkout • только чтение</text>
+<text x="822" y="142" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Изолированный runner</text>
+<text x="822" y="171" text-anchor="start" font-size="17" font-weight="400" fill="#456076">NFR-007 • фиксированные зависимости</text>
+<rect x="42" y="205" width="1196" height="83" rx="7" fill="#f2f8f6" stroke="none"/>
+<text x="64" y="237" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Runner • PostgreSQL</text>
+<text x="64" y="266" text-anchor="start" font-size="17" font-weight="400" fill="#456076">Тесты, сборка, линтер, типы, секреты</text>
+<line x1="454" y1="254" x2="792" y2="254" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
+<text x="623" y="243" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">make • обязательные шаги</text>
+<text x="822" y="237" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Отчёты и решение о слиянии</text>
+<text x="822" y="266" text-anchor="start" font-size="17" font-weight="400" fill="#456076">NFR-007 • ошибка блокирует проверку</text>
+<rect x="42" y="300" width="1196" height="83" rx="7" fill="#f2f6f9" stroke="none"/>
+<text x="64" y="332" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Доверенная версия</text>
+<text x="64" y="361" text-anchor="start" font-size="17" font-weight="400" fill="#456076">КТ-3 • пороги покрытия и аудит</text>
+<line x1="454" y1="349" x2="792" y2="349" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
+<text x="623" y="338" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">Тест и скан образа</text>
+<text x="822" y="332" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Образ с меткой SHA</text>
+<text x="822" y="361" text-anchor="start" font-size="17" font-weight="400" fill="#456076">NFR-014 • единичная сборка</text>
+<rect x="42" y="395" width="1196" height="83" rx="7" fill="#f2f8f6" stroke="none"/>
+<text x="64" y="427" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Образ после проверок</text>
+<text x="64" y="456" text-anchor="start" font-size="17" font-weight="400" fill="#456076">Только на выделенном компьютере</text>
+<line x1="454" y1="444" x2="792" y2="444" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
+<text x="623" y="433" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">Push • loopback</text>
+<text x="822" y="427" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Локальный registry</text>
+<text x="822" y="456" text-anchor="start" font-size="17" font-weight="400" fill="#456076">NFR-014 • фиксируется digest</text>
+<rect x="42" y="490" width="1196" height="83" rx="7" fill="#f2f6f9" stroke="none"/>
+<text x="64" y="522" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Registry</text>
+<text x="64" y="551" text-anchor="start" font-size="17" font-weight="400" fill="#456076">Без пересборки на стенде</text>
+<line x1="454" y1="539" x2="792" y2="539" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
+<text x="623" y="528" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">Pull по digest</text>
+<text x="822" y="522" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Тестовый Compose</text>
+<text x="822" y="551" text-anchor="start" font-size="17" font-weight="400" fill="#456076">NFR-014 • миграция, ready, smoke</text>
+<rect x="42" y="585" width="1196" height="83" rx="7" fill="#f2f8f6" stroke="none"/>
+<text x="64" y="617" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Неудачная поставка</text>
+<text x="64" y="646" text-anchor="start" font-size="17" font-weight="400" fill="#456076">NFR-014 • статус остаётся failed</text>
+<line x1="454" y1="634" x2="792" y2="634" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
+<text x="623" y="623" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">Возврат по digest</text>
+<text x="822" y="617" text-anchor="start" font-size="20" font-weight="700" fill="#112E45">Предыдущая рабочая версия</text>
+<text x="822" y="646" text-anchor="start" font-size="17" font-weight="400" fill="#456076">Повтор smoke и проверка версии</text>
+</g></svg>

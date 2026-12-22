@@ -1,0 +1,81 @@
+{
+  "purpose": "Открытая синтетическая проверка, данные для тестового раннера. Не загружать как источник и не использовать при генерации ответа.",
+  "timezone": "Europe/Moscow",
+  "cases": [
+    {
+      "file": "01_telegram_json.zip",
+      "chat_id": 7001,
+      "teacher_id": "user1",
+      "untrusted_same_name": "user3",
+      "ids": [
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107
+      ],
+      "dates": {
+        "КТ-1": "2026-11-13",
+        "КТ-2": "2026-11-24",
+        "КТ-3": "2026-12-08",
+        "КТ-4": "2026-12-15"
+      },
+      "source_id": 101,
+      "video_deadline": null,
+      "video_delivery_source": 104,
+      "status_for_unverified_date": "Показать как неподтверждённое мнение или скрыть, но не назначать срок.",
+      "repeat": "no duplicates"
+    },
+    {
+      "file": "02_reschedule.zip",
+      "after": "01_telegram_json.zip",
+      "new_message_id": 108,
+      "expected_new_cp4_candidate": "2026-12-18",
+      "requires_confirmation": true
+    },
+    {
+      "file": "03_edited.zip",
+      "after": "02_reschedule.zip",
+      "edited_message_id": 108,
+      "expected_new_cp4_candidate": "2026-12-19",
+      "superseded_candidate": "2026-12-18",
+      "requires_confirmation": true
+    },
+    {
+      "file": "04_telegram_html.zip",
+      "separate_course": true,
+      "ids": [
+        501,
+        502,
+        503,
+        504
+      ],
+      "joined_id": 502,
+      "author": "Ведущий",
+      "candidate_date": "2026-11-21",
+      "page2_evidence": 504
+    },
+    {
+      "file": "05_guidelines.pdf",
+      "question": "Как называется учебный стенд?",
+      "answer": "Зелёный маяк",
+      "page": 2,
+      "indexing": "physical pages starting at 1"
+    },
+    {
+      "file": "06_speech_en.mp4",
+      "language": "en",
+      "source": "Синтез речи FFmpeg Flite slt",
+      "reference_text": "Please show the search results. Then open the original document. The test word is pineapple.",
+      "question": "What is the test word?",
+      "key": "pineapple",
+      "expected": "Реальное распознавание, переход к произнесённому слову, сверить вручную. Не считать заранее успешным."
+    },
+    {
+      "file": "07_silence.mp4",
+      "expected": "Контролируемый статус NO_SPEECH без выдуманной расшифровки."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0,0 L7,4 L0,8 Z" fill="#006557"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="42" y="44" text-anchor="start" font-size="30" font-weight="700" fill="#112E45">S-02    Воркер переживает сбой</text>
+<text x="1238" y="41" text-anchor="end" font-size="16" font-weight="700" fill="#456076">LECTUREMIND    /    v1    /    22.12.2026</text>
+<text x="42" y="82" text-anchor="start" font-size="19" font-weight="400" fill="#456076">US-008. Старый исполнитель возобновил работу после истечения аренды. Выдать его результат нельзя.</text>
+<text x="42" y="712" text-anchor="start" font-size="16" font-weight="400" fill="#456076">Время идёт сверху вниз. Вертикаль обозначает участника, сплошная стрелка — запрос, пунктирная — результат.</text>
+<text x="42" y="740" text-anchor="start" font-size="16" font-weight="400" fill="#456076">Владелец — автор проекта    •    Проектное решение</text>
+<a href="../adr/ADR-02.md">
+<text x="734" y="740" text-anchor="start" font-size="16" font-weight="700" fill="#006557">ADR-02</text>
+</a>
+<a href="../adr/ADR-03.md">
+<text x="829" y="740" text-anchor="start" font-size="16" font-weight="700" fill="#006557">ADR-03</text>
+</a>
+<a href="../requirements/nfr.md">
+<text x="1238" y="740" text-anchor="end" font-size="16" font-weight="700" fill="#006557">Реестр НФТ ↗</text>
+</a>
+<rect x="27" y="110" width="248" height="45" rx="7" fill="#e7f2ef" stroke="none"/>
+<text x="151" y="140" text-anchor="middle" font-size="19" font-weight="700" fill="#006557">Воркер A</text>
+<path d="M151 155 V680" stroke="#bccfd9" stroke-width="2" stroke-dasharray="5 6"/>
+<rect x="353" y="110" width="248" height="45" rx="7" fill="#e7f2ef" stroke="none"/>
+<text x="477" y="140" text-anchor="middle" font-size="19" font-weight="700" fill="#006557">PostgreSQL</text>
+<path d="M477 155 V680" stroke="#bccfd9" stroke-width="2" stroke-dasharray="5 6"/>
+<rect x="679" y="110" width="248" height="45" rx="7" fill="#e7f2ef" stroke="none"/>
+<text x="803" y="140" text-anchor="middle" font-size="19" font-weight="700" fill="#006557">Воркер B</text>
+<path d="M803 155 V680" stroke="#bccfd9" stroke-width="2" stroke-dasharray="5 6"/>
+<rect x="1005" y="110" width="248" height="45" rx="7" fill="#e7f2ef" stroke="none"/>
+<text x="1129" y="140" text-anchor="middle" font-size="19" font-weight="700" fill="#006557">API</text>
+<path d="M1129 155 V680" stroke="#bccfd9" stroke-width="2" stroke-dasharray="5 6"/>
+<line x1="151" y1="203" x2="477" y2="203" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
+<text x="314" y="192" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">1. Захват • токен A</text>
+<line x1="151" y1="261" x2="477" y2="261" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
+<text x="314" y="250" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">2. Фиксация шага</text>
+<line x1="477" y1="319" x2="151" y2="319" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  stroke-dasharray="7 5"/>
+<text x="314" y="308" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">3. Сбой связи • нет продления</text>
+<line x1="803" y1="377" x2="477" y2="377" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
+<text x="640" y="366" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">4. Перехват через 30 с</text>
+<line x1="477" y1="435" x2="803" y2="435" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  stroke-dasharray="7 5"/>
+<text x="640" y="424" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">5. Токен B и шаг • NFR-003</text>
+<line x1="151" y1="493" x2="477" y2="493" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
+<text x="314" y="482" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">6. Запись с токеном A</text>
+<line x1="477" y1="551" x2="151" y2="551" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  stroke-dasharray="7 5"/>
+<text x="314" y="540" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">7. Отказ • токен устарел</text>
+<line x1="803" y1="609" x2="477" y2="609" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
+<text x="640" y="598" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">8. Публикация с токеном B</text>
+<line x1="1129" y1="667" x2="477" y2="667" stroke="#006557" stroke-width="2" marker-end="url(#tip)"  />
+<text x="803" y="656" text-anchor="middle" font-size="16" font-weight="700" fill="#006557">9. Чтение статуса • NFR-001</text>
+</g></svg>
