@@ -1,0 +1,32 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load remote build context
+#1 DONE 0.0s
+
+#2 copy /context /
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+#4 resolve docker.io/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 0.0s done
+#4 DONE 0.0s
+
+#5 [3/4] WORKDIR /srv/llama
+#5 CACHED
+
+#6 [2/4] RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl ca-certificates libgomp1 libssl3t64     && rm -rf /var/lib/apt/lists/*     && case "arm64" in        arm64) arch=arm64; sha=38c5fed74471a2b975ef287207b1095357c6421fde93ff7c94d15e4a7d5a54ea ;;        amd64) arch=x64; sha=d68fb2f855c5be352074749205b421c065183efab8853c2e6d629dc96b66d959 ;;        *) exit 2 ;; esac     && curl --fail --location --retry 2 --max-time 240 -o /tmp/bin.tar.gz        "https://github.com/ggml-org/llama.cpp/releases/download/b13628/llama-b13628-bin-ubuntu-$arch.tar.gz"     && echo "$sha  /tmp/bin.tar.gz" | sha256sum --check     && mkdir /srv/llama && tar xzf /tmp/bin.tar.gz --strip-components=1 -C /srv/llama     && rm /tmp/bin.tar.gz
+#6 CACHED
+
+#7 [4/4] RUN ./llama-server --version
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers
+#8 exporting layers done
+#8 exporting manifest sha256:e6a70a413bba0fddade63ec6ca480b695fc42b4f8fa59f0eb4458e328c7a8982 done
+#8 exporting config sha256:15025295cf3a84973774c923b93aad37cf6f17d0c38213a6c15ac8d1eb037fc5 done
+#8 naming to docker.io/library/lecturemind:llm-f1df51a10bb6b946dd181d8376db1440d55c2002 done
+#8 unpacking to docker.io/library/lecturemind:llm-f1df51a10bb6b946dd181d8376db1440d55c2002 done
+#8 DONE 0.0s

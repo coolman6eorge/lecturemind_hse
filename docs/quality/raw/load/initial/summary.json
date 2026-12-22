@@ -1,0 +1,116 @@
+{
+  "sha": "3d19e49d08b37fcb1537b489ac5258c41867ec8e",
+  "date": "2026-12-22T19:13:28.215960+00:00",
+  "db": "lm_load_0a4a65eacf6d4943",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "python": "3.12.16",
+  "cores": 15,
+  "ram_mib": 24576.0,
+  "media_bytes": 115201177,
+  "ready": {
+    "ok": true,
+    "version": "3d19e49d08b37fcb1537b489ac5258c41867ec8e",
+    "demo": true,
+    "migration": "lm_001"
+  },
+  "postgres": 160016,
+  "anonymous": 403,
+  "overflow": {
+    "status": 429,
+    "code": "queue"
+  },
+  "initial": {
+    "lm_request_seconds_count": 1055.0,
+    "lm_request_seconds_sum": 15.727442692528712,
+    "lm_request_seconds_created": 1797966811.326108,
+    "lm_queue": 1000.0,
+    "lm_errors": 0.0,
+    "lm_running": 0.0,
+    "lm_jobs": 1000.0,
+    "lm_retries": 0.0,
+    "lm_timeouts": 0.0,
+    "lm_job_seconds": 0.0
+  },
+  "submit_ms": {
+    "p50": 14.823,
+    "p95": 27.473,
+    "p99": 42.944
+  },
+  "stream_upload_ms": 164.362,
+  "get": {
+    "warm_s": 30,
+    "window_s": 300.01,
+    "scheduled_rps": 10,
+    "rps": 9.99967,
+    "n": 3000,
+    "errors": 0,
+    "status": {
+      "200": 3000
+    },
+    "latency_ms": {
+      "p50": 6.875,
+      "p95": 11.314,
+      "p99": 14.568
+    },
+    "start_lag_ms": {
+      "p50": 3.431,
+      "p95": 5.117,
+      "p99": 5.257
+    },
+    "workers_peak": 1,
+    "processes": {
+      "api": {
+        "cpu_percent_of_core": 2.794,
+        "peak_mib": 49.188
+      },
+      "worker": {
+        "cpu_percent_of_core": 1.519,
+        "peak_mib": 104.391
+      }
+    }
+  },
+  "completed": 1000,
+  "times": {
+    "wait_s": {
+      "p50": 46.343,
+      "p95": 48.622,
+      "p99": 48.682
+    },
+    "text_work_ms": {
+      "p50": 6.991,
+      "p95": 9.15,
+      "p99": 14.11
+    },
+    "stream": {
+      "job": 1,
+      "offset": 3600000,
+      "status": "NO_SPEECH",
+      "wait_s": 46.608199,
+      "work_s": 2.027214
+    }
+  },
+  "final": {
+    "lm_request_seconds_count": 4356.0,
+    "lm_request_seconds_sum": 34.951716676470824,
+    "lm_request_seconds_created": 1797966811.326108,
+    "lm_queue": 0.0,
+    "lm_errors": 0.0,
+    "lm_running": 0.0,
+    "lm_jobs": 1000.0,
+    "lm_retries": 0.0,
+    "lm_timeouts": 0.0,
+    "lm_job_seconds": 46581.932481
+  },
+  "trace": {
+    "get": 3300,
+    "submit_to_job": 1000
+  },
+  "checks": {
+    "NFR-001": true,
+    "saturation": true,
+    "worker": true,
+    "stream": true,
+    "metrics": true,
+    "trace": true
+  }
+}

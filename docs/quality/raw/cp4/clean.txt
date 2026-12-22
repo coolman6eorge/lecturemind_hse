@@ -1,0 +1,479 @@
+Cloning into 'tmp/clean-cp4'...
+f1df51a10bb6b946dd181d8376db1440d55c2002
+Tue Dec 22 19:31:35 UTC 2026
+Docker 29.8.2
+Docker Compose version v5.5.1
+CPU 15, RAM 16745164800 байт
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   926Gi   678Gi   222Gi    76%    2.6M  2.3G    0%   /System/Volumes/Data
+Python 3.15.2
+v26.13.1
+11.20.0
+ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers
+Без локальных весов доступен базовый профиль
+docker build --build-arg VERSION="f1df51a10bb6b946dd181d8376db1440d55c2002" --tag "lecturemind:clean4" .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [web 1/6] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#1 resolve docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.24kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 332B done
+#5 DONE 0.0s
+
+#6 [base 1/4] FROM docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62
+#6 resolve docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 386.24kB 0.0s done
+#7 DONE 0.0s
+
+#8 [base 2/4] WORKDIR /app
+#8 CACHED
+
+#9 [base 3/4] RUN apk update && apk upgrade && apk add ffmpeg tzdata libstdc++ && rm -rf /var/cache/apk/*     && addgroup -g 10001 lecturemind && adduser -D -u 10001 -G lecturemind lecturemind     && mkdir /data && chown 10001:10001 /data && chmod 0700 /data
+#9 CACHED
+
+#10 [base 4/4] COPY requirements.txt .
+#10 CACHED
+
+#11 [web 3/6] COPY web/package*.json ./
+#11 CACHED
+
+#12 [web 2/6] WORKDIR /frontend
+#12 CACHED
+
+#13 [web 4/6] RUN npm ci --no-fund --no-audit
+#13 CACHED
+
+#14 [web 5/6] COPY web .
+#14 DONE 0.1s
+
+#15 [packages 1/1] RUN --mount=type=cache,id=lm-pip-base,target=/root/.cache/pip,sharing=locked     set -eu; for attempt in 1 2 3; do       if python -m pip install --retries 4 --timeout 90 --disable-pip-version-check --no-deps -r requirements.txt; then break; fi;       test "$attempt" -lt 3 || exit 1; sleep "$attempt";     done; python -m pip check
+#15 1.836 Ignoring tzdata: markers 'sys_platform == "win32"' don't match your environment
+#15 2.075 Collecting alembic==1.20.1 (from -r requirements.txt (line 3))
+#15 2.077   Using cached alembic-1.20.1-py3-none-any.whl.metadata (7.3 kB)
+#15 2.126 Collecting annotated-doc==0.0.7 (from -r requirements.txt (line 5))
+#15 2.127   Using cached annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#15 2.181 Collecting annotated-types==0.8.0 (from -r requirements.txt (line 7))
+#15 2.183   Using cached annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#15 2.238 Collecting anyio==4.16.0 (from -r requirements.txt (line 9))
+#15 2.240   Using cached anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#15 2.296 Collecting argon2-cffi==25.1.0 (from -r requirements.txt (line 14))
+#15 2.298   Using cached argon2_cffi-25.1.0-py3-none-any.whl.metadata (4.1 kB)
+#15 2.359 Collecting argon2-cffi-bindings==26.2.0 (from -r requirements.txt (line 16))
+#15 2.360   Using cached argon2_cffi_bindings-26.2.0-cp310-abi3-musllinux_1_2_aarch64.whl.metadata (7.6 kB)
+#15 2.420 Collecting beautifulsoup4==4.15.0 (from -r requirements.txt (line 18))
+#15 2.422   Using cached beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+#15 2.477 Collecting certifi==2026.11.20 (from -r requirements.txt (line 20))
+#15 2.480   Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#15 2.700 Collecting cffi==2.1.1 (from -r requirements.txt (line 24))
+#15 2.703   Using cached cffi-2.1.1-cp312-cp312-musllinux_1_2_aarch64.whl.metadata (2.5 kB)
+#15 2.763 Collecting click==8.5.1 (from -r requirements.txt (line 26))
+#15 2.765   Using cached click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#15 2.882 Collecting fastapi==0.168.4 (from -r requirements.txt (line 28))
+#15 2.884   Using cached fastapi-0.168.4-py3-none-any.whl.metadata (27 kB)
+#15 2.990 Collecting h11==0.16.0 (from -r requirements.txt (line 30))
+#15 2.992   Using cached h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#15 3.400 Collecting httpcore==1.0.9 (from -r requirements.txt (line 34))
+#15 3.401   Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#15 3.469 Collecting httpx==0.28.1 (from -r requirements.txt (line 36))
+#15 3.471   Using cached httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+#15 3.535 Collecting idna==3.22 (from -r requirements.txt (line 38))
+#15 3.537   Using cached idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#15 3.634 Collecting mako==1.4.3 (from -r requirements.txt (line 42))
+#15 3.637   Using cached mako-1.4.3-py3-none-any.whl.metadata (2.9 kB)
+#15 3.737 Collecting markupsafe==3.0.4 (from -r requirements.txt (line 44))
+#15 3.741   Using cached markupsafe-3.0.4-cp312-cp312-musllinux_1_2_aarch64.whl.metadata (2.7 kB)
+#15 3.811 Collecting opentelemetry-api==1.46.2 (from -r requirements.txt (line 46))
+#15 3.813   Using cached opentelemetry_api-1.46.2-py3-none-any.whl.metadata (1.5 kB)
+#15 3.874 Collecting prometheus-client==0.27.0 (from -r requirements.txt (line 48))
+#15 3.876   Using cached prometheus_client-0.27.0-py3-none-any.whl.metadata (2.0 kB)
+#15 3.976 Collecting psycopg==3.3.10 (from -r requirements.txt (line 50))
+#15 3.978   Using cached psycopg-3.3.10-py3-none-any.whl.metadata (4.3 kB)
+#15 4.698 Collecting psycopg-binary==3.3.10 (from -r requirements.txt (line 52))
+#15 4.701   Using cached psycopg_binary-3.3.10-cp312-cp312-musllinux_1_2_aarch64.whl.metadata (2.7 kB)
+#15 4.768 Collecting pycparser==3.12 (from -r requirements.txt (line 54))
+#15 4.769   Using cached pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#15 5.262 Collecting pydantic==2.14.4 (from -r requirements.txt (line 56))
+#15 5.265   Using cached pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#15 ...
+
+#16 [web 6/6] RUN npm run build
+#16 0.254 
+#16 0.254 > lecturemind@1.0.0 build
+#16 0.254 > tsc --noEmit && vite build
+#16 0.254 
+#16 3.324 vite v7.3.8 building client environment for production...
+#16 3.371 transforming...
+#16 4.985 ✓ 2253 modules transformed.
+#16 5.187 rendering chunks...
+#16 5.194 computing gzip size...
+#16 5.204 dist/index.html                                              0.49 kB │ gzip:  0.36 kB
+#16 5.204 dist/assets/manrope-vietnamese-wght-normal-CYN2vEce.woff2    8.39 kB
+#16 5.204 dist/assets/manrope-greek-wght-normal-DYTlBpHj.woff2         9.27 kB
+#16 5.204 dist/assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2     14.35 kB
+#16 5.204 dist/assets/manrope-latin-ext-wght-normal-C-cYlMBm.woff2    15.16 kB
+#16 5.204 dist/assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2        24.53 kB
+#16 5.204 dist/assets/index-__yhYbD5.css                              16.87 kB │ gzip:  7.18 kB
+#16 5.204 dist/assets/index-C71SLEij.js                              279.41 kB │ gzip: 87.80 kB
+#16 5.204 ✓ built in 1.86s
+#16 DONE 5.5s
+
+#15 [packages 1/1] RUN --mount=type=cache,id=lm-pip-base,target=/root/.cache/pip,sharing=locked     set -eu; for attempt in 1 2 3; do       if python -m pip install --retries 4 --timeout 90 --disable-pip-version-check --no-deps -r requirements.txt; then break; fi;       test "$attempt" -lt 3 || exit 1; sleep "$attempt";     done; python -m pip check
+#15 6.011 Collecting pydantic-core==2.50.5 (from -r requirements.txt (line 58))
+#15 6.015   Using cached pydantic_core-2.50.5-cp312-cp312-musllinux_1_1_aarch64.whl.metadata (6.6 kB)
+#15 6.088 Collecting pypdf==7.4.2 (from -r requirements.txt (line 60))
+#15 6.090   Using cached pypdf-7.4.2-py3-none-any.whl.metadata (7.6 kB)
+#15 6.151 Collecting python-multipart==0.0.37 (from -r requirements.txt (line 62))
+#15 6.154   Using cached python_multipart-0.0.37-py3-none-any.whl.metadata (6.5 kB)
+#15 6.210 Collecting snowballstemmer==3.2.1 (from -r requirements.txt (line 64))
+#15 6.212   Using cached snowballstemmer-3.2.1-py3-none-any.whl.metadata (8.1 kB)
+#15 6.269 Collecting soupsieve==4.1.6 (from -r requirements.txt (line 66))
+#15 6.271   Using cached soupsieve-4.1.6-py3-none-any.whl.metadata (4.4 kB)
+#15 6.560 Collecting sqlalchemy==2.1.10 (from -r requirements.txt (line 68))
+#15 6.562   Using cached sqlalchemy-2.1.10-cp312-cp312-musllinux_1_2_aarch64.whl.metadata (9.7 kB)
+#15 6.636 Collecting starlette==1.11.2 (from -r requirements.txt (line 72))
+#15 6.639   Using cached starlette-1.11.2-py3-none-any.whl.metadata (6.8 kB)
+#15 6.710 Collecting typing-extensions==4.16.0 (from -r requirements.txt (line 74))
+#15 6.712   Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#15 6.766 Collecting typing-inspection==0.4.5 (from -r requirements.txt (line 87))
+#15 6.769   Using cached typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#15 6.956 Collecting uvicorn==0.58.0 (from -r requirements.txt (line 93))
+#15 6.958   Using cached uvicorn-0.58.0-py3-none-any.whl.metadata (6.8 kB)
+#15 7.183 Collecting numpy==2.5.5 (from -r requirements.txt (line 95))
+#15 7.186   Using cached numpy-2.5.5-cp312-cp312-musllinux_1_2_aarch64.whl.metadata (6.6 kB)
+#15 7.221 Using cached alembic-1.20.1-py3-none-any.whl (270 kB)
+#15 7.223 Using cached annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#15 7.225 Using cached annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#15 7.228 Using cached anyio-4.16.0-py3-none-any.whl (134 kB)
+#15 7.230 Using cached argon2_cffi-25.1.0-py3-none-any.whl (14 kB)
+#15 7.232 Using cached argon2_cffi_bindings-26.2.0-cp310-abi3-musllinux_1_2_aarch64.whl (27 kB)
+#15 7.235 Using cached beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+#15 7.239 Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+#15 7.241 Using cached cffi-2.1.1-cp312-cp312-musllinux_1_2_aarch64.whl (225 kB)
+#15 7.246 Using cached click-8.5.1-py3-none-any.whl (126 kB)
+#15 7.249 Using cached fastapi-0.168.4-py3-none-any.whl (165 kB)
+#15 7.252 Using cached h11-0.16.0-py3-none-any.whl (37 kB)
+#15 7.255 Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
+#15 7.257 Using cached httpx-0.28.1-py3-none-any.whl (73 kB)
+#15 7.260 Using cached idna-3.22-py3-none-any.whl (70 kB)
+#15 7.262 Using cached mako-1.4.3-py3-none-any.whl (80 kB)
+#15 7.263 Using cached markupsafe-3.0.4-cp312-cp312-musllinux_1_2_aarch64.whl (23 kB)
+#15 7.264 Using cached opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+#15 7.268 Using cached prometheus_client-0.27.0-py3-none-any.whl (68 kB)
+#15 7.270 Using cached psycopg-3.3.10-py3-none-any.whl (228 kB)
+#15 7.273 Using cached psycopg_binary-3.3.10-cp312-cp312-musllinux_1_2_aarch64.whl (3.9 MB)
+#15 7.286 Using cached pycparser-3.12-py3-none-any.whl (62 kB)
+#15 7.287 Using cached pydantic-2.14.4-py3-none-any.whl (494 kB)
+#15 7.290 Using cached pydantic_core-2.50.5-cp312-cp312-musllinux_1_1_aarch64.whl (2.3 MB)
+#15 7.298 Using cached pypdf-7.4.2-py3-none-any.whl (441 kB)
+#15 7.302 Using cached python_multipart-0.0.37-py3-none-any.whl (33 kB)
+#15 7.305 Using cached snowballstemmer-3.2.1-py3-none-any.whl (115 kB)
+#15 7.307 Using cached soupsieve-4.1.6-py3-none-any.whl (66 kB)
+#15 7.310 Using cached sqlalchemy-2.1.10-cp312-cp312-musllinux_1_2_aarch64.whl (4.6 MB)
+#15 7.329 Using cached starlette-1.11.2-py3-none-any.whl (81 kB)
+#15 7.332 Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#15 7.334 Using cached typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#15 7.336 Using cached uvicorn-0.58.0-py3-none-any.whl (89 kB)
+#15 7.339 Using cached numpy-2.5.5-cp312-cp312-musllinux_1_2_aarch64.whl (16.5 MB)
+#15 7.437 Installing collected packages: uvicorn, typing-inspection, typing-extensions, starlette, sqlalchemy, soupsieve, snowballstemmer, python-multipart, pypdf, pydantic-core, pydantic, pycparser, psycopg-binary, psycopg, prometheus-client, opentelemetry-api, numpy, markupsafe, mako, idna, httpx, httpcore, h11, fastapi, click, cffi, certifi, beautifulsoup4, argon2-cffi-bindings, argon2-cffi, anyio, annotated-types, annotated-doc, alembic
+#15 14.36 Successfully installed alembic-1.20.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 argon2-cffi-25.1.0 argon2-cffi-bindings-26.2.0 beautifulsoup4-4.15.0 certifi-2026.11.20 cffi-2.1.1 click-8.5.1 fastapi-0.168.4 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 idna-3.22 mako-1.4.3 markupsafe-3.0.4 numpy-2.5.5 opentelemetry-api-1.46.2 prometheus-client-0.27.0 psycopg-3.3.10 psycopg-binary-3.3.10 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pypdf-7.4.2 python-multipart-0.0.37 snowballstemmer-3.2.1 soupsieve-4.1.6 sqlalchemy-2.1.10 starlette-1.11.2 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.58.0
+#15 14.36 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#15 15.36 No broken requirements found.
+#15 DONE 15.5s
+
+#17 [app 1/4] COPY --from=web /frontend/dist web/dist
+#17 DONE 0.1s
+
+#18 [app 2/4] COPY migrations migrations
+#18 DONE 0.0s
+
+#19 [app 3/4] COPY alembic.ini .
+#19 DONE 0.0s
+
+#20 [app 4/4] COPY src src
+#20 DONE 0.0s
+
+#21 exporting to image
+#21 exporting layers
+#21 exporting layers 2.9s done
+#21 exporting manifest sha256:983e0db33c3a82494e24eda1b944d0d25f02ae2b8616673736fcbb7b306be59b done
+#21 exporting config sha256:297f24ef59014a68f0fac5b07c039a98a3ad4bad3a556cf45a2a573497aa3c2a done
+#21 exporting attestation manifest sha256:deece127a762da92d53078f4d4220b1379ce53e19f4c29a471714546bd717624 done
+#21 exporting manifest list sha256:bd418b00306198b937d7a3a9cb7dd685c1d457bf58277bb803d95cccc1bffa2b 0.0s done
+#21 naming to docker.io/library/lecturemind:clean4 done
+#21 unpacking to docker.io/library/lecturemind:clean4
+#21 unpacking to docker.io/library/lecturemind:clean4 1.0s done
+#21 DONE 4.0s
+docker compose config -q
+docker compose up --wait --wait-timeout 240 --no-build
+ Network lm-clean4_edge Creating 
+ Network lm-clean4_edge Creating 
+ Network lm-clean4_private Creating 
+ Volume lm-clean4_database Creating 
+ Volume lm-clean4_database Creating 
+ Volume lm-clean4_files Creating 
+ Volume lm-clean4_files Creating 
+ Network lm-clean4_private Creating 
+ Volume lm-clean4_database Created 
+ Volume lm-clean4_database Created 
+ Volume lm-clean4_files Created 
+ Volume lm-clean4_files Created 
+ Network lm-clean4_edge Created 
+ Network lm-clean4_edge Created 
+ Network lm-clean4_private Created 
+ Network lm-clean4_private Created 
+ Container lm-clean4-db-1 Creating 
+ Container lm-clean4-db-1 Created 
+ Container lm-clean4-migrate-1 Creating 
+ Container lm-clean4-migrate-1 Created 
+ Container lm-clean4-worker-1 Creating 
+ Container lm-clean4-api-1 Creating 
+ Container lm-clean4-worker-1 Created 
+ Container lm-clean4-api-1 Created 
+ Container lm-clean4-db-1 Starting 
+ Container lm-clean4-db-1 Started 
+ Container lm-clean4-db-1 Waiting 
+ Container lm-clean4-db-1 Healthy 
+ Container lm-clean4-migrate-1 Starting 
+ Container lm-clean4-migrate-1 Started 
+ Container lm-clean4-migrate-1 Waiting 
+ Container lm-clean4-migrate-1 Waiting 
+ Container lm-clean4-migrate-1 Exited 
+ Container lm-clean4-api-1 Starting 
+ Container lm-clean4-migrate-1 Exited 
+ Container lm-clean4-worker-1 Starting 
+ Container lm-clean4-api-1 Started 
+ Container lm-clean4-worker-1 Started 
+ Container lm-clean4-db-1 Waiting 
+ Container lm-clean4-migrate-1 Waiting 
+ Container lm-clean4-api-1 Waiting 
+ Container lm-clean4-worker-1 Waiting 
+ Container lm-clean4-migrate-1 Exited 
+ Container lm-clean4-db-1 Healthy 
+ Container lm-clean4-worker-1 Healthy 
+ Container lm-clean4-api-1 Healthy 
+{"ok":true,"version":"f1df51a10bb6b946dd181d8376db1440d55c2002","demo":true,"migration":"lm_001"}
+LectureMind • http://127.0.0.1:18090/ • http://127.0.0.1:18090/docs
+
+real	0m33.621s
+user	0m0.309s
+sys	0m0.319s
+docker compose exec -T api python -m lecturemind.seed
+docker compose exec -T api python -m lecturemind.seed
+ count 
+-------
+     2
+(1 row)
+
+{'ok': True, 'version': 'f1df51a10bb6b946dd181d8376db1440d55c2002', 'demo': True, 'migration': 'lm_001'}
+НИС · учебный пример 1
+КТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS
+{'ok': True, 'version': 'f1df51a10bb6b946dd181d8376db1440d55c2002', 'demo': True, 'migration': 'lm_001'}
+НИС · учебный пример 1
+КТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS
+student 1
+guest 0
+docker compose down --timeout 40
+ Container lm-clean4-worker-1 Stopping 
+ Container lm-clean4-api-1 Stopping 
+ Container lm-clean4-worker-1 Stopped 
+ Container lm-clean4-worker-1 Removing 
+ Container lm-clean4-worker-1 Removed 
+ Container lm-clean4-api-1 Stopped 
+ Container lm-clean4-api-1 Removing 
+ Container lm-clean4-api-1 Removed 
+ Container lm-clean4-migrate-1 Stopping 
+ Container lm-clean4-migrate-1 Stopped 
+ Container lm-clean4-migrate-1 Removing 
+ Container lm-clean4-migrate-1 Removed 
+ Container lm-clean4-db-1 Stopping 
+ Container lm-clean4-db-1 Stopped 
+ Container lm-clean4-db-1 Removing 
+ Container lm-clean4-db-1 Removed 
+ Network lm-clean4_edge Removing 
+ Network lm-clean4_private Removing 
+ Network lm-clean4_edge Removed 
+ Network lm-clean4_private Removed 
+docker build --build-arg VERSION="f1df51a10bb6b946dd181d8376db1440d55c2002" --tag "lecturemind:clean4" .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.24kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 332B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.78kB done
+#5 DONE 0.0s
+
+#6 [web 1/6] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#6 resolve docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e 0.0s done
+#6 DONE 0.0s
+
+#7 [base 1/4] FROM docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62
+#7 resolve docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62 0.0s done
+#7 DONE 0.0s
+
+#8 [web 4/6] RUN npm ci --no-fund --no-audit
+#8 CACHED
+
+#9 [app 3/4] COPY alembic.ini .
+#9 CACHED
+
+#10 [web 3/6] COPY web/package*.json ./
+#10 CACHED
+
+#11 [web 2/6] WORKDIR /frontend
+#11 CACHED
+
+#12 [packages 1/1] RUN --mount=type=cache,id=lm-pip-base,target=/root/.cache/pip,sharing=locked     set -eu; for attempt in 1 2 3; do       if python -m pip install --retries 4 --timeout 90 --disable-pip-version-check --no-deps -r requirements.txt; then break; fi;       test "$attempt" -lt 3 || exit 1; sleep "$attempt";     done; python -m pip check
+#12 CACHED
+
+#13 [base 2/4] WORKDIR /app
+#13 CACHED
+
+#14 [base 3/4] RUN apk update && apk upgrade && apk add ffmpeg tzdata libstdc++ && rm -rf /var/cache/apk/*     && addgroup -g 10001 lecturemind && adduser -D -u 10001 -G lecturemind lecturemind     && mkdir /data && chown 10001:10001 /data && chmod 0700 /data
+#14 CACHED
+
+#15 [base 4/4] COPY requirements.txt .
+#15 CACHED
+
+#16 [web 6/6] RUN npm run build
+#16 CACHED
+
+#17 [web 5/6] COPY web .
+#17 CACHED
+
+#18 [app 2/4] COPY migrations migrations
+#18 CACHED
+
+#19 [app 1/4] COPY --from=web /frontend/dist web/dist
+#19 CACHED
+
+#20 [app 4/4] COPY src src
+#20 CACHED
+
+#21 exporting to image
+#21 exporting layers done
+#21 exporting manifest sha256:983e0db33c3a82494e24eda1b944d0d25f02ae2b8616673736fcbb7b306be59b done
+#21 exporting config sha256:297f24ef59014a68f0fac5b07c039a98a3ad4bad3a556cf45a2a573497aa3c2a done
+#21 exporting attestation manifest sha256:949dcd9c1374a2ecae18d0829b6704a8c1730a696fd352932b55030cee721bbf done
+#21 exporting manifest list sha256:a05e70cb88227bc30cd4b5df0e0d1cb105211398a222d9752c8dd9eeccc5afb2 done
+#21 naming to docker.io/library/lecturemind:clean4 done
+#21 unpacking to docker.io/library/lecturemind:clean4 done
+#21 DONE 0.0s
+docker compose config -q
+docker compose up --wait --wait-timeout 240 --no-build
+ Network lm-clean4_edge Creating 
+ Network lm-clean4_edge Creating 
+ Network lm-clean4_private Creating 
+ Network lm-clean4_private Creating 
+ Network lm-clean4_edge Created 
+ Network lm-clean4_edge Created 
+ Network lm-clean4_private Created 
+ Network lm-clean4_private Created 
+ Container lm-clean4-db-1 Creating 
+ Container lm-clean4-db-1 Created 
+ Container lm-clean4-migrate-1 Creating 
+ Container lm-clean4-migrate-1 Created 
+ Container lm-clean4-worker-1 Creating 
+ Container lm-clean4-api-1 Creating 
+ Container lm-clean4-worker-1 Created 
+ Container lm-clean4-api-1 Created 
+ Container lm-clean4-db-1 Starting 
+ Container lm-clean4-db-1 Started 
+ Container lm-clean4-db-1 Waiting 
+ Container lm-clean4-db-1 Healthy 
+ Container lm-clean4-migrate-1 Starting 
+ Container lm-clean4-migrate-1 Started 
+ Container lm-clean4-migrate-1 Waiting 
+ Container lm-clean4-migrate-1 Waiting 
+ Container lm-clean4-migrate-1 Exited 
+ Container lm-clean4-api-1 Starting 
+ Container lm-clean4-migrate-1 Exited 
+ Container lm-clean4-worker-1 Starting 
+ Container lm-clean4-api-1 Started 
+ Container lm-clean4-worker-1 Started 
+ Container lm-clean4-db-1 Waiting 
+ Container lm-clean4-migrate-1 Waiting 
+ Container lm-clean4-api-1 Waiting 
+ Container lm-clean4-worker-1 Waiting 
+ Container lm-clean4-migrate-1 Exited 
+ Container lm-clean4-db-1 Healthy 
+ Container lm-clean4-worker-1 Healthy 
+ Container lm-clean4-api-1 Healthy 
+{"ok":true,"version":"f1df51a10bb6b946dd181d8376db1440d55c2002","demo":true,"migration":"lm_001"}
+LectureMind • http://127.0.0.1:18090/ • http://127.0.0.1:18090/docs
+
+real	0m13.599s
+user	0m0.291s
+sys	0m0.364s
+{'ok': True, 'version': 'f1df51a10bb6b946dd181d8376db1440d55c2002', 'demo': True, 'migration': 'lm_001'}
+НИС · учебный пример 1
+КТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS
+{'ok': True, 'version': 'f1df51a10bb6b946dd181d8376db1440d55c2002', 'demo': True, 'migration': 'lm_001'}
+Проверка 1ceaa2d3 2
+КТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS
+PASS Демо-профиль
+PASS Приём 2 файлов
+PASS AT-010
+PASS Вёрстка answer
+PASS Вёрстка message
+PASS AT-007
+PASS Вёрстка pdf
+PASS Приём 1 файлов
+PASS Вёрстка change
+PASS AT-005
+PASS Вёрстка history
+PASS Вёрстка overview
+PASS Вёрстка mobile
+PASS Ограниченный режим
+PASS Вёрстка mobile-question
+PASS Вёрстка mobile-source
+PASS Вёрстка mobile-lessons
+PASS Консоль и HTTP []
+docker compose down --timeout 40
+ Container lm-clean4-api-1 Stopping 
+ Container lm-clean4-worker-1 Stopping 
+ Container lm-clean4-worker-1 Stopped 
+ Container lm-clean4-worker-1 Removing 
+ Container lm-clean4-worker-1 Removed 
+ Container lm-clean4-api-1 Stopped 
+ Container lm-clean4-api-1 Removing 
+ Container lm-clean4-api-1 Removed 
+ Container lm-clean4-migrate-1 Stopping 
+ Container lm-clean4-migrate-1 Stopped 
+ Container lm-clean4-migrate-1 Removing 
+ Container lm-clean4-migrate-1 Removed 
+ Container lm-clean4-db-1 Stopping 
+ Container lm-clean4-db-1 Stopped 
+ Container lm-clean4-db-1 Removing 
+ Container lm-clean4-db-1 Removed 
+ Network lm-clean4_edge Removing 
+ Network lm-clean4_private Removing 
+ Network lm-clean4_edge Removed 
+ Network lm-clean4_private Removed 
+Tue Dec 22 19:32:43 UTC 2026

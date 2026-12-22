@@ -1,0 +1,52 @@
+{
+  "tested_sha": "f1df51a10bb6b946dd181d8376db1440d55c2002",
+  "branch": "stage/acceptance",
+  "tag": "cp4",
+  "schema": "lm_001",
+  "date": "2026-12-22",
+  "postgres": "pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30",
+  "base": {
+    "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002",
+    "id": "sha256:b390c75f7191cc15513a4d06d6d51fc24b4db58985729f592673392e589e5935",
+    "tag": "lecturemind:candidate-f1df51a10bb6b946dd181d8376db1440d55c2002",
+    "compose_sha256": "7b0a852941fd70d89b757aad66d52021e20a2496d80bbe371a52e37a0540fbe8",
+    "release": "PASS",
+    "scan": "PASS",
+    "ref": "127.0.0.1:55092/lecturemind@sha256:b390c75f7191cc15513a4d06d6d51fc24b4db58985729f592673392e589e5935"
+  },
+  "full": {
+    "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002",
+    "compose_sha256": "7b0a852941fd70d89b757aad66d52021e20a2496d80bbe371a52e37a0540fbe8",
+    "extra_sha256": "46d698cff68d127d05948d33ec23ed3cde25256c397032dd089ac3e6952aee6d",
+    "ai": {
+      "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002",
+      "tag": "lecturemind:ai-f1df51a10bb6b946dd181d8376db1440d55c2002",
+      "id": "sha256:576b5111cb425bc5e68e978e168da4fdbf5e0c72317ff8b8ab51c153a0440a7c",
+      "role": "ai",
+      "scan": "PASS",
+      "ref": "127.0.0.1:55092/lecturemind-ai@sha256:576b5111cb425bc5e68e978e168da4fdbf5e0c72317ff8b8ab51c153a0440a7c"
+    },
+    "llm": {
+      "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002",
+      "tag": "lecturemind:llm-f1df51a10bb6b946dd181d8376db1440d55c2002",
+      "id": "sha256:e6a70a413bba0fddade63ec6ca480b695fc42b4f8fa59f0eb4458e328c7a8982",
+      "role": "llm",
+      "scan": "PASS",
+      "ref": "127.0.0.1:55092/lecturemind-llm@sha256:e6a70a413bba0fddade63ec6ca480b695fc42b4f8fa59f0eb4458e328c7a8982"
+    }
+  },
+  "local_only": true,
+  "checks": [
+    "make cd-test",
+    "make cd-ai-test",
+    "make rollback-test",
+    "make backup-test",
+    "make restore-test",
+    "make load-test",
+    "make recovery-test",
+    "make eval-ai",
+    "make record-demo"
+  ],
+  "acceptance": "docs/acceptance/protocol.md",
+  "approved_by_teacher": null
+}

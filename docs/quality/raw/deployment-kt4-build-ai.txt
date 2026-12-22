@@ -1,0 +1,229 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load remote build context
+#1 CACHED
+
+#2 copy /context /
+#2 CACHED
+
+#3 [internal] load metadata for docker.io/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#4 DONE 0.0s
+
+#5 [ai 1/4] FROM docker.io/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+#5 resolve docker.io/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 0.0s done
+#5 DONE 0.0s
+
+#6 [ai 2/4] WORKDIR /app
+#6 CACHED
+
+#7 [ai 3/4] RUN apt-get -o Acquire::Retries=4 update && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=4 upgrade -y     && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=4 install -y --no-install-recommends ffmpeg tzdata ca-certificates python3.12-venv     && rm -rf /var/lib/apt/lists/* && python3.12 -m venv /opt/venv     && groupadd -g 10001 lecturemind && useradd --uid 10001 --gid 10001 --create-home lecturemind     && install -d -o 10001 -g 10001 -m 0700 /data
+#7 CACHED
+
+#8 [web 1/6] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#8 resolve docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e 0.0s done
+#8 DONE 0.0s
+
+#9 [web 3/6] COPY web/package*.json ./
+#9 CACHED
+
+#10 [web 4/6] RUN npm ci --no-fund --no-audit
+#10 CACHED
+
+#11 [web 5/6] COPY web .
+#11 CACHED
+
+#12 [web 2/6] WORKDIR /frontend
+#12 CACHED
+
+#13 [web 6/6] RUN npm run build
+#13 CACHED
+
+#14 [ai 4/4] COPY requirements-ai.txt requirements.txt
+#14 DONE 0.0s
+
+#15 [packages 1/1] RUN --mount=type=cache,id=lm-pip-ai,target=/root/.cache/pip,sharing=locked     set -eu; for attempt in 1 2 3; do       if python -m pip install --retries 4 --timeout 90 --disable-pip-version-check --no-deps -r requirements.txt; then break; fi;       test "$attempt" -lt 3 || exit 1; sleep "$attempt";     done; python -m pip check
+#15 0.657 Ignoring colorama: markers 'sys_platform == "win32"' don't match your environment
+#15 0.657 Ignoring httpx2-jsfetch: markers 'sys_platform == "emscripten"' don't match your environment
+#15 0.658 Ignoring tzdata: markers 'sys_platform == "win32"' don't match your environment
+#15 0.868 Collecting alembic==1.20.1 (from -r requirements.txt (line 3))
+#15 0.870   Using cached alembic-1.20.1-py3-none-any.whl.metadata (7.3 kB)
+#15 0.918 Collecting annotated-doc==0.0.7 (from -r requirements.txt (line 5))
+#15 0.919   Using cached annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#15 0.966 Collecting annotated-types==0.8.0 (from -r requirements.txt (line 7))
+#15 0.968   Using cached annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#15 1.046 Collecting anyio==4.16.0 (from -r requirements.txt (line 9))
+#15 1.049   Using cached anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#15 1.110 Collecting argon2-cffi==25.1.0 (from -r requirements.txt (line 15))
+#15 1.111   Using cached argon2_cffi-25.1.0-py3-none-any.whl.metadata (4.1 kB)
+#15 1.163 Collecting argon2-cffi-bindings==26.2.0 (from -r requirements.txt (line 17))
+#15 1.164   Using cached argon2_cffi_bindings-26.2.0-cp310-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl.metadata (7.6 kB)
+#15 1.239 Collecting av==19.1.0 (from -r requirements.txt (line 19))
+#15 1.241   Using cached av-19.1.0-cp312-abi3-manylinux_2_28_aarch64.whl.metadata (5.4 kB)
+#15 1.285 Collecting beautifulsoup4==4.15.0 (from -r requirements.txt (line 21))
+#15 1.288   Using cached beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+#15 1.337 Collecting certifi==2026.11.20 (from -r requirements.txt (line 23))
+#15 1.338   Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#15 1.439 Collecting cffi==2.1.1 (from -r requirements.txt (line 27))
+#15 1.441   Using cached cffi-2.1.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (2.5 kB)
+#15 1.488 Collecting click==8.5.1 (from -r requirements.txt (line 29))
+#15 1.489   Using cached click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#15 1.582 Collecting ctranslate2==4.9.4 (from -r requirements.txt (line 35))
+#15 1.583   Using cached ctranslate2-4.9.4-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (11 kB)
+#15 1.690 Collecting fastapi==0.168.4 (from -r requirements.txt (line 37))
+#15 1.692   Using cached fastapi-0.168.4-py3-none-any.whl.metadata (27 kB)
+#15 1.736 Collecting faster-whisper==1.2.1 (from -r requirements.txt (line 39))
+#15 1.738   Using cached faster_whisper-1.2.1-py3-none-any.whl.metadata (16 kB)
+#15 1.801 Collecting filelock==4.7.0 (from -r requirements.txt (line 41))
+#15 1.802   Using cached filelock-4.7.0-py3-none-any.whl.metadata (2.3 kB)
+#15 1.847 Collecting flatbuffers==26.12.11 (from -r requirements.txt (line 43))
+#15 1.848   Using cached flatbuffers-26.12.11-py3-none-any.whl.metadata (937 bytes)
+#15 1.910 Collecting fsspec==2026.9.0 (from -r requirements.txt (line 45))
+#15 1.911   Using cached fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+#15 1.960 Collecting h11==0.16.0 (from -r requirements.txt (line 47))
+#15 1.962   Using cached h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#15 2.051 Collecting hf-xet==1.8.2 (from -r requirements.txt (line 52))
+#15 2.052   Using cached hf_xet-1.8.2-cp38-abi3-manylinux_2_28_aarch64.whl.metadata (4.9 kB)
+#15 2.103 Collecting httpcore==1.0.9 (from -r requirements.txt (line 54))
+#15 2.104   Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#15 2.153 Collecting httpcore2==2.18.1 (from -r requirements.txt (line 56))
+#15 2.154   Using cached httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)
+#15 2.214 Collecting httpx==0.28.1 (from -r requirements.txt (line 58))
+#15 2.215   Using cached httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+#15 2.260 Collecting httpx2==2.18.1 (from -r requirements.txt (line 60))
+#15 2.262   Using cached httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)
+#15 2.347 Collecting huggingface-hub==2.8.0 (from -r requirements.txt (line 64))
+#15 2.348   Using cached huggingface_hub-2.8.0-py3-none-any.whl.metadata (16 kB)
+#15 2.399 Collecting idna==3.22 (from -r requirements.txt (line 68))
+#15 2.400   Using cached idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#15 2.448 Collecting mako==1.4.3 (from -r requirements.txt (line 73))
+#15 2.450   Using cached mako-1.4.3-py3-none-any.whl.metadata (2.9 kB)
+#15 2.522 Collecting markupsafe==3.0.4 (from -r requirements.txt (line 75))
+#15 2.523   Using cached markupsafe-3.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (2.7 kB)
+#15 2.704 Collecting numpy==2.5.5 (from -r requirements.txt (line 77))
+#15 2.705   Using cached numpy-2.5.5-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (6.6 kB)
+#15 2.776 Collecting onnxruntime==1.32.0 (from -r requirements.txt (line 82))
+#15 2.778   Using cached onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_aarch64.whl.metadata (5.8 kB)
+#15 2.828 Collecting opentelemetry-api==1.46.2 (from -r requirements.txt (line 86))
+#15 2.830   Using cached opentelemetry_api-1.46.2-py3-none-any.whl.metadata (1.5 kB)
+#15 2.883 Collecting packaging==26.4 (from -r requirements.txt (line 88))
+#15 2.885   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#15 2.931 Collecting prometheus-client==0.27.0 (from -r requirements.txt (line 92))
+#15 2.933   Using cached prometheus_client-0.27.0-py3-none-any.whl.metadata (2.0 kB)
+#15 3.116 Collecting protobuf==7.37.1 (from -r requirements.txt (line 94))
+#15 3.117   Using cached protobuf-7.37.1-cp310-abi3-manylinux2014_aarch64.whl.metadata (587 bytes)
+#15 3.167 Collecting psycopg==3.3.10 (from -r requirements.txt (line 96))
+#15 3.168   Using cached psycopg-3.3.10-py3-none-any.whl.metadata (4.3 kB)
+#15 3.322 Collecting psycopg-binary==3.3.10 (from -r requirements.txt (line 98))
+#15 3.324   Using cached psycopg_binary-3.3.10-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (2.7 kB)
+#15 3.365 Collecting pycparser==3.12 (from -r requirements.txt (line 100))
+#15 3.367   Using cached pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#15 3.482 Collecting pydantic==2.14.4 (from -r requirements.txt (line 102))
+#15 3.484   Using cached pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#15 4.141 Collecting pydantic-core==2.50.5 (from -r requirements.txt (line 104))
+#15 4.143   Using cached pydantic_core-2.50.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (6.6 kB)
+#15 4.239 Collecting pypdf==7.4.2 (from -r requirements.txt (line 106))
+#15 4.240   Using cached pypdf-7.4.2-py3-none-any.whl.metadata (7.6 kB)
+#15 4.307 Collecting python-multipart==0.0.37 (from -r requirements.txt (line 108))
+#15 4.308   Using cached python_multipart-0.0.37-py3-none-any.whl.metadata (6.5 kB)
+#15 4.387 Collecting pyyaml==6.0.5 (from -r requirements.txt (line 110))
+#15 4.388   Using cached pyyaml-6.0.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (2.3 kB)
+#15 4.451 Collecting snowballstemmer==3.2.1 (from -r requirements.txt (line 114))
+#15 4.452   Using cached snowballstemmer-3.2.1-py3-none-any.whl.metadata (8.1 kB)
+#15 4.582 Collecting soupsieve==4.1.6 (from -r requirements.txt (line 116))
+#15 4.584   Using cached soupsieve-4.1.6-py3-none-any.whl.metadata (4.4 kB)
+#15 4.874 Collecting sqlalchemy==2.1.10 (from -r requirements.txt (line 118))
+#15 4.876   Using cached sqlalchemy-2.1.10-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (9.7 kB)
+#15 4.966 Collecting starlette==1.11.2 (from -r requirements.txt (line 122))
+#15 4.967   Using cached starlette-1.11.2-py3-none-any.whl.metadata (6.8 kB)
+#15 5.091 Collecting tokenizers==0.23.3 (from -r requirements.txt (line 124))
+#15 5.093   Using cached tokenizers-0.23.3-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (9.8 kB)
+#15 5.163 Collecting tqdm==4.70.2 (from -r requirements.txt (line 128))
+#15 5.164   Using cached tqdm-4.70.2-py3-none-any.whl.metadata (57 kB)
+#15 5.219 Collecting truststore==0.10.5 (from -r requirements.txt (line 132))
+#15 5.221   Using cached truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+#15 5.273 Collecting typing-extensions==4.16.0 (from -r requirements.txt (line 136))
+#15 5.275   Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#15 5.327 Collecting typing-inspection==0.4.5 (from -r requirements.txt (line 151))
+#15 5.329   Using cached typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#15 5.392 Collecting uvicorn==0.58.0 (from -r requirements.txt (line 157))
+#15 5.393   Using cached uvicorn-0.58.0-py3-none-any.whl.metadata (6.8 kB)
+#15 5.517 Using cached alembic-1.20.1-py3-none-any.whl (270 kB)
+#15 5.523 Using cached annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#15 5.525 Using cached annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#15 5.528 Using cached anyio-4.16.0-py3-none-any.whl (134 kB)
+#15 5.531 Using cached argon2_cffi-25.1.0-py3-none-any.whl (14 kB)
+#15 5.532 Using cached argon2_cffi_bindings-26.2.0-cp310-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl (27 kB)
+#15 5.535 Using cached av-19.1.0-cp312-abi3-manylinux_2_28_aarch64.whl (27.9 MB)
+#15 5.614 Using cached beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+#15 5.617 Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+#15 5.625 Using cached cffi-2.1.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (222 kB)
+#15 5.629 Using cached click-8.5.1-py3-none-any.whl (126 kB)
+#15 5.634 Using cached ctranslate2-4.9.4-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (2.2 MB)
+#15 5.650 Using cached fastapi-0.168.4-py3-none-any.whl (165 kB)
+#15 5.656 Using cached faster_whisper-1.2.1-py3-none-any.whl (1.1 MB)
+#15 5.665 Using cached filelock-4.7.0-py3-none-any.whl (250 kB)
+#15 5.670 Using cached flatbuffers-26.12.11-py3-none-any.whl (30 kB)
+#15 5.673 Using cached fsspec-2026.9.0-py3-none-any.whl (221 kB)
+#15 5.677 Using cached h11-0.16.0-py3-none-any.whl (37 kB)
+#15 5.681 Using cached hf_xet-1.8.2-cp38-abi3-manylinux_2_28_aarch64.whl (4.2 MB)
+#15 5.701 Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
+#15 5.705 Using cached httpcore2-2.18.1-py3-none-any.whl (87 kB)
+#15 5.709 Using cached httpx-0.28.1-py3-none-any.whl (73 kB)
+#15 5.713 Using cached httpx2-2.18.1-py3-none-any.whl (99 kB)
+#15 5.716 Using cached huggingface_hub-2.8.0-py3-none-any.whl (874 kB)
+#15 5.720 Using cached idna-3.22-py3-none-any.whl (70 kB)
+#15 5.723 Using cached mako-1.4.3-py3-none-any.whl (80 kB)
+#15 5.726 Using cached markupsafe-3.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (24 kB)
+#15 5.730 Using cached numpy-2.5.5-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (15.3 MB)
+#15 5.779 Using cached onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_aarch64.whl (23.2 MB)
+#15 5.848 Using cached opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+#15 5.852 Using cached packaging-26.4-py3-none-any.whl (140 kB)
+#15 5.855 Using cached prometheus_client-0.27.0-py3-none-any.whl (68 kB)
+#15 5.859 Using cached protobuf-7.37.1-cp310-abi3-manylinux2014_aarch64.whl (359 kB)
+#15 5.864 Using cached psycopg-3.3.10-py3-none-any.whl (228 kB)
+#15 5.868 Using cached psycopg_binary-3.3.10-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (4.1 MB)
+#15 5.883 Using cached pycparser-3.12-py3-none-any.whl (62 kB)
+#15 5.885 Using cached pydantic-2.14.4-py3-none-any.whl (494 kB)
+#15 5.889 Using cached pydantic_core-2.50.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (2.1 MB)
+#15 5.893 Using cached pypdf-7.4.2-py3-none-any.whl (441 kB)
+#15 5.896 Using cached python_multipart-0.0.37-py3-none-any.whl (33 kB)
+#15 5.898 Using cached pyyaml-6.0.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (815 kB)
+#15 5.901 Using cached snowballstemmer-3.2.1-py3-none-any.whl (115 kB)
+#15 5.902 Using cached soupsieve-4.1.6-py3-none-any.whl (66 kB)
+#15 5.905 Using cached sqlalchemy-2.1.10-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (4.7 MB)
+#15 5.919 Using cached starlette-1.11.2-py3-none-any.whl (81 kB)
+#15 5.921 Using cached tokenizers-0.23.3-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (3.5 MB)
+#15 5.932 Using cached tqdm-4.70.2-py3-none-any.whl (80 kB)
+#15 5.937 Using cached truststore-0.10.5-py3-none-any.whl (19 kB)
+#15 5.940 Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#15 5.945 Using cached typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#15 5.948 Using cached uvicorn-0.58.0-py3-none-any.whl (89 kB)
+#15 6.060 Installing collected packages: flatbuffers, uvicorn, typing-inspection, typing-extensions, truststore, tqdm, tokenizers, starlette, sqlalchemy, soupsieve, snowballstemmer, pyyaml, python-multipart, pypdf, pydantic-core, pydantic, pycparser, psycopg-binary, psycopg, protobuf, prometheus-client, packaging, opentelemetry-api, onnxruntime, numpy, markupsafe, mako, idna, huggingface-hub, httpx2, httpx, httpcore2, httpcore, hf-xet, h11, fsspec, filelock, faster-whisper, fastapi, ctranslate2, click, cffi, certifi, beautifulsoup4, av, argon2-cffi-bindings, argon2-cffi, anyio, annotated-types, annotated-doc, alembic
+#15 14.07 Successfully installed alembic-1.20.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 argon2-cffi-25.1.0 argon2-cffi-bindings-26.2.0 av-19.1.0 beautifulsoup4-4.15.0 certifi-2026.11.20 cffi-2.1.1 click-8.5.1 ctranslate2-4.9.4 fastapi-0.168.4 faster-whisper-1.2.1 filelock-4.7.0 flatbuffers-26.12.11 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.2 httpcore-1.0.9 httpcore2-2.18.1 httpx-0.28.1 httpx2-2.18.1 huggingface-hub-2.8.0 idna-3.22 mako-1.4.3 markupsafe-3.0.4 numpy-2.5.5 onnxruntime-1.32.0 opentelemetry-api-1.46.2 packaging-26.4 prometheus-client-0.27.0 protobuf-7.37.1 psycopg-3.3.10 psycopg-binary-3.3.10 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pypdf-7.4.2 python-multipart-0.0.37 pyyaml-6.0.5 snowballstemmer-3.2.1 soupsieve-4.1.6 sqlalchemy-2.1.10 starlette-1.11.2 tokenizers-0.23.3 tqdm-4.70.2 truststore-0.10.5 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.58.0
+#15 15.76 No broken requirements found.
+#15 DONE 16.0s
+
+#16 [app 1/4] COPY --from=web /frontend/dist web/dist
+#16 DONE 0.1s
+
+#17 [app 2/4] COPY migrations migrations
+#17 DONE 0.0s
+
+#18 [app 3/4] COPY alembic.ini .
+#18 DONE 0.0s
+
+#19 [app 4/4] COPY src src
+#19 DONE 0.0s
+
+#20 exporting to image
+#20 exporting layers
+#20 exporting layers 7.8s done
+#20 exporting manifest sha256:576b5111cb425bc5e68e978e168da4fdbf5e0c72317ff8b8ab51c153a0440a7c done
+#20 exporting config sha256:661600c155c11ca3268af9a12a906da0b5872a74a4e6741be54f3edffea0551d done
+#20 naming to docker.io/library/lecturemind:ai-f1df51a10bb6b946dd181d8376db1440d55c2002 done
+#20 unpacking to docker.io/library/lecturemind:ai-f1df51a10bb6b946dd181d8376db1440d55c2002
+#20 unpacking to docker.io/library/lecturemind:ai-f1df51a10bb6b946dd181d8376db1440d55c2002 1.6s done
+#20 DONE 9.4s

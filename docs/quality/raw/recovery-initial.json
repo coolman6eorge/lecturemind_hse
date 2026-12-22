@@ -1,0 +1,289 @@
+{
+  "sha": "a9b7ed9b4d36016015e689676b9592298d4c12c0",
+  "date": "2026-12-22T19:28:37.013534+00:00",
+  "db": "lm_recovery_8bd5d3f7a4d241a8",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "python": "3.12.16",
+  "ready": {
+    "ok": true,
+    "version": "a9b7ed9b4d36016015e689676b9592298d4c12c0",
+    "demo": true,
+    "migration": "lm_001"
+  },
+  "postgres": 160016,
+  "batch": {
+    "body_expected": 128,
+    "body_sent": 109,
+    "file_sent": 4,
+    "file_expected": 8,
+    "socket_eof": true,
+    "tcp_state": "waiting",
+    "short_response": {
+      "http": 422,
+      "code": "partial"
+    },
+    "exit": -9,
+    "partial": [
+      {
+        "item": 1,
+        "bytes": 10,
+        "state": "accepted",
+        "job": "succeeded"
+      },
+      {
+        "item": 2,
+        "bytes": 0,
+        "state": "failed",
+        "job": null
+      },
+      {
+        "item": 3,
+        "bytes": 4000773,
+        "state": "accepted",
+        "job": "running"
+      }
+    ],
+    "checkpoint_ids": [
+      2,
+      3
+    ],
+    "retried_items": [
+      2
+    ],
+    "reclaimed_s": 28.291,
+    "resumed_ms": 60000,
+    "end_ms": 125000,
+    "steps": [
+      {
+        "step": "validate",
+        "attempt": 1
+      },
+      {
+        "step": "parse",
+        "attempt": 2
+      },
+      {
+        "step": "index",
+        "attempt": 2
+      },
+      {
+        "step": "extract",
+        "attempt": 2
+      },
+      {
+        "step": "verify",
+        "attempt": 2
+      },
+      {
+        "step": "publish",
+        "attempt": 2
+      }
+    ],
+    "segments": [
+      {
+        "id": 2,
+        "start_ms": 1070
+      },
+      {
+        "id": 3,
+        "start_ms": 5310
+      },
+      {
+        "id": 5,
+        "start_ms": 66090
+      },
+      {
+        "id": 6,
+        "start_ms": 70330
+      }
+    ],
+    "categories": {
+      "ready": 3
+    },
+    "attempts": [
+      1,
+      1,
+      2
+    ]
+  },
+  "telegram": {
+    "reclaimed_s": 30.046,
+    "token_changed": true,
+    "after_old_return": {
+      "id": 4,
+      "source_id": 4,
+      "state": "running",
+      "step": "index",
+      "attempts": 2,
+      "offset_ms": 0,
+      "error": null,
+      "created": "2026-12-22T19:29:11.920867Z",
+      "finished": null,
+      "request_id": "2468053ef6c247f28f6a07862e7e2c0e"
+    },
+    "steps": [
+      {
+        "step": "validate",
+        "attempt": 1
+      },
+      {
+        "step": "parse",
+        "attempt": 1
+      },
+      {
+        "step": "index",
+        "attempt": 2
+      },
+      {
+        "step": "extract",
+        "attempt": 2
+      },
+      {
+        "step": "verify",
+        "attempt": 2
+      },
+      {
+        "step": "publish",
+        "attempt": 2
+      }
+    ],
+    "versions": [
+      {
+        "revisions": 7,
+        "max_revision": 1,
+        "assignments": 6,
+        "max_version": 1,
+        "claims": 8,
+        "evidence": 8
+      },
+      {
+        "revisions": 7,
+        "max_revision": 1,
+        "assignments": 6,
+        "max_version": 1,
+        "claims": 8,
+        "evidence": 8
+      },
+      {
+        "revisions": 7,
+        "max_revision": 1,
+        "assignments": 6,
+        "max_version": 1,
+        "claims": 8,
+        "evidence": 8
+      }
+    ],
+    "copies": [
+      "duplicate",
+      "duplicate"
+    ],
+    "retry_completed": 409
+  },
+  "cancel": {
+    "after_late_result": {
+      "id": 5,
+      "source_id": 5,
+      "state": "cancelled",
+      "step": "parse",
+      "attempts": 1,
+      "offset_ms": 0,
+      "error": null,
+      "created": "2026-12-22T19:29:43.748983Z",
+      "finished": null,
+      "request_id": "698d2f3dad5f483abf34d9aacb926afb"
+    },
+    "late_segments": 0,
+    "before_retry": {
+      "cancelled": 1,
+      "NO_SPEECH": 1
+    },
+    "after_retry": {
+      "ready": 1,
+      "NO_SPEECH": 1
+    },
+    "segments": 2
+  },
+  "rules": {
+    "automatic": [
+      2,
+      3
+    ],
+    "reason": "Несколько курсов",
+    "guest_http": 404,
+    "before_assignment": {
+      "ready": 2,
+      "review": 1
+    },
+    "pending_index_entries": 0,
+    "after_assignment": {
+      "ready": 3
+    },
+    "assigned_to": 3
+  },
+  "jobs": [
+    {
+      "id": 1,
+      "source_id": 1,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 0
+    },
+    {
+      "id": 2,
+      "source_id": 2,
+      "state": "succeeded",
+      "attempts": 2,
+      "offset_ms": 125000
+    },
+    {
+      "id": 3,
+      "source_id": 3,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 0
+    },
+    {
+      "id": 4,
+      "source_id": 4,
+      "state": "succeeded",
+      "attempts": 2,
+      "offset_ms": 0
+    },
+    {
+      "id": 5,
+      "source_id": 5,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 8380
+    },
+    {
+      "id": 6,
+      "source_id": 6,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 4000
+    },
+    {
+      "id": 7,
+      "source_id": 7,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 0
+    },
+    {
+      "id": 8,
+      "source_id": 8,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 0
+    },
+    {
+      "id": 9,
+      "source_id": 9,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 0
+    }
+  ],
+  "finished": "2026-12-22T19:29:49.678599+00:00"
+}

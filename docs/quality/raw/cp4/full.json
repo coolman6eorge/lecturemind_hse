@@ -1,0 +1,42 @@
+{
+  "health": {
+    "ok": true,
+    "version": "f1df51a10bb6b946dd181d8376db1440d55c2002",
+    "demo": true,
+    "migration": "lm_001"
+  },
+  "checks": [
+    "Демо-профиль",
+    "Вёрстка preview",
+    "Приём 13 файлов",
+    "AT-018",
+    "Приём 5 файлов",
+    "Вёрстка lessons",
+    "AT-022",
+    "Вёрстка pair",
+    "Вёрстка video-0",
+    "Вёрстка video-2",
+    "Открыты обе записи",
+    "Приём 3 файлов",
+    "AT-010",
+    "Вёрстка answer",
+    "Вёрстка message",
+    "AT-007",
+    "Вёрстка pdf",
+    "AT-008",
+    "Вёрстка player",
+    "Приём 1 файлов",
+    "Вёрстка change",
+    "AT-005",
+    "Вёрстка history",
+    "Вёрстка overview",
+    "Вёрстка mobile",
+    "Ограниченный режим",
+    "Вёрстка mobile-question",
+    "Вёрстка mobile-source",
+    "Вёрстка mobile-lessons",
+    "Консоль и HTTP []"
+  ],
+  "full": true,
+  "browser": "159.0.8154.113"
+}

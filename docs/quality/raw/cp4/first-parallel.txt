@@ -1,0 +1,115 @@
+.venv/bin/ruff format --check src tests scripts migrations
+35 files already formatted
+.venv/bin/ruff check src tests scripts migrations
+All checks passed!
+npm --prefix web run lint
+
+> lecturemind@1.0.0 lint
+> eslint src tests && prettier --check src tests
+
+Checking formatting...
+All matched files use Prettier code style!
+.venv/bin/python scripts/complexity.py
+retrieval.scope 18
+retrieval.fact_answer 16
+retrieval.excerpts 39
+retrieval.query 17
+.venv/bin/mypy src
+Success: no issues found in 16 source files
+npm --prefix web run typecheck
+
+> lecturemind@1.0.0 typecheck
+> tsc --noEmit
+
+.venv/bin/python scripts/check_docs.py
+Проверено 11 историй, 29 критериев, 3 цели, 14 НФТ и ссылки.
+.venv/bin/python scripts/contract.py --check
+mkdir -p artifacts
+.venv/bin/alembic upgrade head
+LM_DEMO=1 .venv/bin/pytest -q --cov=lecturemind --cov-report=term --cov-report=json:artifacts/python.json --cov-report=xml:artifacts/python.xml --cov-report=html:artifacts/html --junitxml=artifacts/junit.xml
+........................................................................ [ 78%]
+..................F.                                                     [100%]
+=================================== FAILURES ===================================
+___________________________ test_parallel_and_rights ___________________________
+
+pack = (<starlette.testclient.TestClient object at 0x10c30d5e0>, 69, 'courses/69')
+
+    def test_parallel_and_rights(pack):
+        c, cid, url = pack
+        clients = [account(), account()]
+        with ThreadPoolExecutor(2) as pool:
+>           results = list(pool.map(lambda client: send(client, cid, 1), clients))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_workflows.py:325: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py:619: in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py:317: in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+../.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+../.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+../.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/thread.py:59: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflows.py:325: in <lambda>
+    results = list(pool.map(lambda client: send(client, cid, 1), clients))
+                                           ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+c = <starlette.testclient.TestClient object at 0x10c248b90>, cid = 69, n = 1
+kw = {}
+
+    def send(c, cid, n, **kw):
+        p = samples[n - 1]
+        result = c.post(f"courses/{cid}/sources", files={"file": (p.name, p.read_bytes())}, **kw)
+>       assert result.status_code == 202, result.text
+E       AssertionError: {"code":"database","message":"Хранилище недоступно","request_id":"42b4cc8aeb0b484391d42ebbc7788590"}
+E       assert 503 == 202
+E        +  where 503 = <Response [503 Service Unavailable]>.status_code
+
+tests/test_core.py:38: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+{"request_id": "15e475dae4324efb91fdeb2c4ca6193b", "correlation_id": "15e475dae4324efb91fdeb2c4ca6193b", "route": "/sessions", "status": 200, "seconds": 0.036984375008614734}
+{"request_id": "e99772b58efb461ab34c1b1ead532e8f", "correlation_id": "e99772b58efb461ab34c1b1ead532e8f", "route": "/courses", "status": 201, "seconds": 0.009138291992712766}
+----------------------------- Captured stdout call -----------------------------
+{"request_id": "796190bb0c1f4f22be9fa0203881ffd1", "correlation_id": "796190bb0c1f4f22be9fa0203881ffd1", "route": "/sessions", "status": 200, "seconds": 0.039979166991543025}
+{"request_id": "45c24114eed54737863386592108697f", "correlation_id": "45c24114eed54737863386592108697f", "route": "/sessions", "status": 200, "seconds": 0.03895600000396371}
+{"request_id": "42b4cc8aeb0b484391d42ebbc7788590", "error": "OperationalError"}
+{"request_id": "42b4cc8aeb0b484391d42ebbc7788590", "correlation_id": "42b4cc8aeb0b484391d42ebbc7788590", "route": "/courses/{cid}/sources", "status": 503, "seconds": 1.0289717090199701}
+{"request_id": "79d2391ea2ce4b99a969c79e4f4ddcce", "correlation_id": "79d2391ea2ce4b99a969c79e4f4ddcce", "route": "/courses/{cid}/sources", "status": 202, "seconds": 1.0365989170095418}
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.16-final-0 _______________
+
+Name                            Stmts   Miss  Cover
+---------------------------------------------------
+src/lecturemind/__init__.py         0      0   100%
+src/lecturemind/ai.py             182      5    97%
+src/lecturemind/api.py             86      9    90%
+src/lecturemind/auth.py            43      1    98%
+src/lecturemind/catalog.py        154      3    98%
+src/lecturemind/db.py              36      0   100%
+src/lecturemind/decisions.py       86      7    92%
+src/lecturemind/domain.py         127      0   100%
+src/lecturemind/imports.py        164     20    88%
+src/lecturemind/ingestion.py      275     20    93%
+src/lecturemind/materials.py      134      5    96%
+src/lecturemind/monitoring.py      20      0   100%
+src/lecturemind/retrieval.py      167     15    91%
+src/lecturemind/schedule.py        28      1    96%
+src/lecturemind/seed.py            10      2    80%
+src/lecturemind/worker.py         160     43    73%
+---------------------------------------------------
+TOTAL                            1672    131    92%
+Coverage HTML written to dir artifacts/html
+Coverage XML written to file artifacts/python.xml
+Coverage JSON written to file artifacts/python.json
+=========================== short test summary info ============================
+FAILED tests/test_workflows.py::test_parallel_and_rights - AssertionError: {"...
+1 failed, 91 passed in 16.78s
+make: *** [test] Error 1

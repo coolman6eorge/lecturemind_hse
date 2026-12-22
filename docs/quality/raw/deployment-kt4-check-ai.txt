@@ -1,0 +1,166 @@
+.venv/bin/python scripts/models.py
+.models/asr/model.bin: 483546902 байт, SHA-256 совпадает
+.models/asr/config.json: 2370 байт, SHA-256 совпадает
+.models/asr/tokenizer.json: 2203239 байт, SHA-256 совпадает
+.models/asr/vocabulary.txt: 459861 байт, SHA-256 совпадает
+.models/embed/model_qint8_arm64.onnx: 118412398 байт, SHA-256 совпадает
+.models/embed/tokenizer.json: 9081518 байт, SHA-256 совпадает
+.models/qwen.gguf: 1117320736 байт, SHA-256 совпадает
+.venv/bin/python deploy/ai_stage.py
+ Network lm-cd-ai-check_edge Creating
+ Network lm-cd-ai-check_private Creating
+ Volume lm-cd-ai-check_database Creating
+ Volume lm-cd-ai-check_database Creating
+ Volume lm-cd-ai-check_files Creating
+ Volume lm-cd-ai-check_files Creating
+ Network lm-cd-ai-check_private Creating
+ Network lm-cd-ai-check_edge Creating
+ Volume lm-cd-ai-check_database Created
+ Volume lm-cd-ai-check_database Created
+ Volume lm-cd-ai-check_files Created
+ Volume lm-cd-ai-check_files Created
+ Network lm-cd-ai-check_edge Created
+ Network lm-cd-ai-check_edge Created
+ Network lm-cd-ai-check_private Created
+ Network lm-cd-ai-check_private Created
+ Container lm-cd-ai-check-llm-1 Creating
+ Container lm-cd-ai-check-db-1 Creating
+ Container lm-cd-ai-check-llm-1 Created
+ Container lm-cd-ai-check-db-1 Created
+ Container lm-cd-ai-check-migrate-1 Creating
+ Container lm-cd-ai-check-migrate-1 Created
+ Container lm-cd-ai-check-worker-1 Creating
+ Container lm-cd-ai-check-api-1 Creating
+ Container lm-cd-ai-check-worker-1 Created
+ Container lm-cd-ai-check-api-1 Created
+ Container lm-cd-ai-check-llm-1 Starting
+ Container lm-cd-ai-check-db-1 Starting
+ Container lm-cd-ai-check-llm-1 Started
+ Container lm-cd-ai-check-db-1 Started
+ Container lm-cd-ai-check-db-1 Waiting
+ Container lm-cd-ai-check-db-1 Healthy
+ Container lm-cd-ai-check-migrate-1 Starting
+ Container lm-cd-ai-check-migrate-1 Started
+ Container lm-cd-ai-check-migrate-1 Waiting
+ Container lm-cd-ai-check-migrate-1 Waiting
+ Container lm-cd-ai-check-migrate-1 Exited
+ Container lm-cd-ai-check-api-1 Starting
+ Container lm-cd-ai-check-migrate-1 Exited
+ Container lm-cd-ai-check-worker-1 Starting
+ Container lm-cd-ai-check-api-1 Started
+ Container lm-cd-ai-check-worker-1 Started
+ Container lm-cd-ai-check-db-1 Waiting
+ Container lm-cd-ai-check-migrate-1 Waiting
+ Container lm-cd-ai-check-api-1 Waiting
+ Container lm-cd-ai-check-llm-1 Waiting
+ Container lm-cd-ai-check-worker-1 Waiting
+ Container lm-cd-ai-check-worker-1 Healthy
+ Container lm-cd-ai-check-llm-1 Healthy
+ Container lm-cd-ai-check-migrate-1 Exited
+ Container lm-cd-ai-check-db-1 Healthy
+ Container lm-cd-ai-check-api-1 Healthy
+{"utc": "2026-12-22T19:32:08.791748+00:00", "action": "ai_ready", "project": "lm-cd-ai-check", "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "compose_sha256": "7b0a852941fd70d89b757aad66d52021e20a2496d80bbe371a52e37a0540fbe8", "extra_sha256": "46d698cff68d127d05948d33ec23ed3cde25256c397032dd089ac3e6952aee6d", "ai": {"sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "tag": "lecturemind:ai-f1df51a10bb6b946dd181d8376db1440d55c2002", "id": "sha256:576b5111cb425bc5e68e978e168da4fdbf5e0c72317ff8b8ab51c153a0440a7c", "role": "ai"}, "llm": {"sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "tag": "lecturemind:llm-f1df51a10bb6b946dd181d8376db1440d55c2002", "id": "sha256:e6a70a413bba0fddade63ec6ca480b695fc42b4f8fa59f0eb4458e328c7a8982", "role": "llm"}}
+{"utc": "2026-12-22T19:32:10.639164+00:00", "action": "smoke", "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "port": 58086, "output": "{'ok': True, 'version': 'f1df51a10bb6b946dd181d8376db1440d55c2002', 'demo': True, 'migration': 'lm_001'}\nПроверка 71137f11 1\nКТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS"}
+{"utc": "2026-12-22T19:32:18.698148+00:00", "action": "ai_smoke", "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "project": "lm-cd-ai-check", "port": 58086, "status": "PASS", "generated": true, "answer": "Please show the search results then open the original document the test word is pineapple", "locator": {"type": "video", "model": "faster-whisper-small@536b0662-int8", "end_ms": 6730, "start_ms": 1070}}
+ Container lm-cd-ai-check-worker-1 Stopping
+ Container lm-cd-ai-check-llm-1 Stopping
+ Container lm-cd-ai-check-api-1 Stopping
+ Container lm-cd-ai-check-worker-1 Stopped
+ Container lm-cd-ai-check-worker-1 Removing
+ Container lm-cd-ai-check-llm-1 Stopped
+ Container lm-cd-ai-check-llm-1 Removing
+ Container lm-cd-ai-check-worker-1 Removed
+ Container lm-cd-ai-check-llm-1 Removed
+ Container lm-cd-ai-check-api-1 Stopped
+ Container lm-cd-ai-check-api-1 Removing
+ Container lm-cd-ai-check-api-1 Removed
+ Container lm-cd-ai-check-migrate-1 Stopping
+ Container lm-cd-ai-check-migrate-1 Stopped
+ Container lm-cd-ai-check-migrate-1 Removing
+ Container lm-cd-ai-check-migrate-1 Removed
+ Container lm-cd-ai-check-db-1 Stopping
+ Container lm-cd-ai-check-db-1 Stopped
+ Container lm-cd-ai-check-db-1 Removing
+ Container lm-cd-ai-check-db-1 Removed
+ Network lm-cd-ai-check_edge Removing
+ Network lm-cd-ai-check_private Removing
+ Network lm-cd-ai-check_edge Removed
+ Network lm-cd-ai-check_private Removed
+2026-12-22T19:32:25Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-22T19:32:27Z	WARN	Third-party SBOM may lead to inaccurate vulnerability detection
+2026-12-22T19:32:27Z	WARN	Recommend using Trivy to generate SBOMs
+2026-12-22T19:32:28Z	WARN	Third-party SBOM may lead to inaccurate vulnerability detection
+2026-12-22T19:32:28Z	WARN	Recommend using Trivy to generate SBOMs
+2026-12-22T19:32:28Z	WARN	Third-party SBOM may lead to inaccurate vulnerability detection
+2026-12-22T19:32:28Z	WARN	Recommend using Trivy to generate SBOMs
+2026-12-22T19:32:28Z	WARN	Third-party SBOM may lead to inaccurate vulnerability detection
+2026-12-22T19:32:28Z	WARN	Recommend using Trivy to generate SBOMs
+2026-12-22T19:32:29Z	INFO	[python] Licenses acquired from one or more METADATA files may be subject to additional terms. Use `--debug` flag to see all affected packages.
+2026-12-22T19:32:29Z	INFO	Detected OS	family="ubuntu" version="24.04"
+2026-12-22T19:32:29Z	INFO	[ubuntu] Detecting vulnerabilities...	os_version="24.04" pkg_num=310
+2026-12-22T19:32:29Z	INFO	Number of language-specific files	num=1
+2026-12-22T19:32:29Z	INFO	[python-pkg] Detecting vulnerabilities...
+{"utc": "2026-12-22T19:32:29.608330+00:00", "action": "scan", "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "role": "ai", "code": 0, "status": "PASS"}
+2026-12-22T19:32:31Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-22T19:32:31Z	INFO	Detected OS	family="ubuntu" version="24.04"
+2026-12-22T19:32:31Z	INFO	[ubuntu] Detecting vulnerabilities...	os_version="24.04" pkg_num=110
+2026-12-22T19:32:31Z	INFO	Number of language-specific files	num=0
+{"utc": "2026-12-22T19:32:32.064362+00:00", "action": "scan", "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "role": "llm", "code": 0, "status": "PASS"}
+{"utc": "2026-12-22T19:32:33.786754+00:00", "action": "registry", "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "tag": "lecturemind:ai-f1df51a10bb6b946dd181d8376db1440d55c2002", "id": "sha256:576b5111cb425bc5e68e978e168da4fdbf5e0c72317ff8b8ab51c153a0440a7c", "role": "ai", "scan": "PASS", "ref": "127.0.0.1:55092/lecturemind-ai@sha256:576b5111cb425bc5e68e978e168da4fdbf5e0c72317ff8b8ab51c153a0440a7c"}
+{"utc": "2026-12-22T19:32:34.436047+00:00", "action": "registry", "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "tag": "lecturemind:llm-f1df51a10bb6b946dd181d8376db1440d55c2002", "id": "sha256:e6a70a413bba0fddade63ec6ca480b695fc42b4f8fa59f0eb4458e328c7a8982", "role": "llm", "scan": "PASS", "ref": "127.0.0.1:55092/lecturemind-llm@sha256:e6a70a413bba0fddade63ec6ca480b695fc42b4f8fa59f0eb4458e328c7a8982"}
+ Network lm-cd-ai-stage_edge Creating
+ Network lm-cd-ai-stage_edge Creating
+ Volume lm-cd-ai-stage_database Creating
+ Volume lm-cd-ai-stage_database Creating
+ Network lm-cd-ai-stage_private Creating
+ Network lm-cd-ai-stage_private Creating
+ Volume lm-cd-ai-stage_files Creating
+ Volume lm-cd-ai-stage_files Creating
+ Volume lm-cd-ai-stage_files Created
+ Volume lm-cd-ai-stage_files Created
+ Volume lm-cd-ai-stage_database Created
+ Volume lm-cd-ai-stage_database Created
+ Network lm-cd-ai-stage_private Created
+ Network lm-cd-ai-stage_private Created
+ Container lm-cd-ai-stage-llm-1 Creating
+ Container lm-cd-ai-stage-db-1 Creating
+ Network lm-cd-ai-stage_edge Created
+ Network lm-cd-ai-stage_edge Created
+ Container lm-cd-ai-stage-llm-1 Created
+ Container lm-cd-ai-stage-db-1 Created
+ Container lm-cd-ai-stage-migrate-1 Creating
+ Container lm-cd-ai-stage-migrate-1 Created
+ Container lm-cd-ai-stage-worker-1 Creating
+ Container lm-cd-ai-stage-api-1 Creating
+ Container lm-cd-ai-stage-worker-1 Created
+ Container lm-cd-ai-stage-api-1 Created
+ Container lm-cd-ai-stage-db-1 Starting
+ Container lm-cd-ai-stage-llm-1 Starting
+ Container lm-cd-ai-stage-db-1 Started
+ Container lm-cd-ai-stage-db-1 Waiting
+ Container lm-cd-ai-stage-llm-1 Started
+ Container lm-cd-ai-stage-db-1 Healthy
+ Container lm-cd-ai-stage-migrate-1 Starting
+ Container lm-cd-ai-stage-migrate-1 Started
+ Container lm-cd-ai-stage-migrate-1 Waiting
+ Container lm-cd-ai-stage-migrate-1 Waiting
+ Container lm-cd-ai-stage-migrate-1 Exited
+ Container lm-cd-ai-stage-api-1 Starting
+ Container lm-cd-ai-stage-migrate-1 Exited
+ Container lm-cd-ai-stage-worker-1 Starting
+ Container lm-cd-ai-stage-api-1 Started
+ Container lm-cd-ai-stage-worker-1 Started
+ Container lm-cd-ai-stage-worker-1 Waiting
+ Container lm-cd-ai-stage-llm-1 Waiting
+ Container lm-cd-ai-stage-db-1 Waiting
+ Container lm-cd-ai-stage-migrate-1 Waiting
+ Container lm-cd-ai-stage-api-1 Waiting
+ Container lm-cd-ai-stage-migrate-1 Exited
+ Container lm-cd-ai-stage-db-1 Healthy
+ Container lm-cd-ai-stage-worker-1 Healthy
+ Container lm-cd-ai-stage-llm-1 Healthy
+ Container lm-cd-ai-stage-api-1 Healthy
+{"utc": "2026-12-22T19:32:47.384519+00:00", "action": "ai_ready", "project": "lm-cd-ai-stage", "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "compose_sha256": "7b0a852941fd70d89b757aad66d52021e20a2496d80bbe371a52e37a0540fbe8", "extra_sha256": "46d698cff68d127d05948d33ec23ed3cde25256c397032dd089ac3e6952aee6d", "ai": {"sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "tag": "lecturemind:ai-f1df51a10bb6b946dd181d8376db1440d55c2002", "id": "sha256:576b5111cb425bc5e68e978e168da4fdbf5e0c72317ff8b8ab51c153a0440a7c", "role": "ai", "scan": "PASS", "ref": "127.0.0.1:55092/lecturemind-ai@sha256:576b5111cb425bc5e68e978e168da4fdbf5e0c72317ff8b8ab51c153a0440a7c"}, "llm": {"sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "tag": "lecturemind:llm-f1df51a10bb6b946dd181d8376db1440d55c2002", "id": "sha256:e6a70a413bba0fddade63ec6ca480b695fc42b4f8fa59f0eb4458e328c7a8982", "role": "llm", "scan": "PASS", "ref": "127.0.0.1:55092/lecturemind-llm@sha256:e6a70a413bba0fddade63ec6ca480b695fc42b4f8fa59f0eb4458e328c7a8982"}}
+{"utc": "2026-12-22T19:32:49.706719+00:00", "action": "smoke", "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "port": 58087, "output": "{'ok': True, 'version': 'f1df51a10bb6b946dd181d8376db1440d55c2002', 'demo': True, 'migration': 'lm_001'}\nПроверка a0b191d6 1\nКТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS"}
+{"utc": "2026-12-22T19:32:57.901818+00:00", "action": "ai_smoke", "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "project": "lm-cd-ai-stage", "port": 58087, "status": "PASS", "generated": true, "answer": "Please show the search results then open the original document the test word is pineapple", "locator": {"type": "video", "model": "faster-whisper-small@536b0662-int8", "end_ms": 6730, "start_ms": 1070}}
+{"utc": "2026-12-22T19:32:57.902889+00:00", "action": "ai_deploy", "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002", "status": "PASS"}

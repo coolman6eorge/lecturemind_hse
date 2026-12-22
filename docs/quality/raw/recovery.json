@@ -1,0 +1,364 @@
+{
+  "sha": "f1df51a10bb6b946dd181d8376db1440d55c2002",
+  "date": "2026-12-22T19:30:37.897343+00:00",
+  "db": "lm_recovery_5e226e69c0f446d1",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "python": "3.12.16",
+  "ready": {
+    "ok": true,
+    "version": "f1df51a10bb6b946dd181d8376db1440d55c2002",
+    "demo": true,
+    "migration": "lm_001"
+  },
+  "postgres": 160016,
+  "batch": {
+    "body_expected": 128,
+    "body_sent": 109,
+    "file_sent": 4,
+    "file_expected": 8,
+    "socket_eof": true,
+    "tcp_state": "waiting",
+    "short_response": {
+      "http": 422,
+      "code": "partial"
+    },
+    "exit": -9,
+    "partial": [
+      {
+        "item": 1,
+        "bytes": 10,
+        "state": "accepted",
+        "job": "succeeded"
+      },
+      {
+        "item": 2,
+        "bytes": 0,
+        "state": "failed",
+        "job": null
+      },
+      {
+        "item": 3,
+        "bytes": 4000773,
+        "state": "accepted",
+        "job": "running"
+      }
+    ],
+    "checkpoint_ids": [
+      2,
+      3
+    ],
+    "retried_items": [
+      2
+    ],
+    "reclaimed_s": 27.997,
+    "resumed_ms": 60000,
+    "end_ms": 125000,
+    "steps": [
+      {
+        "step": "validate",
+        "attempt": 1
+      },
+      {
+        "step": "parse",
+        "attempt": 2
+      },
+      {
+        "step": "index",
+        "attempt": 2
+      },
+      {
+        "step": "extract",
+        "attempt": 2
+      },
+      {
+        "step": "verify",
+        "attempt": 2
+      },
+      {
+        "step": "publish",
+        "attempt": 2
+      }
+    ],
+    "segments": [
+      {
+        "id": 2,
+        "start_ms": 1070
+      },
+      {
+        "id": 3,
+        "start_ms": 5310
+      },
+      {
+        "id": 5,
+        "start_ms": 66090
+      },
+      {
+        "id": 6,
+        "start_ms": 70330
+      }
+    ],
+    "categories": {
+      "ready": 3
+    },
+    "attempts": [
+      1,
+      1,
+      2
+    ],
+    "upload_trace": [
+      {
+        "request_id": "cc850b39385d43f186d2c57477b95b20",
+        "correlation_id": "cc850b39385d43f186d2c57477b95b20",
+        "route": "/imports/{bid}/items/{iid}",
+        "status": 202,
+        "seconds": 0.010189417022047564
+      },
+      {
+        "request_id": "a0d048577c014c60b2b4f58a3b91d25d",
+        "correlation_id": "a0d048577c014c60b2b4f58a3b91d25d",
+        "route": "/imports/{bid}/items/{iid}",
+        "status": 400,
+        "seconds": 0.003430958022363484
+      },
+      {
+        "request_id": "faf7f76cd2b5420ea2642b74422b5220",
+        "correlation_id": "faf7f76cd2b5420ea2642b74422b5220",
+        "route": "/imports/{bid}/items/{iid}",
+        "status": 422,
+        "seconds": 0.007056458009174094
+      },
+      {
+        "request_id": "09476c24dcf64ded99e5851d2d700830",
+        "correlation_id": "09476c24dcf64ded99e5851d2d700830",
+        "route": "/imports/{bid}/items/{iid}",
+        "status": 202,
+        "seconds": 0.019898374972399324
+      },
+      {
+        "request_id": "f50bbbd672fc40ec96874347b1920d42",
+        "correlation_id": "f50bbbd672fc40ec96874347b1920d42",
+        "route": "/imports/{bid}/items/{iid}",
+        "status": 202,
+        "seconds": 0.01670862501487136
+      }
+    ]
+  },
+  "telegram": {
+    "reclaimed_s": 30.041,
+    "token_changed": true,
+    "after_old_return": {
+      "id": 4,
+      "source_id": 4,
+      "state": "running",
+      "step": "index",
+      "attempts": 2,
+      "offset_ms": 0,
+      "error": null,
+      "created": "2026-12-22T19:31:12.934886Z",
+      "finished": null,
+      "request_id": "37328b782d76484abd2631bc168ce1fa"
+    },
+    "steps": [
+      {
+        "step": "validate",
+        "attempt": 1
+      },
+      {
+        "step": "parse",
+        "attempt": 1
+      },
+      {
+        "step": "index",
+        "attempt": 2
+      },
+      {
+        "step": "extract",
+        "attempt": 2
+      },
+      {
+        "step": "verify",
+        "attempt": 2
+      },
+      {
+        "step": "publish",
+        "attempt": 2
+      }
+    ],
+    "versions": [
+      {
+        "revisions": 7,
+        "max_revision": 1,
+        "assignments": 6,
+        "max_version": 1,
+        "claims": 8,
+        "evidence": 8
+      },
+      {
+        "revisions": 7,
+        "max_revision": 1,
+        "assignments": 6,
+        "max_version": 1,
+        "claims": 8,
+        "evidence": 8
+      },
+      {
+        "revisions": 7,
+        "max_revision": 1,
+        "assignments": 6,
+        "max_version": 1,
+        "claims": 8,
+        "evidence": 8
+      }
+    ],
+    "copies": [
+      "duplicate",
+      "duplicate"
+    ],
+    "retry_completed": 409
+  },
+  "cancel": {
+    "after_late_result": {
+      "id": 5,
+      "source_id": 5,
+      "state": "cancelled",
+      "step": "parse",
+      "attempts": 1,
+      "offset_ms": 0,
+      "error": null,
+      "created": "2026-12-22T19:31:45.491460Z",
+      "finished": null,
+      "request_id": "d3e59894510b40ba8cad5cc85850ee7d"
+    },
+    "late_segments": 0,
+    "before_retry": {
+      "cancelled": 1,
+      "NO_SPEECH": 1
+    },
+    "after_retry": {
+      "ready": 1,
+      "NO_SPEECH": 1
+    },
+    "segments": 2
+  },
+  "rules": {
+    "automatic": [
+      2,
+      3
+    ],
+    "reason": "Несколько курсов",
+    "guest_http": 404,
+    "before_assignment": {
+      "ready": 2,
+      "review": 1
+    },
+    "pending_index_entries": 0,
+    "after_assignment": {
+      "ready": 3
+    },
+    "assigned_to": 3
+  },
+  "unavailable": {
+    "failure_times_s": [
+      0.338,
+      3.779,
+      8.808
+    ],
+    "terminal": {
+      "id": 10,
+      "source_id": 10,
+      "state": "failed",
+      "step": "parse",
+      "attempts": 3,
+      "offset_ms": 0,
+      "error": "Нет весов для распознавания. Выполните make models.",
+      "created": "2026-12-22T19:31:52.971912Z",
+      "finished": null,
+      "request_id": "eabf7104f6a0422a8900cb06ab06d040"
+    },
+    "restored": {
+      "id": 10,
+      "source_id": 10,
+      "state": "succeeded",
+      "step": "done",
+      "attempts": 1,
+      "offset_ms": 8380,
+      "error": null,
+      "created": "2026-12-22T19:31:52.971912Z",
+      "finished": "2026-12-22T19:32:06.031912Z",
+      "request_id": "eabf7104f6a0422a8900cb06ab06d040"
+    }
+  },
+  "jobs": [
+    {
+      "id": 1,
+      "source_id": 1,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 0
+    },
+    {
+      "id": 2,
+      "source_id": 2,
+      "state": "succeeded",
+      "attempts": 2,
+      "offset_ms": 125000
+    },
+    {
+      "id": 3,
+      "source_id": 3,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 0
+    },
+    {
+      "id": 4,
+      "source_id": 4,
+      "state": "succeeded",
+      "attempts": 2,
+      "offset_ms": 0
+    },
+    {
+      "id": 5,
+      "source_id": 5,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 8380
+    },
+    {
+      "id": 6,
+      "source_id": 6,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 4000
+    },
+    {
+      "id": 7,
+      "source_id": 7,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 0
+    },
+    {
+      "id": 8,
+      "source_id": 8,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 0
+    },
+    {
+      "id": 9,
+      "source_id": 9,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 0
+    },
+    {
+      "id": 10,
+      "source_id": 10,
+      "state": "succeeded",
+      "attempts": 1,
+      "offset_ms": 8380
+    }
+  ],
+  "finished": "2026-12-22T19:32:06.264722+00:00"
+}

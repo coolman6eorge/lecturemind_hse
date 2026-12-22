@@ -1,0 +1,131 @@
+{
+  "modules": {
+    "src/lecturemind/catalog.py": [
+      151,
+      154,
+      false
+    ],
+    "src/lecturemind/worker.py": [
+      117,
+      160,
+      true
+    ],
+    "src/lecturemind/auth.py": [
+      42,
+      43,
+      false
+    ],
+    "src/lecturemind/ingestion.py": [
+      255,
+      275,
+      true
+    ],
+    "src/lecturemind/db.py": [
+      36,
+      36,
+      false
+    ],
+    "src/lecturemind/domain.py": [
+      127,
+      127,
+      true
+    ],
+    "src/lecturemind/monitoring.py": [
+      20,
+      20,
+      false
+    ],
+    "src/lecturemind/decisions.py": [
+      79,
+      86,
+      true
+    ],
+    "src/lecturemind/ai.py": [
+      177,
+      182,
+      true
+    ],
+    "src/lecturemind/materials.py": [
+      129,
+      134,
+      true
+    ],
+    "src/lecturemind/__init__.py": [
+      0,
+      0,
+      false
+    ],
+    "src/lecturemind/imports.py": [
+      144,
+      164,
+      true
+    ],
+    "src/lecturemind/api.py": [
+      73,
+      84,
+      false
+    ],
+    "src/lecturemind/seed.py": [
+      8,
+      10,
+      false
+    ],
+    "src/lecturemind/retrieval.py": [
+      153,
+      167,
+      true
+    ],
+    "src/lecturemind/schedule.py": [
+      27,
+      28,
+      true
+    ],
+    "web/src/App.tsx": [
+      112,
+      125,
+      true
+    ],
+    "web/src/main.tsx": [
+      0,
+      1,
+      true
+    ],
+    "web/src/Questions.tsx": [
+      42,
+      50,
+      true
+    ],
+    "web/src/Imports.tsx": [
+      118,
+      155,
+      true
+    ],
+    "web/src/Library.tsx": [
+      88,
+      104,
+      true
+    ],
+    "web/src/Tasks.tsx": [
+      44,
+      48,
+      true
+    ],
+    "web/src/core.tsx": [
+      48,
+      51,
+      true
+    ]
+  },
+  "all": {
+    "covered": 1990,
+    "total": 2204,
+    "percent": 90.29,
+    "pass": true
+  },
+  "business": {
+    "covered": 1660,
+    "total": 1857,
+    "percent": 89.391,
+    "pass": true
+  }
+}

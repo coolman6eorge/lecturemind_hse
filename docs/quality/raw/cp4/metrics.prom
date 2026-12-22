@@ -1,0 +1,66 @@
+# HELP lm_requests_total Запросы
+# TYPE lm_requests_total counter
+lm_requests_total{method="GET",status="200"} 24.0
+lm_requests_total{method="POST",status="200"} 9.0
+lm_requests_total{method="POST",status="201"} 2.0
+lm_requests_total{method="PUT",status="200"} 1.0
+lm_requests_total{method="POST",status="202"} 3.0
+lm_requests_total{method="POST",status="422"} 2.0
+lm_requests_total{method="POST",status="409"} 3.0
+lm_requests_total{method="POST",status="413"} 1.0
+lm_requests_total{method="DELETE",status="200"} 2.0
+# HELP lm_requests_created Запросы
+# TYPE lm_requests_created gauge
+lm_requests_created{method="GET",status="200"} 1.7979685687999287e+09
+lm_requests_created{method="POST",status="200"} 1.7979685693176143e+09
+lm_requests_created{method="POST",status="201"} 1.797968569363276e+09
+lm_requests_created{method="PUT",status="200"} 1.7979685693673587e+09
+lm_requests_created{method="POST",status="202"} 1.7979685694030638e+09
+lm_requests_created{method="POST",status="422"} 1.7979685696858492e+09
+lm_requests_created{method="POST",status="409"} 1.7979685696964905e+09
+lm_requests_created{method="POST",status="413"} 1.7979685705935116e+09
+lm_requests_created{method="DELETE",status="200"} 1.7979685705957134e+09
+# HELP lm_request_seconds Длительность HTTP
+# TYPE lm_request_seconds histogram
+lm_request_seconds_bucket{le="0.005"} 36.0
+lm_request_seconds_bucket{le="0.01"} 42.0
+lm_request_seconds_bucket{le="0.025"} 44.0
+lm_request_seconds_bucket{le="0.05"} 46.0
+lm_request_seconds_bucket{le="0.075"} 46.0
+lm_request_seconds_bucket{le="0.1"} 47.0
+lm_request_seconds_bucket{le="0.25"} 47.0
+lm_request_seconds_bucket{le="0.5"} 47.0
+lm_request_seconds_bucket{le="0.75"} 47.0
+lm_request_seconds_bucket{le="1.0"} 47.0
+lm_request_seconds_bucket{le="2.5"} 47.0
+lm_request_seconds_bucket{le="5.0"} 47.0
+lm_request_seconds_bucket{le="7.5"} 47.0
+lm_request_seconds_bucket{le="10.0"} 47.0
+lm_request_seconds_bucket{le="+Inf"} 47.0
+lm_request_seconds_count 47.0
+lm_request_seconds_sum 0.31729479100113167
+# HELP lm_request_seconds_created Длительность HTTP
+# TYPE lm_request_seconds_created gauge
+lm_request_seconds_created 1.7979685647498217e+09
+# HELP lm_queue queue
+# TYPE lm_queue gauge
+lm_queue 0.0
+# HELP lm_errors errors
+# TYPE lm_errors gauge
+lm_errors 0.0
+# HELP lm_running running
+# TYPE lm_running gauge
+lm_running 0.0
+# HELP lm_jobs jobs
+# TYPE lm_jobs gauge
+lm_jobs 8.0
+# HELP lm_retries retries
+# TYPE lm_retries gauge
+lm_retries 0.0
+# HELP lm_timeouts timeouts
+# TYPE lm_timeouts gauge
+lm_timeouts 0.0
+# HELP lm_job_seconds job_seconds
+# TYPE lm_job_seconds gauge
+lm_job_seconds 2.187735
+
