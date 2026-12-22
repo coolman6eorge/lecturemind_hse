@@ -1,0 +1,37 @@
+.venv/bin/ruff format --check src tests scripts migrations
+23 files already formatted
+.venv/bin/ruff check src tests scripts migrations
+All checks passed!
+.venv/bin/mypy src
+Success: no issues found in 12 source files
+.venv/bin/python scripts/check_docs.py
+Проверено 11 историй, 29 критериев, 3 цели, 14 НФТ и ссылки.
+.venv/bin/python scripts/contract.py --check
+mkdir -p artifacts
+.venv/bin/alembic upgrade head
+LM_DEMO=1 .venv/bin/pytest -q --cov=lecturemind --cov-report=term --cov-report=json:artifacts/python.json --cov-report=xml:artifacts/python.xml --cov-report=html:artifacts/html --junitxml=artifacts/junit.xml
+........................................................................ [ 98%]
+.                                                                        [100%]
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.16-final-0 _______________
+
+Name                           Stmts   Miss  Cover
+--------------------------------------------------
+src/lecturemind/__init__.py        0      0   100%
+src/lecturemind/ai.py            181      5    97%
+src/lecturemind/api.py            57     12    79%
+src/lecturemind/auth.py           43     10    77%
+src/lecturemind/catalog.py       145     19    87%
+src/lecturemind/db.py             36      0   100%
+src/lecturemind/domain.py        124      1    99%
+src/lecturemind/imports.py       166     50    70%
+src/lecturemind/ingestion.py     275     20    93%
+src/lecturemind/schedule.py       28      1    96%
+src/lecturemind/seed.py           10      2    80%
+src/lecturemind/worker.py        155     55    65%
+--------------------------------------------------
+TOTAL                           1220    175    86%
+Coverage HTML written to dir artifacts/html
+Coverage XML written to file artifacts/python.xml
+Coverage JSON written to file artifacts/python.json
+73 passed in 8.28s

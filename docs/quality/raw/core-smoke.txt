@@ -1,0 +1,5 @@
+22.12.2026 • Mac arm64 • git clone --no-local --branch stage/core
+COMPOSE_PROJECT_NAME=lm-corecheck LM_IMAGE=lecturemind:corecheck LM_PORT=18084 make up
+BASE_URL=http://127.0.0.1:18084 python scripts/smoke.py
+{'ok': True, 'version': '7fdef07190b8b87d70854af1374e5b98888e6148', 'demo': True, 'migration': 'lm_001'}
+КТ-4 2026-12-15 из 101. Повтор без новой задачи. Ошибка ZIP 422 PASS
