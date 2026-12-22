@@ -156,7 +156,7 @@ def ranked(db: Connection, ids: list[int], query: str, vector: list[float] | Non
     return results
 
 
-def deadlines(db: Connection, ids: list[int], title: str) -> list[Row]:
+def assignment_evidence(db: Connection, ids: list[int], title: str) -> list[Row]:
     return rows(
         db,
         """SELECT DISTINCT ON (cl.id) cl.attribute,cl.value,cl.state,e.quote,f.locator,f.source_id,e.fragment_id,s.name
@@ -268,6 +268,52 @@ def excerpts(q: Question, hits: list[Row], asking: bool, active: bool) -> Row:
     }
 
 
+def field_intent(text: str, title: str | None) -> str | None:
+    """Срок, канал и состав работы проверяются раздельно, в пределах названного задания."""
+    if not title:
+        return None
+    if re.search(
+        r"когда|срок|дедлайн|числ[ао]|до какой|дат[ауые]|на какое время|на какой день|deadline|due",
+        text,
+        re.I,
+    ):
+        return "deadline"
+    if re.search(
+        r"\bкуда\b|канал\w* сдачи|как.{0,30}(?:отправ|присла|сдат|передат|загруз|сдават|сдать)",
+        text,
+        re.I,
+    ):
+        return "channel"
+    if title.startswith("КТ-") and re.search(
+        r"требован|что.{0,24}(?:нуж|надо|требу|сдат|показ|прилож|подготов)|состав", text, re.I
+    ):
+        return "requirement"
+    return None
+
+
+def evidence_answer(title: str, field: str, hits: list[Row]) -> Row:
+    if field == "deadline":
+        return fact_answer(title, hits)
+    relevant = {"channel"} if field == "channel" else {"requirement", "format"}
+    selected = {r["fragment_id"]: r for r in hits if r["attribute"] in relevant}
+    claims = [
+        {"text": r["quote"], "support": r["state"], "citations": [cite(r)]}
+        for r in selected.values()
+    ]
+    subject = "Канал сдачи" if field == "channel" else "Состав работы"
+    answer = (
+        "\n".join(cl["text"] for cl in claims)
+        or f"{subject} для «{title}» в выбранных источниках не указан."
+    )
+    return {
+        "answer": answer,
+        "status": "answered" if claims else "insufficient_evidence",
+        "claims": claims,
+        "warnings": [],
+        "generated": False,
+    }
+
+
 def query(user: int, cid: int, q: Question, asking: bool) -> Row:
     active = ai_on and q.mode == "hybrid"
     with engine.begin() as db:
@@ -284,26 +330,18 @@ def query(user: int, cid: int, q: Question, asking: bool) -> Row:
     before = ids
     vector = None
     title = domain.subject(q.question)
-    by_date = (
-        asking
-        and title
-        and re.search(
-            r"когда|срок|дедлайн|числ[ао]|до какой|дат[ауые]|на какое время|на какой день|deadline|due",
-            q.question,
-            re.I,
-        )
-    )
-    if active and not by_date:
+    field = field_intent(q.question, title) if asking else None
+    if active and not field:
         try:
             vector = ai.embed([q.question])[0]
         except RuntimeError:
             active = False
     with engine.begin() as db:
-        if by_date and title:
-            result = fact_answer(title, deadlines(db, ids, title))
+        if field and title:
+            result = evidence_answer(title, field, assignment_evidence(db, ids, title))
         else:
             hits = ranked(db, ids, q.question, vector)
-    if not by_date:
+    if not field:
         result = excerpts(q, hits, asking, active)
     if msg:
         result["warnings"].append(msg)

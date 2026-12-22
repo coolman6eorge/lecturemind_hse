@@ -161,6 +161,13 @@ with sync_playwright() as pw:
                     page.wait_for_function(
                         "document.querySelector('video').currentTime>0", timeout=6000
                     )
+                    start = page.locator("video").evaluate("v => v.currentTime")
+                    page.locator("video").evaluate("v => {v.muted=true; return v.play()}")
+                    page.wait_for_function(
+                        "before => document.querySelector('video').currentTime > before + 0.1",
+                        arg=start,
+                        timeout=6000,
+                    )
                     delay(1)
                     snap(f"video-{i}")
                     button("Закрыть").click()
@@ -191,6 +198,19 @@ with sync_playwright() as pw:
         ).first.wait_for()
         snap("message")
         button("Закрыть").click()
+        delivery = ask("Как отправить видео защиты?")
+        check(
+            "Канал сдачи",
+            "личные сообщения" in delivery["answer"]
+            and delivery["claims"][0]["citations"][0]["locator"]["message_id"] == 104,
+        )
+        requirements = ask("Что требуется для КТ-4?")
+        check(
+            "Состав КТ",
+            "протокол испытаний" in requirements["answer"]
+            and requirements["claims"][0]["citations"][0]["locator"]["page"] == 2,
+        )
+        snap("requirements")
         answer = ask("Как называется учебный стенд?")
         check("AT-007", "Зелёный маяк" in answer["answer"])
         page.locator(".answer button[data-fragment]").first.click()

@@ -362,3 +362,29 @@ def test_two_workers_delete_and_fix(pack):
     assert worker.tick()
     assert "Зелёный" in c.post(f"courses/{dst}/search", json={"question": "стенд"}).json()["answer"]
     assert "Зелёный" not in c.post(url + "/search", json={"question": "стенд"}).json()["answer"]
+
+
+def test_delivery_requirements_and_date_are_distinct(pack):
+    c, cid, url = pack
+
+    def ask(text, **extra):
+        return (
+            c.post(url + "/questions", json={"question": text, **extra}).raise_for_status().json()
+        )
+
+    process(c, send(c, cid, 1))
+    assert ask("Как отправить видео защиты?")["status"] == "insufficient_evidence"
+    trust(c, url)
+    for q in ["Куда сдавать видео?", "Как отправить видео защиты?"]:
+        answer = ask(q)
+        assert answer["status"] == "answered"
+        assert "личные сообщения" in answer["answer"]
+        assert answer["claims"][0]["citations"][0]["locator"]["message_id"] == 104
+    assert ask("Что нужно для КТ-4?")["status"] == "insufficient_evidence"
+    assert ask("Куда прислать видео?", lesson_ids=[])["claims"] == []
+    assert ask("Какие требования к КТ-2?")["claims"] == []
+    process(c, send(c, cid, 5))
+    answer = ask("Что требуется для КТ-4?")
+    assert "протокол испытаний" in answer["answer"] and "15.12" not in answer["answer"]
+    assert answer["claims"][0]["citations"][0]["locator"]["page"] == 2
+    assert ask("Когда нужно отправить видео?")["status"] == "insufficient_evidence"

@@ -43,7 +43,23 @@ def main():
                 not f.is_file()
                 or f.is_symlink()
                 or f.suffix
-                not in {".json", ".jsonl", ".csv", ".txt", ".xml", ".md", ".mp4", ".png", ".pdf"}
+                not in {
+                    ".json",
+                    ".jsonl",
+                    ".csv",
+                    ".txt",
+                    ".xml",
+                    ".md",
+                    ".mp4",
+                    ".png",
+                    ".pdf",
+                    ".gz",
+                    ".prom",
+                    ".sha256",
+                    ".html",
+                    ".svg",
+                    ".py",
+                }
             ):
                 continue
             dst = target / f
