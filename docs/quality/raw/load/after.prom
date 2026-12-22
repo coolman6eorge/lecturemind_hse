@@ -1,0 +1,59 @@
+# HELP lm_requests_total Запросы
+# TYPE lm_requests_total counter
+lm_requests_total{method="GET",status="200"} 3303.0
+lm_requests_total{method="GET",status="403"} 1.0
+lm_requests_total{method="POST",status="200"} 1.0
+lm_requests_total{method="POST",status="201"} 50.0
+lm_requests_total{method="POST",status="202"} 1000.0
+lm_requests_total{method="POST",status="429"} 1.0
+# HELP lm_requests_created Запросы
+# TYPE lm_requests_created gauge
+lm_requests_created{method="GET",status="200"} 1.797966811369474e+09
+lm_requests_created{method="GET",status="403"} 1.797966811371256e+09
+lm_requests_created{method="POST",status="200"} 1.797966811489024e+09
+lm_requests_created{method="POST",status="201"} 1.797966811500704e+09
+lm_requests_created{method="POST",status="202"} 1.797966811847338e+09
+lm_requests_created{method="POST",status="429"} 1.797966827967308e+09
+# HELP lm_request_seconds Длительность HTTP
+# TYPE lm_request_seconds histogram
+lm_request_seconds_bucket{le="0.005"} 1419.0
+lm_request_seconds_bucket{le="0.01"} 3414.0
+lm_request_seconds_bucket{le="0.025"} 4286.0
+lm_request_seconds_bucket{le="0.05"} 4349.0
+lm_request_seconds_bucket{le="0.075"} 4354.0
+lm_request_seconds_bucket{le="0.1"} 4354.0
+lm_request_seconds_bucket{le="0.25"} 4356.0
+lm_request_seconds_bucket{le="0.5"} 4356.0
+lm_request_seconds_bucket{le="0.75"} 4356.0
+lm_request_seconds_bucket{le="1.0"} 4356.0
+lm_request_seconds_bucket{le="2.5"} 4356.0
+lm_request_seconds_bucket{le="5.0"} 4356.0
+lm_request_seconds_bucket{le="7.5"} 4356.0
+lm_request_seconds_bucket{le="10.0"} 4356.0
+lm_request_seconds_bucket{le="+Inf"} 4356.0
+lm_request_seconds_count 4356.0
+lm_request_seconds_sum 34.951716676470824
+# HELP lm_request_seconds_created Длительность HTTP
+# TYPE lm_request_seconds_created gauge
+lm_request_seconds_created 1.797966811326108e+09
+# HELP lm_queue queue
+# TYPE lm_queue gauge
+lm_queue 0.0
+# HELP lm_errors errors
+# TYPE lm_errors gauge
+lm_errors 0.0
+# HELP lm_running running
+# TYPE lm_running gauge
+lm_running 0.0
+# HELP lm_jobs jobs
+# TYPE lm_jobs gauge
+lm_jobs 1000.0
+# HELP lm_retries retries
+# TYPE lm_retries gauge
+lm_retries 0.0
+# HELP lm_timeouts timeouts
+# TYPE lm_timeouts gauge
+lm_timeouts 0.0
+# HELP lm_job_seconds job_seconds
+# TYPE lm_job_seconds gauge
+lm_job_seconds 46581.932481

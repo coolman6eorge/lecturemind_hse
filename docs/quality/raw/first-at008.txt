@@ -1,0 +1,23 @@
+PASS Демо-профиль
+PASS Вёрстка preview
+PASS Приём 13 файлов
+PASS AT-018
+PASS Приём 5 файлов
+PASS Вёрстка lessons
+PASS AT-022
+PASS Вёрстка pair
+PASS Вёрстка video-0
+PASS Вёрстка video-2
+PASS Приём 3 файлов
+PASS AT-010
+PASS Вёрстка answer
+PASS Вёрстка message
+PASS AT-007
+PASS Вёрстка pdf
+http://127.0.0.1:18088/#1/%D0%92%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%8B/0 []
+Traceback (most recent call last):
+  File "./scripts/browser.py", line 202, in <module>
+    check("AT-008", answer["generated"] and "pineapple" in answer["answer"].lower())
+  File "./scripts/browser.py", line 27, in check
+    raise AssertionError(name)
+AssertionError: AT-008

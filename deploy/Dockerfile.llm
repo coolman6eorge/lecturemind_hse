@@ -15,4 +15,6 @@ WORKDIR /srv/llama
 ENV LD_LIBRARY_PATH=/srv/llama HOME=/tmp
 USER 10001:10001
 RUN ./llama-server --version
+ARG VERSION=local
+LABEL org.opencontainers.image.revision=$VERSION
 ENTRYPOINT ["/srv/llama/llama-server"]

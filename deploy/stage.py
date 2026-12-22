@@ -197,15 +197,16 @@ def launch(record: Record, project: str, port: int, fail: bool = False) -> None:
     smoke(record, port, fail)
 
 
-def push(record: Record) -> None:
+def push(record: Record, suffix: str = "") -> None:
+    ensure(suffix in ("", "-ai", "-llm"), "Неизвестный образ")
     registry()
-    name = REPO + ":" + record["sha"]
-    run("docker", "tag", record["tag"], name)
+    name = REPO + suffix + ":" + record["sha"]
+    run("docker", "tag", record["id"], name)
     push_log = run("docker", "push", name)
     match = re.search(r"digest: (sha256:[0-9a-f]{64})", push_log)
     if match is None:
         raise RuntimeError("Реестр не выдал digest")
-    record["ref"] = REPO + "@" + match[1]
+    record["ref"] = REPO + suffix + "@" + match[1]
     event("registry", **record)
 
 
@@ -235,27 +236,37 @@ def prepare(image: str, version: str, rehearsal: bool = False) -> Record:
     return record
 
 
-def build(rehearsal: bool) -> Record:
+def build_archive(version: str, role: str = "candidate") -> str:
     guard_local()
-    version = sha()
-    ensure(not run("git", "status", "--porcelain"), "Сначала зафиксируйте проверяемые изменения")
+    ensure(role in {"candidate", "ai", "llm"}, "Неизвестная роль")
     OUT.mkdir(parents=True, exist_ok=True)
-    image = "lecturemind:candidate-" + version
-    with tempfile.TemporaryFile() as archive, (OUT / f"build-{version}.txt").open("wb") as stream:
+    image = f"lecturemind:{role}-{version}"
+    suffix = "" if role == "candidate" else "-" + role
+    flags = {
+        "candidate": [],
+        "ai": ["--build-arg", "PROFILE=ai"],
+        "llm": ["-f", "deploy/Dockerfile.llm"],
+    }[role]
+    files = (
+        ["deploy/Dockerfile.llm"]
+        if role == "llm"
+        else [
+            ".dockerignore",
+            "Dockerfile",
+            "requirements.txt",
+            "requirements-ai.txt",
+            "src",
+            "migrations",
+            "alembic.ini",
+            "web",
+        ]
+    )
+    with (
+        tempfile.TemporaryFile() as archive,
+        (OUT / f"build-{version}{suffix}.txt").open("wb") as stream,
+    ):
         subprocess.run(
-            [
-                "git",
-                "archive",
-                version,
-                ".dockerignore",
-                "Dockerfile",
-                "requirements.txt",
-                "requirements-ai.txt",
-                "src",
-                "migrations",
-                "alembic.ini",
-                "web",
-            ],
+            ["git", "archive", version, *files],
             stdout=archive,
             check=True,
             timeout=60,
@@ -269,6 +280,7 @@ def build(rehearsal: bool) -> Record:
                 "--progress=plain",
                 "--build-arg",
                 f"VERSION={version}",
+                *flags,
                 "--tag",
                 image,
                 "-",
@@ -279,6 +291,13 @@ def build(rehearsal: bool) -> Record:
             check=True,
             timeout=1500,
         )
+    return image
+
+
+def build(rehearsal: bool) -> Record:
+    version = sha()
+    ensure(not run("git", "status", "--porcelain"), "Сначала зафиксируйте проверяемые изменения")
+    image = build_archive(version)
     ensure(
         sha() == version and not run("git", "status", "--porcelain"),
         "Код изменился за время сборки",

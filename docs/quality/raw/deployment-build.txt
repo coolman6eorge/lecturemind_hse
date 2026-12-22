@@ -1,0 +1,217 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load remote build context
+#1 DONE 0.0s
+
+#2 copy /context /
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62
+#4 DONE 0.0s
+
+#5 [web 1/6] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#5 resolve docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e 0.0s done
+#5 DONE 0.0s
+
+#6 [web 2/6] WORKDIR /frontend
+#6 CACHED
+
+#7 [base 1/4] FROM docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62
+#7 resolve docker.io/library/python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62 0.0s done
+#7 DONE 0.0s
+
+#8 [base 2/4] WORKDIR /app
+#8 CACHED
+
+#9 [base 3/4] RUN apk update && apk upgrade && apk add ffmpeg tzdata libstdc++ && rm -rf /var/cache/apk/*     && addgroup -g 10001 lecturemind && adduser -D -u 10001 -G lecturemind lecturemind     && mkdir /data && chown 10001:10001 /data && chmod 0700 /data
+#9 CACHED
+
+#10 [web 3/6] COPY web/package*.json ./
+#10 DONE 0.0s
+
+#11 [base 4/4] COPY requirements.txt .
+#11 DONE 0.0s
+
+#12 [web 4/6] RUN npm ci --no-fund --no-audit
+#12 3.806 npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+#12 ...
+
+#13 [packages 1/1] RUN --mount=type=cache,id=lm-pip-base,target=/root/.cache/pip,sharing=locked     set -eu; for attempt in 1 2 3; do       if python -m pip install --retries 4 --timeout 90 --disable-pip-version-check --no-deps -r requirements.txt; then break; fi;       test "$attempt" -lt 3 || exit 1; sleep "$attempt";     done; python -m pip check
+#13 1.376 Ignoring tzdata: markers 'sys_platform == "win32"' don't match your environment
+#13 ...
+
+#12 [web 4/6] RUN npm ci --no-fund --no-audit
+#12 10.29
+#12 10.29 added 268 packages in 10s
+#12 10.30 npm notice
+#12 10.30 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#12 10.30 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#12 10.30 npm notice To update run: npm install -g npm@12.2.3
+#12 10.30 npm notice
+#12 DONE 10.8s
+
+#13 [packages 1/1] RUN --mount=type=cache,id=lm-pip-base,target=/root/.cache/pip,sharing=locked     set -eu; for attempt in 1 2 3; do       if python -m pip install --retries 4 --timeout 90 --disable-pip-version-check --no-deps -r requirements.txt; then break; fi;       test "$attempt" -lt 3 || exit 1; sleep "$attempt";     done; python -m pip check
+#13 ...
+
+#14 [web 5/6] COPY web .
+#14 DONE 0.1s
+
+#15 [web 6/6] RUN npm run build
+#15 0.149
+#15 0.149 > lecturemind@1.0.0 build
+#15 0.149 > tsc --noEmit && vite build
+#15 0.149
+#15 2.259 vite v7.3.8 building client environment for production...
+#15 2.303 transforming...
+#15 3.383 ✓ 2253 modules transformed.
+#15 3.483 rendering chunks...
+#15 3.490 computing gzip size...
+#15 3.500 dist/index.html                                              0.49 kB │ gzip:  0.36 kB
+#15 3.500 dist/assets/manrope-vietnamese-wght-normal-CYN2vEce.woff2    8.39 kB
+#15 3.500 dist/assets/manrope-greek-wght-normal-DYTlBpHj.woff2         9.27 kB
+#15 3.500 dist/assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2     14.35 kB
+#15 3.501 dist/assets/manrope-latin-ext-wght-normal-C-cYlMBm.woff2    15.16 kB
+#15 3.501 dist/assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2        24.53 kB
+#15 3.501 dist/assets/index-__yhYbD5.css                              16.87 kB │ gzip:  7.18 kB
+#15 3.501 dist/assets/index-C71SLEij.js                              279.41 kB │ gzip: 87.80 kB
+#15 3.501 ✓ built in 1.22s
+#15 DONE 3.6s
+
+#13 [packages 1/1] RUN --mount=type=cache,id=lm-pip-base,target=/root/.cache/pip,sharing=locked     set -eu; for attempt in 1 2 3; do       if python -m pip install --retries 4 --timeout 90 --disable-pip-version-check --no-deps -r requirements.txt; then break; fi;       test "$attempt" -lt 3 || exit 1; sleep "$attempt";     done; python -m pip check
+#13 91.50 WARNING: Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='pypi.org', port=443): Read timed out. (read timeout=90.0)")': /simple/alembic/
+#13 91.78 Collecting alembic==1.20.1 (from -r requirements.txt (line 3))
+#13 92.49   Downloading alembic-1.20.1-py3-none-any.whl.metadata (7.3 kB)
+#13 92.61 Collecting annotated-doc==0.0.7 (from -r requirements.txt (line 5))
+#13 92.67   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#13 92.82 Collecting annotated-types==0.8.0 (from -r requirements.txt (line 7))
+#13 92.87   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#13 93.11 Collecting anyio==4.16.0 (from -r requirements.txt (line 9))
+#13 93.18   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#13 93.30 Collecting argon2-cffi==25.1.0 (from -r requirements.txt (line 14))
+#13 93.35   Downloading argon2_cffi-25.1.0-py3-none-any.whl.metadata (4.1 kB)
+#13 93.45 Collecting argon2-cffi-bindings==26.2.0 (from -r requirements.txt (line 16))
+#13 93.82   Downloading argon2_cffi_bindings-26.2.0-cp310-abi3-musllinux_1_2_aarch64.whl.metadata (7.6 kB)
+#13 93.93 Collecting beautifulsoup4==4.15.0 (from -r requirements.txt (line 18))
+#13 93.99   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+#13 94.15 Collecting certifi==2026.11.20 (from -r requirements.txt (line 20))
+#13 94.20   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#13 94.66 Collecting cffi==2.1.1 (from -r requirements.txt (line 24))
+#13 94.74   Downloading cffi-2.1.1-cp312-cp312-musllinux_1_2_aarch64.whl.metadata (2.5 kB)
+#13 94.84 Collecting click==8.5.1 (from -r requirements.txt (line 26))
+#13 94.89   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#13 95.13 Collecting fastapi==0.168.4 (from -r requirements.txt (line 28))
+#13 95.20   Downloading fastapi-0.168.4-py3-none-any.whl.metadata (27 kB)
+#13 95.51 Collecting h11==0.16.0 (from -r requirements.txt (line 30))
+#13 95.57   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#13 95.72 Collecting httpcore==1.0.9 (from -r requirements.txt (line 34))
+#13 95.77   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#13 95.88 Collecting httpx==0.28.1 (from -r requirements.txt (line 36))
+#13 95.97   Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+#13 96.39 Collecting idna==3.22 (from -r requirements.txt (line 38))
+#13 96.53   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#13 96.62 Collecting mako==1.4.3 (from -r requirements.txt (line 42))
+#13 96.67   Downloading mako-1.4.3-py3-none-any.whl.metadata (2.9 kB)
+#13 97.58 Collecting markupsafe==3.0.4 (from -r requirements.txt (line 44))
+#13 97.67   Downloading markupsafe-3.0.4-cp312-cp312-musllinux_1_2_aarch64.whl.metadata (2.7 kB)
+#13 98.06 Collecting opentelemetry-api==1.46.2 (from -r requirements.txt (line 46))
+#13 98.16   Downloading opentelemetry_api-1.46.2-py3-none-any.whl.metadata (1.5 kB)
+#13 98.41 Collecting prometheus-client==0.27.0 (from -r requirements.txt (line 48))
+#13 98.46   Downloading prometheus_client-0.27.0-py3-none-any.whl.metadata (2.0 kB)
+#13 98.55 Collecting psycopg==3.3.10 (from -r requirements.txt (line 50))
+#13 98.63   Downloading psycopg-3.3.10-py3-none-any.whl.metadata (4.3 kB)
+#13 99.70 Collecting psycopg-binary==3.3.10 (from -r requirements.txt (line 52))
+#13 99.75   Downloading psycopg_binary-3.3.10-cp312-cp312-musllinux_1_2_aarch64.whl.metadata (2.7 kB)
+#13 99.82 Collecting pycparser==3.12 (from -r requirements.txt (line 54))
+#13 99.97   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#13 100.3 Collecting pydantic==2.14.4 (from -r requirements.txt (line 56))
+#13 100.4   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#13 103.5 Collecting pydantic-core==2.50.5 (from -r requirements.txt (line 58))
+#13 103.6   Downloading pydantic_core-2.50.5-cp312-cp312-musllinux_1_1_aarch64.whl.metadata (6.6 kB)
+#13 103.7 Collecting pypdf==7.4.2 (from -r requirements.txt (line 60))
+#13 103.9   Downloading pypdf-7.4.2-py3-none-any.whl.metadata (7.6 kB)
+#13 104.0 Collecting python-multipart==0.0.37 (from -r requirements.txt (line 62))
+#13 104.0   Downloading python_multipart-0.0.37-py3-none-any.whl.metadata (6.5 kB)
+#13 104.1 Collecting snowballstemmer==3.2.1 (from -r requirements.txt (line 64))
+#13 104.1   Downloading snowballstemmer-3.2.1-py3-none-any.whl.metadata (8.1 kB)
+#13 104.2 Collecting soupsieve==4.1.6 (from -r requirements.txt (line 66))
+#13 104.3   Downloading soupsieve-4.1.6-py3-none-any.whl.metadata (4.4 kB)
+#13 106.4 Collecting sqlalchemy==2.1.10 (from -r requirements.txt (line 68))
+#13 106.4   Downloading sqlalchemy-2.1.10-cp312-cp312-musllinux_1_2_aarch64.whl.metadata (9.7 kB)
+#13 106.5 Collecting starlette==1.11.2 (from -r requirements.txt (line 72))
+#13 106.6   Downloading starlette-1.11.2-py3-none-any.whl.metadata (6.8 kB)
+#13 106.7 Collecting typing-extensions==4.16.0 (from -r requirements.txt (line 74))
+#13 106.7   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#13 106.9 Collecting typing-inspection==0.4.5 (from -r requirements.txt (line 87))
+#13 107.0   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#13 107.1 Collecting uvicorn==0.58.0 (from -r requirements.txt (line 93))
+#13 107.2   Downloading uvicorn-0.58.0-py3-none-any.whl.metadata (6.8 kB)
+#13 108.1 Collecting numpy==2.5.5 (from -r requirements.txt (line 95))
+#13 108.2   Downloading numpy-2.5.5-cp312-cp312-musllinux_1_2_aarch64.whl.metadata (6.6 kB)
+#13 108.3 Downloading alembic-1.20.1-py3-none-any.whl (270 kB)
+#13 108.8 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#13 108.9 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#13 109.0 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#13 109.4 Downloading argon2_cffi-25.1.0-py3-none-any.whl (14 kB)
+#13 109.5 Downloading argon2_cffi_bindings-26.2.0-cp310-abi3-musllinux_1_2_aarch64.whl (27 kB)
+#13 109.6 Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+#13 109.7 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#13 109.9 Downloading cffi-2.1.1-cp312-cp312-musllinux_1_2_aarch64.whl (225 kB)
+#13 110.1 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#13 110.2 Downloading fastapi-0.168.4-py3-none-any.whl (165 kB)
+#13 110.5 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#13 111.6 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#13 111.8 Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+#13 112.1 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#13 112.3 Downloading mako-1.4.3-py3-none-any.whl (80 kB)
+#13 113.0 Downloading markupsafe-3.0.4-cp312-cp312-musllinux_1_2_aarch64.whl (23 kB)
+#13 113.1 Downloading opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+#13 113.3 Downloading prometheus_client-0.27.0-py3-none-any.whl (68 kB)
+#13 116.0 Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+#13 118.0 Downloading psycopg_binary-3.3.10-cp312-cp312-musllinux_1_2_aarch64.whl (3.9 MB)
+#13 122.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 1.1 MB/s eta 0:00:00
+#13 122.3 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#13 122.5 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#13 122.9 Downloading pydantic_core-2.50.5-cp312-cp312-musllinux_1_1_aarch64.whl (2.3 MB)
+#13 125.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 1.0 MB/s eta 0:00:00
+#13 125.1 Downloading pypdf-7.4.2-py3-none-any.whl (441 kB)
+#13 125.5 Downloading python_multipart-0.0.37-py3-none-any.whl (33 kB)
+#13 125.6 Downloading snowballstemmer-3.2.1-py3-none-any.whl (115 kB)
+#13 125.7 Downloading soupsieve-4.1.6-py3-none-any.whl (66 kB)
+#13 125.8 Downloading sqlalchemy-2.1.10-cp312-cp312-musllinux_1_2_aarch64.whl (4.6 MB)
+#13 128.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.6/4.6 MB 2.2 MB/s eta 0:00:00
+#13 128.3 Downloading starlette-1.11.2-py3-none-any.whl (81 kB)
+#13 128.4 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#13 128.5 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#13 128.6 Downloading uvicorn-0.58.0-py3-none-any.whl (89 kB)
+#13 128.7 Downloading numpy-2.5.5-cp312-cp312-musllinux_1_2_aarch64.whl (16.5 MB)
+#13 142.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.5/16.5 MB 1.2 MB/s eta 0:00:00
+#13 142.9 Installing collected packages: uvicorn, typing-inspection, typing-extensions, starlette, sqlalchemy, soupsieve, snowballstemmer, python-multipart, pypdf, pydantic-core, pydantic, pycparser, psycopg-binary, psycopg, prometheus-client, opentelemetry-api, numpy, markupsafe, mako, idna, httpx, httpcore, h11, fastapi, click, cffi, certifi, beautifulsoup4, argon2-cffi-bindings, argon2-cffi, anyio, annotated-types, annotated-doc, alembic
+#13 146.6 Successfully installed alembic-1.20.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 argon2-cffi-25.1.0 argon2-cffi-bindings-26.2.0 beautifulsoup4-4.15.0 certifi-2026.11.20 cffi-2.1.1 click-8.5.1 fastapi-0.168.4 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 idna-3.22 mako-1.4.3 markupsafe-3.0.4 numpy-2.5.5 opentelemetry-api-1.46.2 prometheus-client-0.27.0 psycopg-3.3.10 psycopg-binary-3.3.10 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pypdf-7.4.2 python-multipart-0.0.37 snowballstemmer-3.2.1 soupsieve-4.1.6 sqlalchemy-2.1.10 starlette-1.11.2 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.58.0
+#13 146.6 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#13 147.2 No broken requirements found.
+#13 DONE 147.4s
+
+#16 [app 1/4] COPY --from=web /frontend/dist web/dist
+#16 DONE 0.0s
+
+#17 [app 2/4] COPY migrations migrations
+#17 DONE 0.0s
+
+#18 [app 3/4] COPY alembic.ini .
+#18 DONE 0.0s
+
+#19 [app 4/4] COPY src src
+#19 DONE 0.0s
+
+#20 exporting to image
+#20 exporting layers
+#20 exporting layers 2.2s done
+#20 exporting manifest sha256:a027ee5fdc232fe914fd4d4b2f505b748d539aa8f4cde690694ee19097ae1dc8 done
+#20 exporting config sha256:254147113f50c96c2a8f2b844dddc5858536bb08cc76261597d6a573ab24842a done
+#20 naming to docker.io/library/lecturemind:candidate-3d19e49d08b37fcb1537b489ac5258c41867ec8e done
+#20 unpacking to docker.io/library/lecturemind:candidate-3d19e49d08b37fcb1537b489ac5258c41867ec8e
+#20 unpacking to docker.io/library/lecturemind:candidate-3d19e49d08b37fcb1537b489ac5258c41867ec8e 0.6s done
+#20 DONE 2.8s

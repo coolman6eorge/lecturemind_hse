@@ -8,6 +8,10 @@ deploy-test:
 cd-test: build-release
 	.venv/bin/python deploy/stage.py deploy
 
+.PHONY: cd-ai-test
+cd-ai-test: models
+	.venv/bin/python deploy/ai_stage.py
+
 rehearse-test:
 	.venv/bin/python deploy/stage.py rehearse
 

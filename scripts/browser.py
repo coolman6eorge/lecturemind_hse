@@ -13,7 +13,7 @@ base = os.getenv("BASE_URL", "http://127.0.0.1:8080")
 assert urlparse(base).hostname in ("localhost", "127.0.0.1")
 full = "--full" in sys.argv
 record = "--record" in sys.argv
-out = Path("artifacts/browser")
+out = Path(os.getenv("BROWSER_OUT", "artifacts/browser"))
 out.mkdir(parents=True, exist_ok=True)
 samples = sorted(Path("tests/fixtures/samples").glob("*"))
 batch = Path("tests/fixtures/batch")
@@ -253,7 +253,7 @@ with sync_playwright() as pw:
     if record:
         import subprocess
 
-        target = Path("docs/defense/demo.mp4")
+        target = Path(os.getenv("RECORD_TO", "docs/defense/demo.mp4"))
         subprocess.run(
             [
                 "ffmpeg",

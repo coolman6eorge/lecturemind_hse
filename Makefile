@@ -6,7 +6,9 @@ include Makefile.infra
 include deploy/Makefile.ai
 include deploy/Makefile.cd
 .PHONY: smoke demo docs-check typecheck lint test integration ci contract
-smoke demo:
+demo:
+	.venv/bin/python scripts/smoke.py --demo
+smoke:
 	.venv/bin/python scripts/smoke.py
 contract:
 	.venv/bin/python scripts/contract.py
@@ -41,3 +43,13 @@ record-demo:
 	.venv/bin/python scripts/browser.py --full --record
 load-test:
 	.venv/bin/python scripts/load_test.py
+
+.PHONY: check models security eval-ai e2e record-demo load-test recovery-test defense acceptance evidence
+defense:
+	.venv/bin/python docs/defense/pitch.py
+recovery-test:
+	.venv/bin/python scripts/recovery_test.py
+acceptance:
+	.venv/bin/python scripts/acceptance.py
+evidence:
+	.venv/bin/python scripts/evidence.py

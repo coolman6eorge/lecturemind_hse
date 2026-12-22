@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="Автор проекта">
+  <title>LectureMind. Проверка сроков и требований к сдаче</title>
+  <link rel="stylesheet" href="../../web/node_modules/@fontsource-variable/manrope/index.css">
+  <style>
+    @page { size: 1280px 720px; margin: 0 }
+    * { box-sizing: border-box; margin: 0 }
+    body {
+      background: #d7ddda;
+      color: #173c38;
+      font: 520 25px/1.39 "Manrope Variable", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-synthesis: none;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    section {
+      position: relative; width: 1280px; height: 720px; padding: 55px 72px;
+      background: #fafbf7; break-inside: avoid; break-after: page;
+    }
+    section:last-child { break-after: auto }
+    @media screen {
+      section { margin: 18px auto }
+    }
+    section.dark { background: #123f3f; color: #f9fcf7 }
+    section.warm { background: #fff7e8 }
+    h1, h2, h3, strong, th { font-weight: 800 }
+    h1 { font-size: 85px; line-height: 1.12; letter-spacing: -4px }
+    h2 { font-size: 48px; line-height: 1.21; letter-spacing: -1.65px }
+    h3 { font-size: 27px; color: #116657; margin: 0 0 5px }
+    .dark h3 { color: #9ce4be }
+    .lead { font-size: 29px; line-height: 1.38; letter-spacing: -.3px }
+    .small { font-size: 22px }
+    .cover { display: flex; align-items: center }
+    .cover .intro { width: 655px; z-index: 1 }
+    .cover .intro p { font-size: 34px; margin-top: 32px; width: 609px }
+    .cover .heading { position: absolute; top: 62px; left: 72px; color: #a5e5c1; font-weight: 700 }
+    .cover .art { position: absolute; right: 15px; top: 165px; width: 595px }
+    footer {
+      color: #4a6461; font-size: 16px; font-weight: 570; line-height: 24px;
+      position: absolute; left: 72px; right: 72px; bottom: 28px;
+      display: flex; align-items: baseline; justify-content: space-between;
+    }
+    footer b { font-size: 18px; font-weight: 800 }
+    .dark footer { color: #b7d9d1 }
+    .cover footer { font-size: 19px }
+    .pair { display: grid; grid-template-columns: 470px 630px; gap: 36px; margin-top: 27px }
+    .chat { background: white; width: 630px; height: 516px; padding-top: 7px; padding-left: 5px }
+    .chat img { width: 620px; height: 502px; object-fit: none; object-position: -820px -347px }
+    .pair .text { padding-right: 17px; align-self: center }
+    .pair .text p { margin: 0 0 26px }
+    .pair .text p:last-child { margin-bottom: 0; color: #79430f; font-weight: 700 }
+    .people { display: grid; grid-template-columns: 1fr 1fr; gap: 59px; margin-top: 50px }
+    .sessions { width: 1136px; height: 185px; overflow: hidden; margin-top: 36px }
+    .sessions img { display: block; width: 1535px; margin: -430px 0 0 -335px }
+    .caption { margin-top: 17px; color: #375654 }
+    .answer { width: 1136px; height: 386px; margin-top: 14px; overflow: hidden }
+    .answer img { width: 1510px; margin: -426px 0 0 -320px; display: block }
+    .path { margin-top: 14px; font-size: 25px }
+    .path strong { color: #ffce82 }
+    .compare { margin-top: 24px; width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 23px }
+    .compare th, .compare td { text-align: left; vertical-align: middle; padding: 14px 22px 14px 0; border-bottom: 1px solid #bdd1ca }
+    .compare th:first-child { width: 210px }
+    .compare thead th { color: #58716c; font-size: 20px }
+    .compare tbody tr:last-child > * { color: #096552; font-weight: 770; border-bottom: 0 }
+    .compare td:last-child, .compare th:last-child { padding-right: 0 }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 48px; margin: 39px 0 39px }
+    .metrics strong { display: block; font-size: 78px; color: #136857; letter-spacing: -3px; line-height: 1.27 }
+    .metrics span { display: block; font-size: 24px }
+    .limit { border-top: 1px solid #c9c4b8; padding-top: 23px; margin-top: 28px }
+    .cost { display: grid; grid-template-columns: 297px 235px 1fr; gap: 0; margin-top: 26px }
+    .cost > * { border-bottom: 1px solid #bed3ca; padding: 18px 22px 18px 0; align-self: stretch }
+    .cost strong { font-size: 31px; letter-spacing: -1px; color: #126655 }
+    .cost p { font-size: 22px }
+    .cost h3 { margin: 0; font-size: 24px; color: #173c38 }
+    .cost p:last-child { padding-right: 0 }
+    .clock { margin-top: 28px; font-size: 24px }
+    .flow {
+      margin-top: 52px; display: grid; align-items: center; text-align: center;
+      grid-template-columns: 180px 125px 182px 100px 220px 108px 221px;
+    }
+    .flow strong { color: #126655; display: block; font-size: 27px }
+    .flow p { font-size: 20px; line-height: 1.45 }
+    .flow .arrow { font-size: 17px; font-weight: 740 }
+    .arrow span { display: block; font-family: Arial, sans-serif; font-size: 53px; line-height: 1.05 }
+    .implemented { display: grid; grid-template-columns: 315px 1fr; border-top: 1px solid #bfd2ca; margin-top: 45px; row-gap: 24px; padding-top: 31px }
+    .implemented h3, .implemented p { margin: 0; font-size: 23px }
+    .pilot { display: grid; grid-template-columns: 116px 1fr; gap: 31px 0; margin-top: 40px }
+    .pilot strong { font-size: 57px; letter-spacing: -3px; line-height: 1.1; color: #116657 }
+    .pilot div p { font-size: 24px }
+    .pilot h3 { color: #193e3a; margin-bottom: 5px }
+    .ask { display: grid; grid-template-columns: 510px 1fr; column-gap: 66px; margin-top: 67px }
+    .target { color: #ffce82; font-weight: 800; font-size: 136px; line-height: 1.1; letter-spacing: -6px }
+    .goal { font-size: 30px; margin: 18px 0 0 }
+    .ask .criteria > div + div { margin-top: 24px }
+    .ask .criteria p { font-size: 23px }
+  </style>
+</head>
+<body>
+  <!-- Версия презентации 1.0, материал к защите. Экспорт командой make defense.
+       Иллюстрация из компонента Illustration в web/src/App.tsx.
+       Снимки 2–4 получены scripts/browser.py --full на демостенде
+       a9b7ed9b4d36016015e689676b9592298d4c12c0. Протокол с версиями хранится в screens/report.json.
+       Исходные PNG сохранены рядом без правок, видимую область определяет CSS.
+       Результаты 6–8 взяты из evaluations/report.md и относятся к запуску
+       6940a52a8c69262afe83ba247fc95f244dd38a13. Пилот из docs/product/brief.md запланирован. -->
+  <section class="dark cover">
+    <div class="heading">НИС «Промышленное программирование»</div>
+    <div class="intro">
+      <h1>LectureMind</h1>
+      <p>Помогает студенту выяснить, когда и как сдавать работу, и проверить ответ по сообщению, странице или секунде записи.</p>
+    </div>
+    <img class="art" src="screens/illustration.svg" alt="Документы курса и фрагмент записи">
+    <footer><span>Индивидуальная работа. Выступает автор проекта.</span><b>К защите / версия 1.0</b></footer>
+  </section>
+
+  <!-- tests/fixtures/samples, архив 01, чат 7001. Фрагмент screenshots из scripts/browser.py -->
+  <section>
+    <h2>Когда сдавать видео защиты?</h2>
+    <div class="pair">
+      <div class="text">
+        <p class="lead"><strong>30 декабря?</strong> Эту дату назвал студент. Преподаватель пояснил только, куда отправить видео.</p>
+        <p>Чтобы проверить срок вручную, придётся перечитать чат, сверить регламент и найти нужный момент в записи.</p>
+        <p>Если принять догадку за срок, можно опоздать со сдачей.</p>
+      </div>
+      <div class="chat"><img src="screens/message.png" alt="Сообщения 103–106. Доверенный автор разрешает отправить видео в личные сообщения."></div>
+    </div>
+    <footer><span>Синтетический чат, версия a9b7ed9. Частоту ошибок и затраты времени студентов ещё не измеряли.</span><b>02</b></footer>
+  </section>
+
+  <!-- docs/product/brief.md, AT-019. Изображение показывает реальные карточки учебного стенда. -->
+  <section>
+    <h2>Кому нужна сверка сроков и требований</h2>
+    <div class="people">
+      <div>
+        <h3>Студенты проектного семинара</h3>
+        <p>За семестр они сдают несколько работ. Условия меняются, а пояснения остаются в разных записях и переписке.</p>
+      </div>
+      <div>
+        <h3>Возможный заказчик</h3>
+        <p>Руководитель семинара может пригласить добровольцев и проверить, станет ли меньше повторных вопросов о сдаче.</p>
+      </div>
+    </div>
+    <div class="sessions"><img src="screens/lessons.png" alt="Две отдельные пары 1 декабря в 15:00 и 19:39. Указание приложить ссылку есть во второй записи."></div>
+    <p class="caption small">В примере 1 декабря прошли две пары. Ссылку на репозиторий попросили на вечерней.</p>
+    <footer><span>Гипотеза из описания продукта. Синтетические записи на стенде a9b7ed9.</span><b>03</b></footer>
+  </section>
+
+  <section class="dark">
+    <h2>Студент видит, что именно удалось выяснить</h2>
+    <p class="path">Выбираем курс или занятия и открываем нужное сообщение прямо из ответа.</p>
+    <div class="answer"><img src="screens/answer.png" alt="Сервис сообщает, что точный срок видео неизвестен, и даёт ссылку на сообщение о способе отправки."></div>
+    <p class="path"><strong>Срок видео нужно уточнить.</strong> Перенос КТ-4 с 15 на 18 декабря отразится в календаре, когда студент подтвердит изменение.</p>
+    <footer><span>Учебный стенд a9b7ed9. Синтетические выгрузки Telegram, сообщения № 101, 104 и 108.</span><b>04</b></footer>
+  </section>
+
+  <!-- Сопоставление сценариев из docs/product/brief.md. -->
+  <section>
+    <h2>Как проверить дату после переноса</h2>
+    <table class="compare">
+      <thead><tr><th>Способ</th><th>Где искать срок</th><th>Как проверить</th><th>Как учесть перенос</th></tr></thead>
+      <tbody>
+        <tr><th>Ручной поиск</th><td>Отдельно в чате, PDF и записях</td><td>Прочитать соседние сообщения</td><td>Сопоставить две выгрузки</td></tr>
+        <tr><th>Свои заметки</th><td>В выписке по курсу</td><td>Вернуться по ссылке, если она сохранилась</td><td>Исправить дату и сохранить старую</td></tr>
+        <tr><th>Чат с файлами</th><td>В ответе по загруженным файлам</td><td>Сверить утверждения с оригиналом</td><td>Добавить новую версию и запросить различия</td></tr>
+        <tr><th>LectureMind</th><td>В карточке конкретной работы</td><td>Открыть сообщение, страницу или запись</td><td>Сверить обе цитаты и принять решение</td></tr>
+      </tbody>
+    </table>
+    <footer><span>Сценарии из описания продукта. Сравнение времени и числа ошибок запланировано на пилот.</span><b>05</b></footer>
+  </section>
+
+  <!-- evaluations/report.md и evaluations/results/eval-6940a52.json -->
+  <section class="warm">
+    <h2>Сервис распознал все пять вопросов без ответа</h2>
+    <p class="lead" style="margin-top:24px">В проверке было 30 вопросов по трём синтетическим курсам. На остальные 25 вопросов сервис дал ответы с цитатами.</p>
+    <div class="metrics">
+      <div><strong>14/14</strong><span>сроков найдены верно, ложных дат нет</span></div>
+      <div><strong>29/29</strong><span>ссылок ведут к тексту, который процитировал сервис</span></div>
+      <div><strong>28/28</strong><span>опорных фрагментов попали в первую пятёрку результатов поиска</span></div>
+    </div>
+    <p class="limit small">Текстовый и гибридный поиск нашли одни и те же опорные фрагменты. В 15 ответах цитаты выбирала языковая модель. Разметку подготовил Codex, люди её ещё не проверяли.</p>
+    <footer><span>Отчёт об оценке моделей, контрольная выборка v1. Версия кода 6940a52.</span><b>06</b></footer>
+  </section>
+
+  <!-- evaluations/report.md, раздел «Экономика локального запуска». -->
+  <section>
+    <h2>Сколько стоит работа на своём компьютере</h2>
+    <p style="margin-top:21px">Платы за вызов моделей нет. В стоимость часа компьютера <strong>C</strong> входят электричество, хранение и износ. Час работы специалиста стоит <strong>S</strong>.</p>
+    <div class="cost">
+      <h3>Запуск на готовом компьютере</h3><strong>2 × S</strong><p>Допускаем, что на установку и первую проверку уйдут два часа.</p>
+      <h3>Час аудио</h3><strong>0,2055 × C</strong><p>Обработка 68,66 с заняла 14,108 с. Делим время обработки на длину записи и сохраняем этот темп.</p>
+      <h3>Один вопрос</h3><strong>0,0000572 × C</strong><p>Для 30 вопросов среднее время равно 205,74 мс. Переводим его в часы и умножаем на C.</p>
+    </div>
+    <p class="clock">Допустим, сейчас поиск занимает 5 минут. Если сократить время на 30%, студент сэкономит 1,5 минуты на вопрос.</p>
+    <footer><span>Расчёт по отчёту об оценке моделей, 6940a52. Часовую запись не измеряли. Тарифы и экономия пока неизвестны.</span><b>07</b></footer>
+  </section>
+
+  <!-- Схема по D-02. Подробнее в docs/architecture/D-02.svg и ADR-01…04. -->
+  <section>
+    <h2>Поиск и обработка работают локально</h2>
+    <div class="flow" aria-label="Обмен данными внутри учебного стенда">
+      <div><strong>Браузер</strong><p>Файлы курса<br>и вопросы</p></div>
+      <div class="arrow">HTTP<span>↔</span></div>
+      <div><strong>Сервер</strong><p>Права, поиск<br>и ответы</p></div>
+      <div class="arrow">Чтение<span>↔</span>Запись</div>
+      <div><strong>Хранилище</strong><p>Файлы, цитаты<br>и очередь задач</p></div>
+      <div class="arrow">Задачи<span>↔</span>Текст</div>
+      <div><strong>Обработчик</strong><p>Речь, даты<br>и фрагменты</p></div>
+    </div>
+    <div class="implemented">
+      <h3>Пакет из 13 видео</h3><p>Обработчик завершил все задачи. В 11 записях нашёл речь, в двух зафиксировал тишину.</p>
+      <h3>Русская реплика</h3><p>Распознал все 4 контрольных слова. Переход к цитате открывает запись за 388 мс до начала фразы.</p>
+      <h3>Границы проверки</h3><p>В тесте была одна синтетическая русская фраза. Качество распознавания в шумной аудитории ещё не проверяли.</p>
+    </div>
+    <footer><span>Схема по D-02. Результаты испытаний AT-017 и AT-018 из отчёта об оценке моделей, 6940a52.</span><b>08</b></footer>
+  </section>
+
+  <!-- docs/product/brief.md, дизайн будущего пилота BR-001…003. -->
+  <section class="warm">
+    <h2>Как проверим пользу на семинаре</h2>
+    <div class="pilot">
+      <strong>01</strong><div><h3>Выясним, как часто студенты путают сроки</h3><p>Попросим восемь добровольцев вспомнить последний случай. Личную переписку собирать не будем. Для сравнения дадим учебные примеры.</p></div>
+      <strong>02</strong><div><h3>Сравним ручной поиск с LectureMind</h3><p>Четверо начнут вручную, четверо с сервисом. На шести заданиях измерим время до верного ответа с открытой цитатой. Подготовку файлов учтём отдельно.</p></div>
+      <strong>03</strong><div><h3>Проверим ошибки и доступ к данным</h3><p>Два проверяющих независимо оценят ответы по оригиналам. Если ошибок станет больше или откроется чужая цитата, остановим пилот.</p></div>
+    </div>
+    <footer><span>План исследования из описания продукта, BR-001…003. Набор участников и интервью ещё не начинались.</span><b>09</b></footer>
+  </section>
+
+  <section class="dark">
+    <h2>Просим согласовать пилот на одном семинаре</h2>
+    <div class="ask">
+      <div>
+        <div class="target">30%</div>
+        <p class="goal">Целевое сокращение медианы времени поиска без потери точности.</p>
+      </div>
+      <div class="criteria">
+        <div><h3>Что нужно от руководителя</h3><p>Пригласить добровольцев и помочь проверить эталонные ответы.</p></div>
+        <div><h3>Ошибки в сроках</h3><p>Снизить долю ошибок вдвое. Если при ручном поиске ошибок нет, сохранить ноль.</p></div>
+        <div><h3>Доказательность и доступ</h3><p>Не более 5% утверждений без опоры на источник. Ни одного открытия чужой цитаты.</p></div>
+      </div>
+    </div>
+    <footer><span>Цели пилота по BR-001, BR-002 и BR-003. Исходные значения измерим при ручном поиске.</span><b>10</b></footer>
+  </section>
+</body>
+</html>

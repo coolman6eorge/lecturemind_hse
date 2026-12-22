@@ -1,13 +1,16 @@
 """Живой запрос через HTTP. Только синтетическая дисциплина."""
 
 import os
+import sys
 import time
 from pathlib import Path
+from urllib.parse import urlparse
 from uuid import uuid4
 
 import httpx
 
 base = os.getenv("BASE_URL", "http://127.0.0.1:8080")
+assert urlparse(base).hostname in ("127.0.0.1", "localhost")
 with httpx.Client(base_url=base, timeout=20) as client:
     health = client.get("/health/ready").raise_for_status().json()
     print(health)
@@ -18,13 +21,27 @@ with httpx.Client(base_url=base, timeout=20) as client:
     client.post(
         api + "/sessions", json={"login": "student", "password": "student-demo"}
     ).raise_for_status()
-    c = (
-        client.post(
-            api + "/courses", json={"name": "Проверка " + uuid4().hex[:8], "semester": "2026"}
+    demo = "--demo" in sys.argv
+    name = "НИС · учебный пример" if demo else "Проверка " + uuid4().hex[:8]
+    c = None
+    if demo:
+        offset = 0
+        while (
+            rows := client.get(api + "/courses", params={"offset": offset})
+            .raise_for_status()
+            .json()
+        ):
+            c = next((x for x in rows if x["name"] == name and x["semester"] == "2026"), None)
+            if c or len(rows) < 100:
+                break
+            offset += len(rows)
+    if not c:
+        c = (
+            client.post(api + "/courses", json={"name": name, "semester": "2026"})
+            .raise_for_status()
+            .json()
         )
-        .raise_for_status()
-        .json()
-    )
+    print(name, c["id"])
     url = api + "/courses/" + str(c["id"])
     f = next(Path("tests/fixtures/samples").glob("01*"))
     result = client.post(url + "/sources", files={"file": (f.name, f.read_bytes())})
