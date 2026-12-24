@@ -302,7 +302,9 @@ def accept(db: Connection, item: Row, stream: IO[bytes], rid: str) -> Row:
             )
         rows(
             db,
-            "UPDATE items SET state=:state,sha=:sha,source_id=:s,received=size WHERE id=:i",
+            """UPDATE items SET state=:state,sha=:sha,source_id=:s,received=size,
+                reason=CASE WHEN state='failed' THEN options->>'rule' ELSE reason END
+                WHERE id=:i""",
             state=result["state"],
             sha=sha,
             s=result["source_id"],

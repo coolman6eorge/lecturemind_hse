@@ -1,6 +1,8 @@
 import json
+from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
+from zipfile import ZipFile
 
 import pytest
 from fastapi.testclient import TestClient
@@ -72,6 +74,40 @@ def test_archive(student):
     assert c.post(url + "/sources", files={"file": ("bad.zip", b"incorrect")}).status_code == 422
     assert len(c.get(url + "/sources").json()) == 1
     assert account("guest").get(url).status_code == 404
+
+
+def test_retry_telegram_with_attachments(student):
+    c, cid = student
+    buf = BytesIO()
+    with ZipFile(buf, "w") as z:
+        z.writestr("Export/files/архив.zip", b"PK\x03\x04")
+        z.writestr("__MACOSX/Export/files/._архив.zip", b"metadata")
+        z.writestr(
+            "Export/messages.html",
+            '<div class="message default" id="message53"><div class="body">'
+            '<div class="date" title="3 декабря 2026, 12:34:56"></div>'
+            '<div class="from_name">Преподаватель</div>'
+            '<div class="text">КТ-1 сдайте завтра.</div></div></div>',
+        )
+    body = buf.getvalue()
+    name = "Чат.zip"
+    opts = {"course_id": cid, "items": [{"name": name, "size": len(body)}]}
+    batch = c.post("imports", json=opts).json()
+    base = f"imports/{batch['id']}"
+    target = f"{base}/items/{batch['items'][0]['id']}"
+    assert c.put(target, files={"file": (name, b"!" * len(body))}).status_code == 422
+    failed = c.post(base + "/complete").json()["items"][0]
+    assert failed["state"] == "failed" and failed["reason"]
+    upload = c.put(target, files={"file": (name, body)})
+    assert upload.status_code == 202
+    (fragment,) = process(c, upload.json())
+    assert fragment["locator"]["message_id"] == 53
+    (item,) = c.get(base).json()["items"]
+    assert item["state"] == "accepted" and item["reason"] == item["options"]["rule"]
+    assert len(c.get(f"courses/{cid}/sources").json()) == 1
+    (task,) = c.get(f"courses/{cid}/assignments").json()
+    assert task["deadline"] is None
+    assert task["claims"][0]["value"] == "2026-12-04"
 
 
 def test_three(student):

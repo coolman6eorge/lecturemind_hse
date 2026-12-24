@@ -26,6 +26,21 @@ MEMBER_LIMITS = {
     **dict.fromkeys((".srt", ".vtt", ".txt", ".json", ".html"), TEXT_LIMIT),
 }
 HTML_NAME = re.compile(r"messages(\d*)\.html$", re.I)
+MONTH_NAMES = (
+    "января",
+    "февраля",
+    "марта",
+    "апреля",
+    "мая",
+    "июня",
+    "июля",
+    "августа",
+    "сентября",
+    "октября",
+    "ноября",
+    "декабря",
+)
+ARCHIVE_SUFFIXES = {".zip", ".7z", ".rar", ".tar", ".tgz", ".gz", ".bz2", ".xz"}
 MAX_FRAGMENTS = 50000
 Fragment = dict[str, Any]
 
@@ -83,8 +98,6 @@ def _member_limit(item: ZipInfo, seen: set[str]) -> int:
     if item.flag_bits & 1 or item.compress_type not in {ZIP_DEFLATED, ZIP_STORED}:
         raise ValueError("Не поддерживается шифрование или метод сжатия ZIP")
     suffix = PurePosixPath(name).suffix.lower()
-    if suffix in {".zip", ".7z", ".rar", ".tar", ".tgz", ".gz", ".bz2", ".xz"}:
-        raise ValueError("Вложенный архив. Выберите Telegram ZIP отдельно")
     limit = MEMBER_LIMITS.get(suffix, 4 * GIB)
     if item.file_size > limit or item.file_size > 200 * item.compress_size:
         raise ValueError("Превышен размер файла или коэффициент сжатия ZIP 200×")
@@ -92,6 +105,8 @@ def _member_limit(item: ZipInfo, seen: set[str]) -> int:
 
 
 def _count_stream(z: ZipFile, item: ZipInfo, remaining: int) -> int:
+    if PurePosixPath(item.filename).suffix.lower() in ARCHIVE_SUFFIXES:
+        raise ValueError("Вложенный архив. Выберите Telegram ZIP отдельно")
     size = 0
     with z.open(item) as f:
         while chunk := f.read(MIB):
@@ -105,14 +120,26 @@ def _count_stream(z: ZipFile, item: ZipInfo, remaining: int) -> int:
     return size
 
 
+def _chat_candidates(z: ZipFile) -> list[ZipInfo]:
+    candidates = {}
+    for item in z.infolist():
+        if item.is_dir() or ignored(item.filename):
+            continue
+        path = PurePosixPath(item.filename)
+        if path.name.lower() == "result.json" or HTML_NAME.fullmatch(path.name):
+            candidates[item] = path
+    # Одноимённые документы в files/ принадлежат переписке, а не второму экспорту.
+    attachments = {p.parent / "files" for p in candidates.values()}
+    return [f for f, path in candidates.items() if attachments.isdisjoint(path.parents)]
+
+
 def _chat_parts(z: ZipFile) -> list[ZipInfo]:
-    files = [f for f in z.infolist() if not ignored(f.filename) and not f.is_dir()]
-    results = [f for f in files if PurePosixPath(f.filename).name.lower() == "result.json"]
-    html = [f for f in files if HTML_NAME.fullmatch(PurePosixPath(f.filename).name)]
-    parts = results + html
-    if len(results) > 1 or len({PurePosixPath(f.filename).parent for f in parts}) > 1:
+    pages = _chat_candidates(z)
+    results = [f for f in pages if f.filename.lower().endswith(".json")]
+    html = [f for f in pages if f.filename.lower().endswith(".html")]
+    if len(results) > 1 or len({PurePosixPath(f.filename).parent for f in pages}) > 1:
         raise ValueError("В одном ZIP несколько чатов. Загрузите их по отдельности")
-    if sum(f.file_size for f in parts) > 32 * MIB:
+    if sum(f.file_size for f in pages) > 32 * MIB:
         raise ValueError("Текст чата больше 32 МиБ. Экспортируйте по частям")
     if results:
         return results
@@ -128,20 +155,43 @@ def _page_number(f: ZipInfo) -> int:
 
 
 def archive(path: Path) -> str:
-    """Валидируем весь архив до публикации любого из файлов."""
+    """Проверяем каталог целиком. В чате читаем только страницы переписки."""
     try:
         _check_directory(path)
         with ZipFile(path) as z:
             seen: set[str] = set()
             if not 0 < len(z.infolist()) <= 1000:
                 raise ValueError("Требуется от 1 до 1000 записей в ZIP")
+            parts = set(_chat_parts(z))
             total = 0
             for item in z.infolist():
                 limit = _member_limit(item, seen)
+                if total + item.file_size > 32 * GIB:
+                    raise ValueError("Превышен лимит распаковки ZIP")
+                if parts and item not in parts:
+                    # Даже ZIP-вложения остаются непрочитанными в исходном архиве.
+                    total += item.file_size
+                    continue
                 total += _count_stream(z, item, min(limit, 32 * GIB - total))
-            return "telegram" if _chat_parts(z) else "zip"
+            return "telegram" if parts else "zip"
     except (BadZipFile, OSError, zlib.error, NotImplementedError, UnicodeError, EOFError) as e:
         raise ValueError("Повреждённый или неподдерживаемый ZIP") from e
+
+
+def _normalize_date(value: str) -> str:
+    # Telegram Desktop сохраняет title на языке интерфейса, иногда с неразрывными пробелами.
+    value = " ".join(value.split())
+    match = re.fullmatch(
+        r"(\d{1,2}) ([а-яё]+) (\d{4})(?: г\.?)?,? (?:в )?(\d{1,2})(:\d{2}.*)", value, re.I
+    )
+    if match and match[2].lower() in MONTH_NAMES:
+        month = MONTH_NAMES.index(match[2].lower()) + 1
+        return f"{match[3]}-{month:02d}-{int(match[1]):02d} {int(match[4]):02d}{match[5]}"
+    return re.sub(
+        r"^(\d\d?)\.(\d\d?)\.(\d{4}),?",
+        lambda m: f"{m[3]}-{int(m[2]):02d}-{int(m[1]):02d}",
+        value,
+    )
 
 
 def _date(value: str, zone: ZoneInfo, unix: Any = None) -> datetime | None:
@@ -152,11 +202,7 @@ def _date(value: str, zone: ZoneInfo, unix: Any = None) -> datetime | None:
             return _date(value, zone)  # Запасное поле старых экспортов.
     if not value:
         return None
-    local = re.sub(
-        r"^(\d\d?)\.(\d\d?)\.(\d{4})",
-        lambda m: f"{m[3]}-{int(m[2]):02d}-{int(m[1]):02d}",
-        value.strip(),
-    )
+    local = _normalize_date(value)
     local = re.sub(r"\s*(?:UTC|GMT)\s*([+-])", r"\1", local)
     try:
         t = datetime.fromisoformat(local)

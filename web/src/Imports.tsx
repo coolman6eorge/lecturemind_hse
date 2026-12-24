@@ -211,9 +211,11 @@ function state(i: Item) {
 function Queue({
   inbox,
   progress,
+  retry,
 }: {
   inbox: boolean;
   progress: Record<number, number>;
+  retry?: (batch: number, item: Item, file: File) => void;
 }) {
   const { course, courses, refresh, run, revision } = useApp();
   const [limit, more] = useState(10);
@@ -221,6 +223,9 @@ function Queue({
   const visible = batches?.filter((b) =>
     inbox ? !b.course_id : b.course_id === course.id,
   );
+  const uploading = (i: Item) =>
+    progress[i.id] !== undefined && ["waiting", "failed"].includes(i.state);
+  const displayState = (i: Item) => (uploading(i) ? "running" : state(i));
   const active = visible?.some((b) =>
     b.items.some((i) => ["queued", "running", "retry_wait"].includes(state(i))),
   );
@@ -242,7 +247,7 @@ function Queue({
       {visible?.map((b, index) => {
         const counts: Record<string, number> = {};
         for (const i of b.items) {
-          const s = state(i);
+          const s = displayState(i);
           counts[s] = (counts[s] || 0) + 1;
         }
         return (
@@ -267,11 +272,12 @@ function Queue({
                         ? " · " + label(i.step)
                         : ""}
                     </small>
-                    {(i.error || ["review", "failed"].includes(i.state)) && (
-                      <small className="issue">{i.error || i.reason}</small>
-                    )}
+                    {!uploading(i) &&
+                      (i.error || ["review", "failed"].includes(i.state)) && (
+                        <small className="issue">{i.error || i.reason}</small>
+                      )}
                   </div>
-                  <Badge state={state(i)} />
+                  <Badge state={displayState(i)} />
                   {i.job_id && i.state === "accepted" && (
                     <Job id={i.job_id} state={i.job_state!} />
                   )}
@@ -291,31 +297,19 @@ function Queue({
                       ))}
                     </select>
                   )}
-                  {["waiting", "failed"].includes(i.state) &&
-                    progress[i.id] === undefined && (
-                      <label className="picker">
-                        Выбрать заново
-                        <input
-                          type="file"
-                          onChange={(e) => {
-                            const f = e.target.files?.[0];
-                            if (f)
-                              run(async () => {
-                                try {
-                                  if (
-                                    f.name !== i.name.split("/").pop() ||
-                                    f.size !== i.size
-                                  )
-                                    throw Error("Выберите исходный файл");
-                                  await transfer(b.id, i, f, () => refresh());
-                                } finally {
-                                  refresh();
-                                }
-                              });
-                          }}
-                        />
-                      </label>
-                    )}
+                  {retry && ["waiting", "failed"].includes(i.state) && (
+                    <label className="picker">
+                      Выбрать заново
+                      <input
+                        type="file"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          e.target.value = "";
+                          if (f) retry(b.id, i, f);
+                        }}
+                      />
+                    </label>
+                  )}
                 </div>
               ))}
             </div>
@@ -369,6 +363,22 @@ export function Imports({
         selected.current = files;
       } finally {
         setBusy(false);
+      }
+    });
+  }
+  function retry(batch: number, item: Item, file: File) {
+    run(async () => {
+      if (file.name !== item.name.split("/").pop() || file.size !== item.size)
+        throw Error("Выберите исходный файл");
+      setBusy(true);
+      warn("");
+      setProgress({ [item.id]: 0 });
+      try {
+        await transfer(batch, item, file, (n) => setProgress({ [item.id]: n }));
+      } finally {
+        setBusy(false);
+        setProgress({});
+        refresh();
       }
     });
   }
@@ -442,6 +452,11 @@ export function Imports({
           <small>
             До 100 файлов, 32 ГиБ · MP4 до 4 ГиБ, ZIP до 8 ГиБ, PDF до 64 МиБ,
             TXT / SRT / VTT до 8 МиБ
+          </small>
+          <small>
+            Из ZIP-экспорта Telegram читаем только текст сообщений. Вложения,
+            включая архивы, не распаковываем. Нужные документы загрузите
+            отдельно.
           </small>
         </div>
         <div className="row">
@@ -579,7 +594,13 @@ export function Imports({
           </div>
         </section>
       )}
-      {!lesson && <Queue inbox={inbox} progress={progress} />}
+      {!lesson && (
+        <Queue
+          inbox={inbox}
+          progress={progress}
+          retry={busy ? undefined : retry}
+        />
+      )}
     </>
   );
 }

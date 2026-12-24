@@ -220,3 +220,83 @@ def test_chat_validation(tmp_path: Path) -> None:
         z.writestr("folder/result.json", "{}")
     with pytest.raises(ValueError, match="несколько"):
         archive(path)
+
+
+def test_desktop_export_reads_only_chat_pages(tmp_path: Path, monkeypatch) -> None:
+    path = tmp_path / "Экспорт.zip"
+    page = """
+    <div class="message default" id="message14"><div class="body">
+        <div class="date" title="3 декабря 2026, 12:34:56"></div>
+        <div class="from_name">Преподаватель</div><div class="text">Объявление</div>
+    </div></div>
+    <div class="message default joined" id="message15"><div class="body">
+        <div class="date" title="3&nbsp;декабря 2026 г., 12:35:01"></div>
+        <div class="text">КТ-1 завтра</div>
+    </div></div>
+    <div class="message default joined" id="message16"><div class="body">
+        <div class="date" title="4 ДЕКАБРЯ 2026, 8:00:00 UTC+05:00"></div>
+        <div class="text">Утро</div>
+    </div></div>"""
+    with ZipFile(path, "w") as z:
+        z.writestr("Export/files/проект.zip", b"PK\x03\x04")
+        z.writestr("__MACOSX/Export/files/._проект.zip", b"AppleDouble")
+        z.writestr("Export/files/result.json", b"not a chat")
+        z.writestr("Export/files/messages.html", page)
+        z.writestr("Export/files/данные.7z", b"attachment")
+        z.writestr("Export/video_files/запись.mp4", b"unread")
+        z.writestr("Export/messages.html", page)
+    original = ZipFile.open
+
+    def only_page(self, item, *args, **kwargs):
+        assert item.filename == "Export/messages.html"
+        return original(self, item, *args, **kwargs)
+
+    monkeypatch.setattr(ZipFile, "open", only_page)
+    assert archive(path) == "telegram"
+    messages = parse(path, "telegram", ZONE)
+    assert [r["text"] for r in messages] == ["Объявление", "КТ-1 завтра", "Утро"]
+    assert [r["locator"]["published"] for r in messages] == [
+        "2026-12-03T12:34:56+03:00",
+        "2026-12-03T12:35:01+03:00",
+        "2026-12-04T06:00:00+03:00",
+    ]
+    assert [r["locator"]["author"] for r in messages] == ["Преподаватель", "Преподаватель", None]
+
+
+def test_json_export_skips_binary_attachments_and_keeps_limits(tmp_path: Path) -> None:
+    path = tmp_path / "Telegram.zip"
+    with ZipFile(path, "w") as z:
+        z.writestr("result.json", json.dumps({"messages": [{"id": 8, "text": "Переписка"}]}))
+        z.writestr("files/demo.zip", b"PK\x03\x04")
+        z.writestr("files/demo.docx", b"PK\x03\x04")
+    assert archive(path) == "telegram"
+    assert [m["text"] for m in parse(path, "telegram", ZONE)] == ["Переписка"]
+    with ZipFile(path, "a", compression=ZIP_DEFLATED) as z:
+        z.writestr("files/compressed.zip", b"x" * 100000)
+    with pytest.raises(ValueError, match="коэффициент"):
+        archive(path)
+
+
+@pytest.mark.parametrize("name", ["../files/data.zip", "files/../result.json", "/x.zip"])
+def test_chat_does_not_bypass_path_validation(tmp_path: Path, name: str) -> None:
+    path = tmp_path / "Telegram.zip"
+    with ZipFile(path, "w") as z:
+        z.writestr("messages.html", "<html></html>")
+        z.writestr(name, "untrusted")
+    with pytest.raises(ValueError, match="Опасный путь"):
+        archive(path)
+
+
+def test_chat_rejects_special_files_and_disguised_archives(tmp_path: Path) -> None:
+    path = tmp_path / "Telegram.zip"
+    link = ZipInfo("files/link.zip")
+    link.external_attr = (stat.S_IFLNK | 0o777) << 16
+    with ZipFile(path, "w") as z:
+        z.writestr("messages.html", "<html></html>")
+        z.writestr(link, "/tmp")
+    with pytest.raises(ValueError, match="Ссылки"):
+        archive(path)
+    with ZipFile(path, "w") as z:
+        z.writestr("messages.html", b"PK\x03\x04")
+    with pytest.raises(ValueError, match="Вложенный ZIP"):
+        archive(path)

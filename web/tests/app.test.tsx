@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import {
   render,
   cleanup,
@@ -181,7 +182,12 @@ beforeEach(() => {
         path === "/courses" && options.method === "POST"
           ? course
           : path === "/imports" && options.method === "POST"
-            ? { id: 20, items: [item] }
+            ? {
+                id: 20,
+                items: [
+                  { ...item, ...(data["/imports/preview"] as object[])[0] },
+                ],
+              }
             : data[path] || {};
       return {
         ok: path !== failure,
@@ -363,6 +369,49 @@ it("запрашивает предварительное распределен
   ).toMatchObject({
     items: [{ name: item.name, day: "2026-11-12", language: "en" }],
   });
+});
+it("повторно принимает тот же ZIP Telegram и убирает ошибку первой передачи", async () => {
+  const zip = new File(["учебный архив"], "Переписка.zip", {
+    type: "application/zip",
+  });
+  const upload = { ...item, name: zip.name, size: zip.size, course_id: 1 };
+  data["/imports/preview"] = [upload];
+  const reason = "Вложенный архив";
+  const sent = vi.fn();
+  class Transport {
+    upload = { onprogress: vi.fn() };
+    open = sent;
+    status = 0;
+    response = { message: reason };
+    onload = vi.fn();
+    send() {
+      const failed = sent.mock.calls.length === 1;
+      this.status = failed ? 422 : 202;
+      data["/imports"] = [
+        {
+          id: 20,
+          course_id: 1,
+          items: [{ ...upload, state: failed ? "failed" : "accepted", reason }],
+        },
+      ];
+      this.onload();
+    }
+  }
+  vi.stubGlobal("XMLHttpRequest", Transport);
+  const user = userEvent.setup();
+  await start("Занятия");
+  await screen.findByText(/Из ZIP-экспорта Telegram читаем только текст/);
+  await user.upload(document.querySelector('input[accept=".zip"]')!, zip);
+  await button("Загрузить");
+  expect((await screen.findByRole("alert")).textContent).toContain(reason);
+  await user.upload(await screen.findByLabelText("Выбрать заново"), zip);
+  await screen.findByText("Принято");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.queryByText(reason)).toBeNull();
+  expect(sent.mock.calls).toEqual([
+    ["PUT", "/api/v1/imports/20/items/8"],
+    ["PUT", "/api/v1/imports/20/items/8"],
+  ]);
 });
 it("не приписывает час неизвестной дате и сохраняет локаторы", () => {
   expect(date(null)).toBe("Без даты");
