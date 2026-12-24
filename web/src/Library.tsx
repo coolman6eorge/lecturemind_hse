@@ -21,6 +21,7 @@ import {
   locator,
   Mark,
   time,
+  transcriptionProgress,
   useApp,
   useLoad,
   type Lesson,
@@ -38,6 +39,7 @@ function sourceState(s: Source) {
 
 function FileRow({ s }: { s: Source }) {
   const { open } = useApp();
+  const progress = transcriptionProgress(s);
   return (
     <div className="line between">
       <button className="filename" onClick={() => open({ source: s.id })}>
@@ -46,8 +48,9 @@ function FileRow({ s }: { s: Source }) {
           {s.name}
           <small>
             {s.kind.toUpperCase()} · {bytes(s.size)}{" "}
-            {s.duration_ms ? " · " + time(s.duration_ms) : ""}
+            {s.duration_ms && !progress ? " · " + time(s.duration_ms) : ""}
           </small>
+          {progress}
         </span>
       </button>
       <Badge state={sourceState(s)} />
@@ -324,6 +327,7 @@ export function Reader({
               Удалить
             </button>
           </div>
+          {transcriptionProgress(s)}
           <Links s={s} />
           <Segments s={s} selected={panel.fragment} />
         </>

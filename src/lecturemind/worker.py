@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from sqlalchemy.exc import SQLAlchemyError
 
-from . import analysis, domain, ingestion, openrouter, providers
+from . import analysis, domain, ingestion, openrouter, providers, remote_media
 from .db import Connection, Row, digest, encode, engine, first, rows, storage
 
 
@@ -386,7 +386,7 @@ def process(j: Row) -> None:
         if j["step"] == "index":
             index(j, s)
         publish(j, stop)
-    except ValueError as exc:
+    except (ValueError, remote_media.TranscriptError) as exc:
         fail(j, str(exc)[:180], False)
     except RuntimeError as exc:
         fail(j, str(exc)[:180], True)

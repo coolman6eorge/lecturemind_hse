@@ -204,7 +204,7 @@ def single(
         }
 
 
-SOURCE_SQL = f"""SELECT s.id,s.kind,s.name,s.status,s.size,s.created,s.language,s.duration_ms,j.id job_id,j.step,j.state,j.error,
+SOURCE_SQL = f"""SELECT s.id,s.kind,s.name,s.status,s.size,s.created,s.language,s.duration_ms,j.id job_id,j.step,j.state,j.error,j.offset_ms,
 {imports.ANALYSIS_FALLBACK} AS analysis_fallback,
 ARRAY(SELECT lesson_id FROM lesson_sources WHERE source_id=s.id) lesson_ids FROM sources s JOIN jobs j ON s.id=j.source_id"""
 

@@ -177,3 +177,68 @@ def test_bad_pcm_and_cancellation_before_send(post: Mock, monkeypatch: pytest.Mo
     with pytest.raises(RuntimeError, match="отменена"):
         remote_media._recognize(b"\x01\x22", "ru", MODEL, lambda: True)
     post.assert_not_called()
+
+
+def _answer(content: str | None, reason: str = "stop") -> dict:
+    return {"choices": [{"message": {"content": content}, "finish_reason": reason}]}
+
+
+def _audio_bytes(call) -> bytes:
+    audio = call.args[1]["messages"][1]["content"][0]["input_audio"]
+    with wave.open(BytesIO(base64.b64decode(audio["data"])), "rb") as wav:
+        return wav.readframes(wav.getnframes())
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [_answer("обрывок", "length"), _answer(None), _answer(""), _answer("[НЕТ_РЕЧИ] речь")],
+)
+def test_incomplete_answer_retries_only_halves(post, monkeypatch, reply):
+    monkeypatch.setenv("OPENROUTER_AUDIO_MODEL", remote_media.NEMOTRON)
+    post.side_effect = [reply, _answer("Начало."), _answer("Окончание.")]
+    chunks = list(remote_media.transcribe(SPEECH, "ru"))
+    assert [end for end, _, _ in chunks] == [4190, 8380]
+    assert [parts[0]["text"] for _, _, parts in chunks] == ["Начало.", "Окончание."]
+    assert [parts[0]["locator"]["start_ms"] for _, _, parts in chunks] == [0, 4190]
+    original, first, last = post.call_args_list
+    assert _audio_bytes(original) == _audio_bytes(first) + _audio_bytes(last)
+    for call in post.call_args_list:
+        assert call.args[1]["reasoning"] == {"effort": "none"}
+
+
+def test_complete_half_is_saved_before_failure_and_can_resume(post):
+    cut = _answer(None, "length")
+    post.side_effect = [cut, _answer("Готово."), cut]
+    chunks = remote_media.transcribe(SPEECH, "ru")
+    offset, duration, parts = next(chunks)
+    assert (offset, duration) == (4190, 8380) and parts[0]["text"] == "Готово."
+    assert post.call_count == 2
+    with pytest.raises(remote_media.TranscriptError, match="лимита токенов"):
+        next(chunks)
+    assert post.call_count == 3
+    assert "reasoning" not in post.call_args.args[1]
+    post.side_effect = [_answer("Окончание.")]
+    ((end, _, parts),) = remote_media.transcribe(SPEECH, "ru", offset)
+    assert end == 8380 and parts[0]["locator"]["start_ms"] == 4190
+
+
+@pytest.mark.parametrize("reason", ["content_filter", "tool_calls", "error"])
+def test_no_split_on_provider_refusal(post, reason):
+    post.return_value = _answer("Не выдавать", reason)
+    with pytest.raises(remote_media.TranscriptError):
+        list(remote_media.transcribe(SPEECH, "ru"))
+    post.assert_called_once()
+
+
+def test_no_split_if_cancelled(post):
+    post.return_value = _answer(None, "length")
+    with pytest.raises(RuntimeError, match="отменена"):
+        list(remote_media.transcribe(SPEECH, "ru", cancelled=lambda: post.called))
+    post.assert_called_once()
+
+
+def test_never_skip_an_unfinished_short_window(post):
+    post.return_value = _answer("частичная фраза", "length")
+    with pytest.raises(remote_media.IncompleteTranscript):
+        list(remote_media._intervals(b"\x00\x10" * 16000, 0, 1000, "ru", lambda: False))
+    post.assert_called_once()

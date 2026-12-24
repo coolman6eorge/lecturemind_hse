@@ -284,6 +284,61 @@ it("открывает контекст, удостоверяет автора �
   await button("Удалить");
   expect(has("/sources/4")).toBe(true);
 });
+it("показывает сохранённую позицию аудио в списке и карточке источника", async () => {
+  const stopped = {
+    ...source,
+    state: "failed",
+    step: "parse",
+    duration_ms: 3905000,
+    offset_ms: 120000,
+  };
+  data["/courses/1/sources"] = [
+    stopped,
+    { ...doc, state: "running", step: "parse", offset_ms: 5000 },
+  ];
+  await start("Материалы");
+  const progress =
+    "Расшифровка · 02:00 из 01:05:05. При повторе продолжим с этой позиции.";
+  await screen.findByText(progress);
+  expect(screen.getAllByText(/Расшифровка ·/)).toHaveLength(1);
+  await button(/Урок.mp4/);
+  const dialog = within(await screen.findByRole("dialog"));
+  expect(dialog.getByText(progress)).toBeTruthy();
+  data["/courses/1/sources"] = [{ ...stopped, state: "running" }];
+  fireEvent.click(dialog.getByRole("button", { name: "Повторить" }));
+  await dialog.findByText("Расшифровка · 02:00 из 01:05:05");
+  expect(screen.queryByText(progress)).toBeNull();
+  expect(has("/jobs/2/retry")).toBe(true);
+});
+it("показывает прогресс в очереди только при разборе записи с корректным смещением", async () => {
+  const video = {
+    ...item,
+    state: "accepted",
+    step: "parse",
+    job_state: "cancelled",
+    duration_ms: 60000,
+    offset_ms: 20000,
+  };
+  data["/imports"] = [
+    {
+      id: 21,
+      course_id: 1,
+      items: [
+        video,
+        { ...video, id: 9, step: "extract" },
+        { ...video, id: 10, offset_ms: 70000 },
+        { ...video, id: 11, offset_ms: null },
+        { ...video, id: 12, job_state: "running", offset_ms: 40000 },
+      ],
+    },
+  ];
+  await start("Занятия");
+  await screen.findByText(
+    "Расшифровка · 00:20 из 01:00. При повторе продолжим с этой позиции.",
+  );
+  expect(screen.getByText("Расшифровка · 00:40 из 01:00")).toBeTruthy();
+  expect(screen.getAllByText(/Расшифровка ·/)).toHaveLength(2);
+});
 const analysisWarning =
   "Ответ OpenRouter не прошёл проверку формата. Материал дополнительно разобран правилами.";
 it("повторяет анализ сохранённого текста один раз и показывает состояние задачи", async () => {

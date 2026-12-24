@@ -17,6 +17,15 @@ WINDOW_MS = 20_000
 RATE = 16_000
 SILENCE = "[НЕТ_РЕЧИ]"
 DIMENSIONS = 384
+NEMOTRON = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+
+
+class TranscriptError(openrouter.Unavailable):
+    """Запрос отклонён или исчерпана попытка исправления ответа."""
+
+
+class IncompleteTranscript(TranscriptError):
+    """Модель не закончила расшифровку. Незавершённый текст нельзя публиковать."""
 
 
 def _pcm(path: Path, left: int, right: int, cancelled: ai.Cancel) -> bytes:
@@ -69,12 +78,12 @@ def _transcript(reply: dict[str, Any]) -> str:
     try:
         choice = reply["choices"][0]
         message = choice["message"]
-        if (
-            choice.get("finish_reason", "stop") != "stop"
-            or message.get("tool_calls")
-            or message.get("refusal")
-        ):
-            raise ValueError
+        if message.get("tool_calls") or message.get("refusal"):
+            raise TranscriptError("OpenRouter отклонил запрос на расшифровку аудио.")
+        if choice.get("finish_reason") == "length":
+            raise IncompleteTranscript("OpenRouter прервал расшифровку из-за лимита токенов.")
+        if choice.get("finish_reason", "stop") != "stop":
+            raise TranscriptError("OpenRouter прервал расшифровку аудио.")
         text = message["content"]
         if not isinstance(text, str) or len(text) > 2048:
             raise ValueError
@@ -85,7 +94,7 @@ def _transcript(reply: dict[str, Any]) -> str:
             raise ValueError
         return text
     except (AttributeError, IndexError, KeyError, TypeError, ValueError):
-        raise openrouter.Unavailable("OpenRouter не вернул полную расшифровку аудио.") from None
+        raise IncompleteTranscript("OpenRouter не вернул полную расшифровку аудио.") from None
 
 
 def _recognize(raw: bytes, language: str | None, model: str, cancelled: ai.Cancel) -> str:
@@ -107,6 +116,7 @@ def _recognize(raw: bytes, language: str | None, model: str, cancelled: ai.Cance
         "chat/completions",
         {
             "model": model,
+            **({"reasoning": {"effort": "none"}} if model == NEMOTRON else {}),
             "messages": [
                 {"role": "system", "content": instruction},
                 {"role": "user", "content": [audio]},
@@ -118,6 +128,48 @@ def _recognize(raw: bytes, language: str | None, model: str, cancelled: ai.Cance
     return _transcript(reply)
 
 
+def _window(
+    raw: bytes, left: int, right: int, language: str | None, cancelled: ai.Cancel
+) -> list[dict[str, Any]]:
+    if cancelled():
+        raise RuntimeError("Обработка отменена.")
+    samples = np.frombuffer(raw, dtype="<i2")
+    # Порог около 0,0001 от полной амплитуды. Не отправляем тишину провайдеру.
+    if samples.max() <= 3 and samples.min() >= -3:
+        return []
+    model = openrouter.settings().audio_model
+    if not model:
+        raise openrouter.Unavailable("Не задана модель распознавания OpenRouter.")
+    text = _recognize(raw, language, model, cancelled)
+    if cancelled():
+        raise RuntimeError("Обработка отменена.")
+    if not text:
+        return []
+    return [
+        {
+            "text": text,
+            "locator": {"type": "video", "start_ms": left, "end_ms": right, "model": model},
+        }
+    ]
+
+
+def _intervals(
+    raw: bytes, left: int, right: int, language: str | None, cancelled: ai.Cancel
+) -> Iterator[tuple[int, list[dict[str, Any]]]]:
+    try:
+        parts = _window(raw, left, right, language, cancelled)
+    except IncompleteTranscript:
+        # Один уровень дробления. Сохраняем первую половину до запроса второй.
+        middle = (left + right) // 2
+        boundary = (middle - left) * RATE // 1000 * 2
+        if right - left < 2000 or not 0 < boundary < len(raw):
+            raise
+        yield middle, _window(raw[:boundary], left, middle, language, cancelled)
+        yield right, _window(raw[boundary:], middle, right, language, cancelled)
+    else:
+        yield right, parts
+
+
 def transcribe(
     path: Path, language: str | None, offset: int = 0, cancelled: ai.Cancel = lambda: False
 ) -> Iterator[ai.Chunk]:
@@ -126,32 +178,13 @@ def transcribe(
     duration = ai.duration_ms(path, cancelled)
     if not 0 <= offset <= duration:
         raise ValueError("Смещение вне записи.")
-    for left in range(offset, duration, WINDOW_MS):
-        right = min(left + WINDOW_MS, duration)
+    left = offset
+    while left < duration:
+        right = min((left // WINDOW_MS + 1) * WINDOW_MS, duration)
         raw = _pcm(path, left, right, cancelled)
-        samples = np.frombuffer(raw, dtype="<i2")
-        parts = []
-        # Порог около 0,0001 от полной амплитуды. Не отправляем тишину провайдеру.
-        if samples.max() > 3 or samples.min() < -3:
-            model = openrouter.settings().audio_model
-            if not model:
-                raise openrouter.Unavailable("Не задана модель распознавания OpenRouter.")
-            transcript = _recognize(raw, language, model, cancelled)
-            if transcript:
-                parts.append(
-                    {
-                        "text": transcript,
-                        "locator": {
-                            "type": "video",
-                            "start_ms": left,
-                            "end_ms": right,
-                            "model": model,
-                        },
-                    }
-                )
-        if cancelled():
-            raise RuntimeError("Обработка отменена.")
-        yield right, duration, parts
+        for end, parts in _intervals(raw, left, right, language, cancelled):
+            yield end, duration, parts
+        left = right
 
 
 def _vector(values: Any) -> list[float]:

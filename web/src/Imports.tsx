@@ -15,8 +15,10 @@ import {
   Empty,
   label,
   message,
+  transcriptionProgress,
   useApp,
   useLoad,
+  type AudioPosition,
   type Lesson,
 } from "./core";
 import { ImportNotice } from "./Processing";
@@ -36,18 +38,19 @@ type Draft = {
   language?: string;
   customDate?: boolean;
 };
-type Item = Draft & {
-  id: number;
-  state: string;
-  received: number;
-  reason?: string;
-  job_id?: number;
-  job_state?: string;
-  step?: string;
-  status?: string;
-  error?: string;
-  analysis_fallback?: boolean;
-};
+type Item = Draft &
+  AudioPosition & {
+    id: number;
+    state: string;
+    received: number;
+    reason?: string;
+    job_id?: number;
+    job_state?: string;
+    step?: string;
+    status?: string;
+    error?: string;
+    analysis_fallback?: boolean;
+  };
 type Batch = { id: number; items: Item[]; course_id: number | null };
 type Rule = { id: number; course_id: number; pattern: string };
 
@@ -306,6 +309,7 @@ function Queue({
                         ? " · " + label(i.step)
                         : ""}
                     </small>
+                    {transcriptionProgress(i)}
                     {!uploading(i) &&
                       (i.error || ["review", "failed"].includes(i.state)) && (
                         <small className="issue">{i.error || i.reason}</small>

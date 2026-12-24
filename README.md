@@ -14,7 +14,7 @@ LM_LLM_PROVIDER=openrouter
 OPENROUTER_API_KEY=ваш_ключ
 ```
 
-OpenRouter получает фрагменты текста, аудио и вопросы. Для распознавания речи нужна совместимая бесплатная модель. Проверка подключения — `make check-openrouter`.
+OpenRouter получает фрагменты текста, аудио и вопросы. Чтобы [распознавать речь локально в Whisper](docs/operations/runbook.md#локальная-расшифровка-с-openrouter), добавьте в `.env` строки `LM_LOCAL_MEDIA=asr` и `COMPOSE_FILE=compose.yaml:compose.whisper.yaml`, затем выполните `make up`. Проверка языковой модели — `make check-openrouter`.
 
 Остановка с сохранением данных — `make down`. Для [локальных моделей](docs/operations/runbook.md#запуск-и-проверка) используйте `make up-ai` и `make down-ai` при `LM_LLM_PROVIDER=local`.
 

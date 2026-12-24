@@ -1,0 +1,18 @@
+# Поверх compose.yaml. Обработчик загружает только локальную модель речи.
+x-whisper: &whisper
+  LM_AI: "1"
+  LM_LOCAL_MEDIA: asr
+services:
+  api:
+    environment: *whisper
+  worker:
+    image: lecturemind:whisper
+    environment:
+      <<: *whisper
+      LM_MODELS: /models
+      HF_HUB_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    volumes:
+      - ./.models/asr:/models/asr:ro

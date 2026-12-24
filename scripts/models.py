@@ -159,6 +159,7 @@ def probe() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--asr-only", action="store_true", help="Подготовить только Whisper")
     parser.add_argument(
         "--server", action="store_true", help="Скачать исполняемый llama.cpp для этой ОС"
     )
@@ -166,7 +167,11 @@ def main() -> None:
         "--probe", action="store_true", help="Проверить ASR, эмбеддинги и LLM на двух тестовых MP4"
     )
     args = parser.parse_args()
+    if args.asr_only and (args.server or args.probe):
+        parser.error("--asr-only нельзя совмещать с --server и --probe")
     for name, (url, checksum) in WEIGHTS.items():
+        if args.asr_only and not name.startswith("asr/"):
+            continue
         fetch(name, url, checksum, args.offline)
     if args.server:
         os_name = "macos" if platform.system() == "Darwin" else "ubuntu"

@@ -1,5 +1,10 @@
 AI_COMPOSE = LM_IMAGE=lecturemind:ai docker compose -f compose.yaml -f compose.ai.yaml
 
+.PHONY: build-whisper
+build-whisper:
+	python3 scripts/models.py --asr-only
+	docker build --build-arg VERSION="$(LM_VERSION)" --build-arg PROFILE=ai --tag lecturemind:whisper .
+
 .PHONY: up-ai down-ai
 up-ai: models
 	docker build --build-arg VERSION="$(LM_VERSION)" --build-arg PROFILE=ai --tag lecturemind:ai .

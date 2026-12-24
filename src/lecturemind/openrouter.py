@@ -76,18 +76,18 @@ def settings() -> Settings:
         raise ValueError("Для LM_LLM_PROVIDER=openrouter задайте OPENROUTER_API_KEY на сервере.")
     model = _text_model()
     local_media = os.getenv("LM_LOCAL_MEDIA", "0")
-    if local_media not in ("0", "1"):
-        raise ValueError("LM_LOCAL_MEDIA должен быть 0 или 1.")
+    if local_media not in ("0", "1", "asr"):
+        raise ValueError("LM_LOCAL_MEDIA должен быть 0, asr или 1.")
+    if local_media != "0" and not full:
+        raise ValueError("Для LM_LOCAL_MEDIA нужен профиль с локальными весами.")
     if local_media == "1":
-        if not full:
-            raise ValueError("Для LM_LOCAL_MEDIA=1 нужен полный профиль с локальными весами.")
         return Settings(provider, model, "local", ai.ASR_MODEL, "local", ai.EMBED_MODEL, key)
     embedding = _free("OPENROUTER_EMBEDDING_MODEL", "")
     return Settings(
         provider,
         model,
-        provider,
-        _free("OPENROUTER_AUDIO_MODEL", FREE),
+        "local" if local_media == "asr" else provider,
+        ai.ASR_MODEL if local_media == "asr" else _free("OPENROUTER_AUDIO_MODEL", FREE),
         provider if embedding else "off",
         embedding,
         key,

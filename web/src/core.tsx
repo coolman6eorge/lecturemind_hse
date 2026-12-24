@@ -42,7 +42,11 @@ export type Lesson = {
   topic: string;
   source_ids: number[];
 };
-export type Source = {
+export type AudioPosition = {
+  offset_ms?: number | null;
+  duration_ms?: number | null;
+};
+export type Source = AudioPosition & {
   id: number;
   name: string;
   status: string;
@@ -50,7 +54,6 @@ export type Source = {
   lesson_ids: number[];
   kind: string;
   job_id: number;
-  duration_ms: number;
   state: string;
   step: string;
   error?: string;
@@ -188,6 +191,36 @@ export function time(ms: number) {
     .slice(s < 3600 ? 1 : 0)
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
+}
+export function transcriptionProgress(
+  file: AudioPosition & {
+    step?: string;
+    state: string;
+    job_state?: string;
+    kind?: string;
+    name: string;
+  },
+) {
+  const { offset_ms: offset, duration_ms: duration } = file;
+  const state = file.job_state ?? file.state;
+  if (
+    file.step !== "parse" ||
+    (file.kind ? file.kind !== "mp4" : !/\.mp4$/i.test(file.name)) ||
+    offset == null ||
+    !Number.isFinite(offset) ||
+    offset < 0 ||
+    (duration != null &&
+      (!Number.isFinite(duration) || offset > duration || duration <= 0))
+  )
+    return null;
+  const resume = offset > 0 && (state === "failed" || state === "cancelled");
+  return (
+    <small>
+      Расшифровка · {time(offset)}
+      {duration ? " из " + time(duration) : ""}
+      {resume && ". При повторе продолжим с этой позиции."}
+    </small>
+  );
 }
 export function date(value: string | null, long = false) {
   if (!value) return "Без даты";

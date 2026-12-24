@@ -209,6 +209,28 @@ def test_local_media_explicit(upstream, monkeypatch):
         openrouter.settings()
 
 
+def test_whisper_is_local_and_only_text_uses_deepseek(upstream, monkeypatch):
+    monkeypatch.setenv("LM_LOCAL_MEDIA", "asr")
+    monkeypatch.setenv("OPENROUTER_MODEL", openrouter.DEEPSEEK)
+    monkeypatch.setenv("OPENROUTER_ALLOW_PAID_DEEPSEEK", "1")
+    monkeypatch.setenv("OPENROUTER_AUDIO_MODEL", "vendor/audio:free")
+    cfg = openrouter.settings()
+    assert cfg.asr_provider == "local" and cfg.audio_model == ai.ASR_MODEL
+    assert cfg.embedding_provider == "off"
+    monkeypatch.setattr(ai, "transcribe", lambda *args: iter([(1000, 1000, [])]))
+    assert list(providers.transcribe(test_core.samples[5], "ru", 0, lambda: False)) == [
+        (1000, 1000, [])
+    ]
+    with pytest.raises(openrouter.Unavailable):
+        openrouter.post("chat/completions", {"model": "vendor/audio:free"})
+    assert not upstream
+    assert providers.generate("Вопрос", {"1": "ответ"}) == ["1"]
+    assert len(upstream) == 1 and upstream[0]["model"] == openrouter.DEEPSEEK
+    monkeypatch.setenv("LM_AI", "0")
+    with pytest.raises(ValueError, match="LM_LOCAL_MEDIA"):
+        openrouter.settings()
+
+
 @pytest.mark.parametrize("error", [401, 429, 503, 302, "bad-id", "tool", "timeout"])
 def test_openrouter_fallback(student, upstream, monkeypatch, error):
     c, cid = student

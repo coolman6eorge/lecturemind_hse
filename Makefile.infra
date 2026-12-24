@@ -21,6 +21,7 @@ build-local:
 	docker build --build-arg VERSION="$(LM_VERSION)" --tag "$(LM_IMAGE)" .
 
 up: build-local
+	@if docker compose config --images | grep -Fxq 'lecturemind:whisper'; then $(MAKE) --no-print-directory build-whisper; fi
 	@$(MAKE) --no-print-directory serve-local
 
 serve-local:

@@ -72,7 +72,7 @@ def batch(db: Connection, user: int, bid: int) -> Row:
     record = need(first(db, "SELECT * FROM batches WHERE id=:b AND owner=:u", b=bid, u=user))
     record["items"] = rows(
         db,
-        f"""SELECT i.*,j.id job_id,j.step,j.state job_state,j.error,s.status,
+        f"""SELECT i.*,j.id job_id,j.step,j.state job_state,j.error,s.status,j.offset_ms,s.duration_ms,
         {ANALYSIS_FALLBACK} AS analysis_fallback FROM items i
       LEFT JOIN sources s ON s.id=i.source_id LEFT JOIN jobs j ON s.id=j.source_id
       WHERE i.batch_id=:b ORDER BY i.id""",
