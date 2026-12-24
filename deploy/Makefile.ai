@@ -5,10 +5,14 @@ up-ai: models
 	docker build --build-arg VERSION="$(LM_VERSION)" --build-arg PROFILE=ai --tag lecturemind:ai .
 	docker build --file deploy/Dockerfile.llm --tag lecturemind:llama-b13628 deploy
 	$(AI_COMPOSE) up --no-build --wait --wait-timeout 240
-	$(AI_COMPOSE) exec -T worker python -c "from lecturemind import ai; ai._load_asr(ai._root()); assert len(ai.embed(['Источник'])[0]) == 384; print('LLM', ai.generate('Какое слово?', {'1':'Кодовое слово — яблоко.'}))"
+	$(AI_COMPOSE) exec -T worker python -m lecturemind.check_models
 	@url="http://$$($(AI_COMPOSE) port api 8000)"; \
 	  curl --fail --silent --show-error --max-time 10 "$$url/health/ready" && \
 	  printf '\nLectureMind • %s/ • %s/docs\n' "$$url" "$$url"
 
 down-ai:
 	$(AI_COMPOSE) down --timeout 40
+
+.PHONY: check-openrouter
+check-openrouter:
+	docker compose exec -T api python -m lecturemind.check_models --probe

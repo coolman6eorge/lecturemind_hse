@@ -6,7 +6,8 @@ import {
   PanelsTopLeft,
   CalendarClock,
 } from "lucide-react";
-import { api, apiBase, Dialog, message } from "./core";
+import { api, apiBase, Dialog, message, type User } from "./core";
+import { ImportNotice } from "./Processing";
 import "./examples.css";
 
 type Example = {
@@ -33,9 +34,11 @@ const themes = {
 };
 
 export function Examples({
+  user,
   close,
   onOpen,
 }: {
+  user: User;
   close: () => void;
   onOpen: (id: number) => Promise<void>;
 }) {
@@ -79,6 +82,7 @@ export function Examples({
           объявления преподавателя. После обработки откройте «Задания» и
           подтвердите сроки для календаря.
         </p>
+        <ImportNotice user={user} />
         {error && <p role="alert">{error}</p>}
         {busy && <p role="status">Добавляем «{busy}»…</p>}
         {!items.length && !error && <p role="status">Открываем каталог…</p>}

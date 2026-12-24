@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from test_core import account, fixtures, process, send
 
-from lecturemind import retrieval, worker
+from lecturemind import ai, worker
 from lecturemind.api import app
 from lecturemind.db import engine, rows
 
@@ -140,15 +140,15 @@ def test_documents(pack, monkeypatch):
         if page == 2:
             assert "Зелёный маяк" in res["answer"]
     q = {"question": "учебный стенд"}
-    monkeypatch.setattr(retrieval, "ai_on", True)
-    monkeypatch.setattr(retrieval.ai, "embed", lambda _: [[0.1] * 384])
-    monkeypatch.setattr(retrieval.ai, "generate", lambda *_: ["unknown"])
+    monkeypatch.setenv("LM_AI", "1")
+    monkeypatch.setattr(ai, "embed", lambda _: [[0.1] * 384])
+    monkeypatch.setattr(ai, "generate", lambda *_: ["unknown"])
     assert c.post(url + "/questions", json=q).json()["status"] == "degraded"
 
     def unavailable(*args):
         raise RuntimeError("offline")
 
-    monkeypatch.setattr(retrieval.ai, "embed", unavailable)
+    monkeypatch.setattr(ai, "embed", unavailable)
     assert c.post(url + "/questions", json=q).json()["status"] == "degraded"
 
 
@@ -310,10 +310,10 @@ def test_exact_terms_survive_higher_vector_score(pack, monkeypatch):
                 c=cid,
                 n=f"lesson{i}.txt",
                 v=str(vector),
-                m=retrieval.ai.EMBED_MODEL,
+                m=ai.EMBED_MODEL,
             )
-    monkeypatch.setattr(retrieval, "ai_on", True)
-    monkeypatch.setattr(retrieval.ai, "embed", lambda _: [[0.0, 1.0] + [0.0] * 382])
+    monkeypatch.setenv("LM_AI", "1")
+    monkeypatch.setattr(ai, "embed", lambda _: [[0.0, 1.0] + [0.0] * 382])
     answer = c.post(url + "/search", json={"question": "What is the practical exercise?"}).json()
     assert "charts" in answer["claims"][0]["text"]
 

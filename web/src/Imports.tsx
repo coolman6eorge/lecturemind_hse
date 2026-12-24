@@ -19,6 +19,7 @@ import {
   useLoad,
   type Lesson,
 } from "./core";
+import { ImportNotice } from "./Processing";
 
 type Draft = {
   name: string;
@@ -336,7 +337,7 @@ export function Imports({
   inbox?: boolean;
   lesson?: number;
 }) {
-  const { course, courses, refresh, run, error } = useApp();
+  const { course, courses, refresh, run, error, user } = useApp();
   const [draft, setDraft] = useState<Draft[]>([]),
     [busy, setBusy] = useState(false),
     [language, setLanguage] = useState("ru");
@@ -496,6 +497,7 @@ export function Imports({
           </button>
         </div>
       </div>
+      <ImportNotice user={user} />
       {problem && <div role="alert">{problem}</div>}
       {draft.length > 0 && (
         <section className="box">

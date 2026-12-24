@@ -129,7 +129,9 @@ def compose(
         project in {CHECK, STAGE} or re.fullmatch(r"lm-restore-[a-f0-9]{10}", project),
         "За пределами тестового проекта",
     )
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("LM_", "COMPOSE_"))}
+    env = {
+        k: v for k, v in os.environ.items() if not k.startswith(("LM_", "COMPOSE_", "OPENROUTER_"))
+    }
     env.update(
         LM_PORT=str(port),
         LM_IMAGE=str(record.get("ref", record["tag"])),

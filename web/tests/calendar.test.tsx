@@ -36,7 +36,16 @@ const proposal = {
 };
 function context(tasks: Task[]): Scope {
   return {
-    user: { login: "студент", id: 1, demo: true, ai: false },
+    user: {
+      login: "студент",
+      id: 1,
+      demo: true,
+      ai: false,
+      llm_provider: "off",
+      llm_model: null,
+      asr_provider: "off",
+      embedding_provider: "off",
+    },
     course,
     courses: [course],
     tasks,

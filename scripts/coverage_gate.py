@@ -15,6 +15,9 @@ DOMAIN = {
     "materials",
     "ai",
     "openrouter",
+    "analysis",
+    "providers",
+    "remote_media",
     "examples",
 }
 

@@ -29,7 +29,9 @@ def compose(pair: stage.Record, project: str, *args: str) -> str:
     config = base.with_suffix(".ai.yaml")
     config.write_text(extra)
     field = "tag" if project == CHECK else "ref"
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("LM_", "COMPOSE_"))}
+    env = {
+        k: v for k, v in os.environ.items() if not k.startswith(("LM_", "COMPOSE_", "OPENROUTER_"))
+    }
     env.update(
         LM_PORT=str(PORTS[project]),
         LM_IMAGE=pair["ai"][field],

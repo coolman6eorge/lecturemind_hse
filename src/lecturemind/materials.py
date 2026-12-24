@@ -127,9 +127,18 @@ def detail(user: User, lid: int) -> Row:
         )
         summary = rows(
             db,
-            """SELECT f.id fragment_id,f.text quote,f.locator,f.source_id FROM fragments f JOIN sources s ON f.source_id=s.id
-          JOIN lesson_sources ls ON ls.source_id=s.id WHERE ls.lesson_id=:l AND f.current AND s.status='ready'
-          ORDER BY ls.part,f.seq,f.id LIMIT 6""",
+            """WITH available AS (
+                SELECT f.id fragment_id, f.text quote, f.locator, f.source_id, ls.part, f.seq,
+                       (f.locator->>'summary_rank')::int AS priority
+                FROM fragments f JOIN sources s ON f.source_id=s.id
+                JOIN lesson_sources ls ON ls.source_id=s.id
+                WHERE ls.lesson_id=:l AND f.current AND s.status='ready'
+               ), chosen AS (
+                SELECT * FROM available
+                WHERE priority IS NOT NULL OR NOT EXISTS(SELECT 1 FROM available WHERE priority IS NOT NULL)
+                ORDER BY priority NULLS LAST,part,seq,fragment_id LIMIT 6
+               )
+               SELECT fragment_id,quote,locator,source_id FROM chosen ORDER BY part,seq,fragment_id""",
             l=lid,
         )
         return {**info, "sources": src, "summary": summary}

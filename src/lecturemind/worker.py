@@ -10,8 +10,8 @@ from uuid import uuid4
 
 from sqlalchemy.exc import SQLAlchemyError
 
-from . import ai, domain, ingestion
-from .db import Connection, Row, ai_on, digest, encode, engine, first, rows, storage
+from . import analysis, domain, ingestion, openrouter, providers
+from .db import Connection, Row, digest, encode, engine, first, rows, storage
 
 
 def claim() -> Row:
@@ -108,7 +108,9 @@ def fragment(db: Connection, s: Row, part: Row, seq: int) -> None:
 def read_source(j: Row, s: Row, stop: threading.Event) -> None:
     path = storage / s["file_key"]
     if s["kind"] == "mp4":
-        for end, duration, parts in ai.transcribe(path, s["language"], j["offset_ms"], stop.is_set):
+        for end, duration, parts in providers.transcribe(
+            path, s["language"], j["offset_ms"], stop.is_set
+        ):
             with engine.begin() as db:
                 guard(db, j)
                 for p in parts:
@@ -130,19 +132,24 @@ def read_source(j: Row, s: Row, stop: threading.Event) -> None:
 
 
 def index(j: Row, s: Row) -> None:
-    if ai_on:
+    config = openrouter.settings()
+    warning = ""
+    if config.embedding_provider != "off":
         while True:
             with engine.begin() as db:
+                guard(db, j)
                 candidates = rows(
                     db,
-                    "SELECT id,text FROM fragments WHERE source_id=:s AND embedding IS NULL ORDER BY seq LIMIT 32",
+                    "SELECT id,text FROM fragments WHERE source_id=:s AND (embedding IS NULL OR model IS DISTINCT FROM :model) ORDER BY seq LIMIT 16",
+                    model=config.embedding_model,
                     s=s["id"],
                 )
             if not candidates:
                 break
             try:
-                vectors = ai.embed([f["text"] for f in candidates])
+                vectors = providers.embed([f["text"] for f in candidates])
             except (RuntimeError, ValueError):
+                warning = "Не удалось создать векторный индекс. Поиск по словам доступен."
                 break
             with engine.begin() as db:
                 guard(db, j)
@@ -151,12 +158,21 @@ def index(j: Row, s: Row) -> None:
                         db,
                         "UPDATE fragments SET embedding=CAST(:v AS vector),model=:m WHERE id=:i",
                         v=json.dumps(v),
-                        m=ai.EMBED_MODEL,
+                        m=config.embedding_model,
                         i=f["id"],
                     )
     with engine.begin() as db:
         guard(db, j)
-        step(db, j, "extract")
+        step(
+            db,
+            j,
+            "extract",
+            provider=config.embedding_provider,
+            model=config.embedding_model,
+            warning=warning,
+        )
+        if warning:
+            j["warning"] = warning
 
 
 def link_fact(db: Connection, cid: int, f: Row, fact: Row) -> None:
@@ -196,23 +212,95 @@ def refresh(db: Connection, cid: int) -> None:
     )
 
 
-def publish(j: Row) -> None:
+def _analyze(j: Row, fragments: list[Row], stop: threading.Event) -> analysis.Analysis:
+    """Инференс между транзакциями. Сверяем аренду перед каждой следующей пачкой."""
+    result = analysis.Analysis([], [])
+    configured = openrouter.settings().remote
+    remote = configured
+    summaries: list[list[int]] = []
+    for start in range(0, len(fragments), analysis.BATCH_SIZE):
+        if stop.is_set():
+            raise RuntimeError("Обработка отменена.")
+        batch = fragments[start : start + analysis.BATCH_SIZE]
+        if remote:
+            with engine.begin() as db:
+                guard(db, j)
+            try:
+                selected = analysis.analyze(batch)
+                result.facts.extend(selected.facts)
+                summaries.append(selected.summary)
+                continue
+            except openrouter.Unavailable as exc:
+                j["warning"] = f"{exc} Материал дополнительно разобран правилами."
+                remote = False
+        for f in batch:
+            facts = (
+                analysis.verified_facts(f, set())
+                if configured
+                else domain.extract(f["text"], f["locator"])
+            )
+            result.facts.extend((f["id"], fact) for fact in facts)
+    # Сначала по одной опорной цитате из разных частей длинной записи.
+    for rank in range(analysis.SUMMARY_LIMIT):
+        result.summary.extend(ids[rank] for ids in summaries if rank < len(ids))
+    result.summary = result.summary[: analysis.SUMMARY_LIMIT]
+    return result
+
+
+def _save_summary(db: Connection, sid: int, selected: list[int]) -> None:
+    rows(
+        db,
+        """UPDATE fragments SET locator=locator-'summary_rank'
+                WHERE source_id=:s AND locator ? 'summary_rank'""",
+        s=sid,
+    )
+    for rank, fid in enumerate(selected):
+        rows(
+            db,
+            """UPDATE fragments SET locator=locator || jsonb_build_object('summary_rank',CAST(:n AS int))
+                    WHERE source_id=:s AND id=:i""",
+            s=sid,
+            i=fid,
+            n=rank,
+        )
+
+
+def publish(j: Row, stop: threading.Event) -> None:
+    with engine.begin() as db:
+        source = guard(db, j)
+        fragments = rows(
+            db,
+            "SELECT id,locator,text FROM fragments WHERE source_id=:s ORDER BY seq",
+            s=source["id"],
+        )
+    by_id = {f["id"]: f for f in fragments}
+    result = _analyze(j, fragments, stop)
+    config = openrouter.settings()
     with engine.begin() as db:
         s = guard(db, j)
         cid = s["course_id"]
         rows(db, "SELECT id FROM courses WHERE id=:c FOR NO KEY UPDATE", c=cid)
-        fragments = rows(db, "SELECT * FROM fragments WHERE source_id=:s ORDER BY seq", s=s["id"])
-        facts = [(f, fact) for f in fragments for fact in domain.extract(f["text"], f["locator"])]
-        step(db, j, "verify", facts=len(facts))
-        for f, fact in facts:
-            link_fact(db, cid, f, fact)
+        step(
+            db,
+            j,
+            "verify",
+            facts=len(result.facts),
+            provider=config.llm_provider if config.remote else "rules",
+            model=config.llm_model if config.remote else "",
+            summary=len(result.summary),
+            warning=j.get("warning"),
+        )
+        for fid, fact in result.facts:
+            link_fact(db, cid, by_id[fid], fact)
+        _save_summary(db, s["id"], result.summary)
         step(db, j, "publish", fragments=len(fragments))
         status = "NO_SPEECH" if not fragments and s["kind"] == "mp4" else "ready"
         rows(db, "UPDATE sources SET status=:st WHERE id=:s", st=status, s=s["id"])
         if s["kind"] == "telegram":
             refresh(db, cid)
         if s["kind"] == "mp4" and fragments:
-            excerpt = fragments[0]["text"].strip()
+            lead = by_id[result.summary[0]] if result.summary else fragments[0]
+            excerpt = lead["text"].strip()
             topic = " ".join(re.findall(r"[\w-]+", excerpt)[:6])
             rows(
                 db,
@@ -225,7 +313,10 @@ def publish(j: Row) -> None:
             )
         step(db, j, "done", status=status)
         rows(
-            db, "UPDATE jobs SET state='succeeded',finished=now(),token=NULL WHERE id=:i", i=j["id"]
+            db,
+            "UPDATE jobs SET state='succeeded',finished=now(),token=NULL,error=:w WHERE id=:i",
+            w=j.get("warning"),
+            i=j["id"],
         )
 
 
@@ -263,7 +354,7 @@ def process(j: Row) -> None:
             read_source(j, s, stop)
         if j["step"] == "index":
             index(j, s)
-        publish(j)
+        publish(j, stop)
     except ValueError as exc:
         fail(j, str(exc)[:180], False)
     except RuntimeError as exc:
@@ -295,6 +386,7 @@ def tick() -> bool:
 
 
 def run() -> None:
+    openrouter.settings()
     while True:
         try:
             if not tick():

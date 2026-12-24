@@ -955,17 +955,13 @@ iframe {
     font-size: 16px;
   }
 }
-.routerOptions {
-  display: grid;
-  padding: 18px;
-  gap: 12px;
-  border-radius: 12px;
-  border: 1px solid #c9e2d9;
-  background: #f3fbf7;
+.processingNotice {
+  padding: 10px 14px;
+  gap: 9px;
+  color: var(--dark);
+  background: #edf5f3;
+  border-radius: 10px;
 }
-.routerOptions .check {
-  align-items: flex-start;
-}
-.routerOptions .check input {
-  margin-top: 2px;
+.processingNotice svg {
+  flex-shrink: 0;
 }

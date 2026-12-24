@@ -7,7 +7,8 @@ from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
 
-from .db import Problem, Row, ai_on, demo, digest, engine, first, rows
+from . import openrouter
+from .db import Problem, Row, demo, digest, engine, first, rows
 
 router = APIRouter()
 
@@ -75,9 +76,14 @@ def logout(request: Request, response: Response, user: User) -> Row:
 
 @router.get("/me")
 def me(user: User) -> Row:
+    config = openrouter.settings()
     with engine.begin() as db:
         return {
             **first(db, "SELECT id,login FROM users WHERE id=:u", u=user),
-            "ai": ai_on,
+            "ai": config.llm_provider != "off",
+            "llm_provider": config.llm_provider,
+            "llm_model": config.llm_model or None,
+            "asr_provider": config.asr_provider,
+            "embedding_provider": config.embedding_provider,
             "demo": demo,
         }

@@ -10,7 +10,6 @@ import {
   FolderOpen,
   Inbox,
   LayoutDashboard,
-  LockKeyhole,
   LogOut,
   MessagesSquare,
   Plus,
@@ -33,6 +32,7 @@ import {
 import { Lessons, Materials, Reader } from "./Library";
 import { InboxPage } from "./Imports";
 import { Examples } from "./Examples";
+import { ServerMode } from "./Processing";
 import { Tasks, DeadlineCalendar, pending, conflict } from "./Tasks";
 import { Questions } from "./Questions";
 
@@ -190,9 +190,9 @@ function Login({ enter }: { enter: (u: User) => void }) {
             Войти <ArrowRight size={18} />
           </button>
           {demo && <small>Учебный стенд · student / student-demo</small>}
-          <small>
-            <LockKeyhole size={14} /> По умолчанию данные остаются на устройстве
-          </small>
+          {demo && (
+            <small>Загружайте только учебные примеры без личных данных.</small>
+          )}
         </form>
       </div>
     </div>
@@ -432,10 +432,7 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
       <main>
         <div className="between heading">
           <h1>{where.page}</h1>
-          <small>
-            <span className="dot" />
-            {user.ai ? "Локальный индекс" : "Базовый режим"}
-          </small>
+          <ServerMode user={user} />
         </div>
         {!newCourse && !panel && noticeBox}
         {!cid ? (
@@ -509,6 +506,7 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
       </main>
       {examples && (
         <Examples
+          user={user}
           close={() => showExamples(false)}
           onOpen={async (id) => {
             setCourses(await all<Course>("/courses"));

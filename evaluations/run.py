@@ -24,7 +24,11 @@ from .scoring import ROOT, Fact, Row, datasets, deadlines, gates, summarize, sup
 
 def setup() -> TestClient:
     server = "lecturemind:lecturemind@127.0.0.1:55432/"
+    for name in list(os.environ):
+        if name.startswith("OPENROUTER_"):
+            del os.environ[name]
     os.environ.update(
+        LM_LLM_PROVIDER="local",
         DATABASE_URL="postgresql+psycopg://" + server + "lm_eval",
         LM_STORAGE=".local/eval",
         LM_AI="1",

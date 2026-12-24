@@ -401,7 +401,7 @@ def main() -> None:
     home.mkdir(parents=True, mode=0o700)
     token = secrets.token_urlsafe(32)
     address = database(run)
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("LM_", "PG"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("LM_", "PG", "OPENROUTER_"))}
     env.update(
         PYTHONPATH="src",
         LM_DEMO="1",

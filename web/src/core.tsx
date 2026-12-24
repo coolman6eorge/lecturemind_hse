@@ -15,7 +15,17 @@ import {
   FileType2,
 } from "lucide-react";
 
-export type User = { login: string; id: number; demo: boolean; ai: boolean };
+type Provider = "local" | "openrouter" | "off";
+export type User = {
+  login: string;
+  id: number;
+  demo: boolean;
+  ai: boolean;
+  llm_provider: Provider;
+  llm_model: string | null;
+  asr_provider: Provider;
+  embedding_provider: Provider;
+};
 export type Course = {
   id: number;
   name: string;
@@ -130,14 +140,10 @@ export async function api<T>(
   url: string,
   method = "GET",
   body?: unknown,
-  openRouterKey?: string,
 ): Promise<T> {
   const res = await fetch(url.startsWith("/health") ? url : apiBase + url, {
     method,
-    headers: {
-      ...(body ? { "Content-Type": "application/json" } : {}),
-      ...(openRouterKey ? { "X-OpenRouter-Key": openRouterKey } : {}),
-    },
+    headers: body ? { "Content-Type": "application/json" } : undefined,
     redirect: "error",
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(90000),

@@ -10,6 +10,24 @@ import {
 import App from "../src/App";
 import { bytes, date, locator, time } from "../src/core";
 
+const student = {
+  login: "anna",
+  id: 1,
+  demo: true,
+  ai: false,
+  llm_provider: "off",
+  llm_model: null,
+  embedding_provider: "off",
+  asr_provider: "off",
+};
+const cloud = {
+  ...student,
+  ai: true,
+  llm_provider: "openrouter",
+  llm_model: "openrouter/free",
+  asr_provider: "openrouter",
+};
+
 const course = {
   id: 1,
   name: "Теория",
@@ -122,7 +140,7 @@ beforeEach(() => {
   };
   data = {
     "/health/live": { demo: true },
-    "/me": { login: "anna", id: 1, demo: true, ai: false },
+    "/me": student,
     "/courses": [course],
     "/courses/1": course,
     "/courses/1/lessons": [lesson],
@@ -379,46 +397,102 @@ it("показывает каталог и открывает выбранный
   await screen.findByRole("button", { name: "Календарь" });
   expect(screen.queryByRole("dialog")).toBeNull();
 });
-it("включает OpenRouter после согласия, сбрасывает ключ при выходе из режима", async () => {
+it("принимает настройки OpenRouter с сервера и отправляет вопросы без ключа и параметров провайдера", async () => {
+  data["/me"] = cloud;
+  const question = "Как устроен алгоритм?";
+  data["/conversations/6"] = [
+    {
+      question,
+      response: {
+        ...response,
+        generated: true,
+        status: "answered",
+        warnings: [],
+        provider: cloud.llm_provider,
+        model: cloud.llm_model,
+      },
+    },
+  ];
   await start("Вопросы");
-  await screen.findByLabelText("Провайдер LLM");
-  fill("Провайдер LLM", "openrouter");
-  fill("Ключ OpenRouter", "only-temporary");
-  fill("Ваш вопрос", "Как устроен алгоритм?");
-  const submit = screen.getByRole("button", {
-    name: "Отправить",
-  }) as HTMLButtonElement;
-  expect(submit.disabled).toBe(true);
-  fireEvent.click(screen.getByLabelText(/Разрешаю/));
-  fill("Бесплатная модель", "vendor/paid");
-  expect(submit.disabled).toBe(true);
-  fill("Бесплатная модель", "openrouter/free");
-  await button("Проверить подключение");
-  await screen.findByText(/Подключение работает/);
-  await button("Отправить");
-  await screen.findByText("Ответ из текста");
-  expect(JSON.stringify(calls)).not.toContain("only-temporary");
-  const endpoints = vi
-    .mocked(fetch)
-    .mock.calls.filter(
-      ([, opt]) =>
-        new Headers(opt?.headers).get("X-OpenRouter-Key") === "only-temporary",
-    )
-    .map(([url]) => url);
-  expect(endpoints).toEqual([
-    "/api/v1/openrouter/check",
-    "/api/v1/courses/1/questions",
-  ]);
-  expect(calls.find((c) => c.path.endsWith("/questions"))?.body).toMatchObject({
-    model: "openrouter/free",
-    provider: "openrouter",
-    external_consent: true,
-  });
-  await button("Забыть ключ");
-  fill("Провайдер LLM", "openrouter");
-  expect(
-    (screen.getByLabelText("Ключ OpenRouter") as HTMLInputElement).value,
-  ).toBe("");
-  fill("Режим поиска", "text");
+  await screen.findByLabelText("Ваш вопрос");
+  expect(screen.getByText("OpenRouter")).toBeTruthy();
+  expect(screen.getByRole("note").textContent).toContain("цитаты");
+  expect(screen.queryByLabelText("Провайдер LLM")).toBeNull();
   expect(screen.queryByLabelText("Ключ OpenRouter")).toBeNull();
+  expect(screen.queryByLabelText("Бесплатная модель")).toBeNull();
+  expect(screen.queryByText("Проверить подключение")).toBeNull();
+  fill("Ваш вопрос", question);
+  await button("Отправить");
+  await screen.findByText("OpenRouter · openrouter/free");
+  expect(calls.find((c) => c.path.endsWith("/questions"))?.body).toEqual({
+    question,
+    mode: "hybrid",
+    include_general: false,
+  });
+  await button("Поиск");
+  expect(screen.getByRole("note").textContent).toContain("OpenRouter");
+  fill("Режим поиска", "text");
+  expect(screen.queryByRole("note")).toBeNull();
+  fill("Ваш вопрос", "ключ");
+  await button("Отправить");
+  await screen.findByText("Модель недоступна");
+  expect(calls.find((c) => c.path.endsWith("/search"))?.body).toEqual({
+    question: "ключ",
+    mode: "text",
+    include_general: false,
+  });
+  expect(has("/openrouter/check")).toBe(false);
+  for (const [url, options] of vi.mocked(fetch).mock.calls) {
+    expect(String(url)).toMatch(/^\/api\/v1\//);
+    expect(new Headers(options?.headers).has("X-OpenRouter-Key")).toBe(false);
+  }
+});
+it("до загрузки и импорта примеров предупреждает о передаче текста и аудио", async () => {
+  data["/me"] = cloud;
+  data["/examples"] = [];
+  await start("Занятия");
+  const content = "в OpenRouter фрагменты текста и аудио из видеозаписей";
+  expect((await screen.findByRole("note")).textContent).toContain(content);
+  await button("Примеры предметов");
+  expect(
+    within(await screen.findByRole("dialog")).getByRole("note").textContent,
+  ).toContain(content);
+});
+it("различает удалённый индекс и локальное распознавание", async () => {
+  data["/me"] = {
+    ...student,
+    embedding_provider: "openrouter",
+    asr_provider: "local",
+  };
+  await start("Входящие");
+  const note = (await screen.findByRole("note")).textContent;
+  expect(note).toContain("фрагменты текста");
+  expect(note).toContain("Речь распознаётся локально");
+  expect(note).not.toContain("аудио");
+  await button("Вопросы");
+  await screen.findByLabelText("Ваш вопрос");
+  expect(screen.getByRole("note").textContent).toContain("текст запроса");
+});
+it("для локального профиля скрывает предупреждения о внешнем сервисе", async () => {
+  data["/me"] = {
+    ...student,
+    ai: true,
+    llm_provider: "local",
+    embedding_provider: "local",
+    asr_provider: "local",
+  };
+  await start("Занятия");
+  await screen.findByText("Выбрать файлы");
+  expect(screen.getByText("Локальные модели")).toBeTruthy();
+  expect(screen.queryByRole("note")).toBeNull();
+  await button("Вопросы");
+  await screen.findByLabelText("Ваш вопрос");
+  expect(screen.queryByText(/OpenRouter/)).toBeNull();
+});
+it("в базовом режиме подсказывает, как приложить расшифровку", async () => {
+  await start("Занятия");
+  expect((await screen.findByRole("note")).textContent).toContain(
+    "Распознавание речи отключено",
+  );
+  expect(screen.getByText("Базовый режим")).toBeTruthy();
 });

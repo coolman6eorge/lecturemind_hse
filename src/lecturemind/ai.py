@@ -33,7 +33,11 @@ def _root() -> Path:
 def _run(args: list[str], cancelled: Cancel, limit: float) -> bytes:
     try:
         proc = subprocess.Popen(
-            args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+            args,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            env={k: os.environ[k] for k in ("PATH", "LANG") if k in os.environ},
         )
     except OSError as exc:
         raise RuntimeError("FFmpeg и FFprobe недоступны на этом стенде.") from exc
@@ -275,7 +279,10 @@ def _endpoint() -> str:
 
 
 def _selection(content: str, ids: list[str]) -> list[str]:
-    result = json.loads(content)
+    return selection(json.loads(content), ids)
+
+
+def selection(result: object, ids: list[str]) -> list[str]:
     if (
         not isinstance(result, dict)
         or set(result) != {"ids"}
@@ -288,6 +295,21 @@ def _selection(content: str, ids: list[str]) -> list[str]:
             raise ValueError("Модель вернула недопустимую ссылку.")
         selected.append(ids[number - 1])
     return selected
+
+
+def selection_schema(count: int) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {
+            "ids": {
+                "type": "array",
+                "items": {"type": "integer", "enum": list(range(1, count + 1))},
+                "maxItems": count,
+            }
+        },
+        "required": ["ids"],
+        "additionalProperties": False,
+    }
 
 
 def _payload(question: str, excerpts: dict[str, str]) -> dict[str, Any]:
@@ -315,18 +337,7 @@ def _payload(question: str, excerpts: dict[str, str]) -> dict[str, Any]:
             "json_schema": {
                 "name": "selected_evidence",
                 "strict": True,
-                "schema": {
-                    "type": "object",
-                    "properties": {
-                        "ids": {
-                            "type": "array",
-                            "items": {"type": "integer", "enum": list(range(1, len(excerpts) + 1))},
-                            "maxItems": len(excerpts),
-                        }
-                    },
-                    "required": ["ids"],
-                    "additionalProperties": False,
-                },
+                "schema": selection_schema(len(excerpts)),
             },
         },
         "temperature": 0,

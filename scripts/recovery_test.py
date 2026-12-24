@@ -37,7 +37,7 @@ def prepare(home: Path, sha: str) -> dict[str, str]:
         options="-c statement_timeout=15000",
     ) as db:
         db.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(home.name)))
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("LM_", "PG"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("LM_", "PG", "OPENROUTER_"))}
     env.update(
         PYTHONPATH="src",
         LM_DEMO="1",

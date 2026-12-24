@@ -20,7 +20,6 @@ engine = create_engine(
 storage = Path(os.getenv("LM_STORAGE", ".local/files")).resolve()
 storage.mkdir(parents=True, exist_ok=True)
 demo = os.getenv("LM_DEMO", "0") == "1"
-ai_on = os.getenv("LM_AI", "0") == "1"
 
 
 class Problem(Exception):

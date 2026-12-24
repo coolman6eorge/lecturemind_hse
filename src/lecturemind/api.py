@@ -2,6 +2,8 @@ import asyncio
 import os
 import threading
 import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
@@ -12,11 +14,20 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 
-from . import auth, catalog, decisions, examples, materials, monitoring, retrieval
+from . import auth, catalog, decisions, examples, materials, monitoring, openrouter, retrieval
 from .db import Problem, Row, demo, encode, engine, first, storage
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    # Не принимаем трафик при ошибке конфигурации. Сетевой запрос не нужен.
+    openrouter.settings()
+    yield
+
 
 prefix = "/api/v1"
 app = FastAPI(
+    lifespan=lifespan,
     title="LectureMind",
     version="1.0",
     description="Личный курс. Операции требуют cookie lm из POST /sessions.",

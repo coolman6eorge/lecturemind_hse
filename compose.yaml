@@ -23,6 +23,15 @@ x-app: &app
   pids_limit: 256
   cpus: 2
   mem_limit: 2g
+# Один профиль для API и фоновой обработки. Миграции и БД не получают ключ.
+x-inference: &inference
+  <<: *environment
+  LM_LLM_PROVIDER: ${LM_LLM_PROVIDER:-local}
+  OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+  OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openrouter/free}
+  OPENROUTER_AUDIO_MODEL: ${OPENROUTER_AUDIO_MODEL:-openrouter/free}
+  OPENROUTER_EMBEDDING_MODEL: ${OPENROUTER_EMBEDDING_MODEL:-}
+  LM_LOCAL_MEDIA: ${LM_LOCAL_MEDIA:-0}
 services:
   db:
     image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
@@ -48,7 +57,7 @@ services:
   api:
     <<: *app
     environment:
-      <<: *environment
+      <<: *inference
       LM_METRICS_TOKEN: ${LM_METRICS_TOKEN:-}
       LM_SECURE: ${LM_SECURE:-0}
     networks: [private, edge]
@@ -60,6 +69,8 @@ services:
       retries: 24
   worker:
     <<: *app
+    environment: *inference
+    networks: [private, edge]
     command: ["python", "-m", "lecturemind.worker"]
     mem_limit: 6g
     cpus: 4

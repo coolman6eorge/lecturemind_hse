@@ -165,10 +165,19 @@ def run(folder):
         answer = ask("Когда сдавать КТ-1?")
         assert "Подтверждённый срок" in answer["answer"]
         check(example["name"] + " · 5 файлов, 2 занятия, 4 срока и 4 ответа", len(deadlines) == 4)
-    page.get_by_label("Провайдер LLM").select_option("openrouter")
-    expect(button("Проверить подключение")).to_be_disabled()
-    snap("провайдер")
-    button("Забыть ключ").click()
+    me = get("me")
+    mode = {"openrouter": "OpenRouter", "local": "Локальные модели"}[me["llm_provider"]]
+    expect(page.locator(".heading small")).to_have_text(mode)
+    expect(page.get_by_label("Режим поиска")).to_have_value("hybrid")
+    check(
+        "Настройки модели заданы на сервере",
+        page.get_by_label("Провайдер LLM").count() == 0
+        and page.get_by_label("Ключ OpenRouter").count() == 0
+        and page.get_by_label("Бесплатная модель").count() == 0
+        and button("Проверить подключение").count() == 0
+        and page.locator('input[type="password"]').count() == 0,
+    )
+    snap("режим")
     button("Новый курс").click()
     page.get_by_label("Название курса").fill("Алгоритмы · практикум")
     page.get_by_label("Семестр", exact=True).fill("Зима 2026/27 · " + uuid4().hex[:5])
@@ -192,8 +201,9 @@ def run(folder):
     nav("Вопросы")
     ans = ask("В каком массиве работает двоичный поиск?")
     check(
-        "Локальная LLM выбрала фрагмент русской записи",
+        "Серверная модель выбрала фрагмент русской записи",
         ans.get("generated")
+        and ans.get("provider") == me["llm_provider"]
         and "отсортированном" in ans["answer"].lower()
         and ans["claims"][0]["citations"][0]["locator"]["type"] == "video",
     )

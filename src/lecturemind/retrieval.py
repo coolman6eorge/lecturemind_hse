@@ -3,21 +3,20 @@
 import re
 from collections.abc import Callable
 from datetime import date
-from functools import partial
 from typing import Literal
 
 from fastapi import APIRouter
-from pydantic import Field
+from pydantic import BaseModel, ConfigDict, Field
 
-from . import ai, domain, openrouter
+from . import domain, openrouter, providers
 from .auth import User
-from .db import Connection, Problem, Row, ai_on, course, encode, engine, first, need, rows
+from .db import Connection, Problem, Row, course, encode, engine, first, need, rows
 
 router = APIRouter()
 
 
-class Question(openrouter.Settings):
-    provider: Literal["local", "openrouter"] = "local"
+class Question(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     question: str = Field(min_length=1, max_length=500)
     lesson_ids: list[int] | None = Field(default=None, max_length=100)
     include_general: bool = False
@@ -146,7 +145,7 @@ def ranked(db: Connection, ids: list[int], query: str, vector: list[float] | Non
         ts=" | ".join(tokens),
         tokens=tokens,
         ids=ids,
-        m=ai.EMBED_MODEL,
+        m=openrouter.settings().embedding_model,
         v=encode(vector) if vector else None,
     )
     if literal and literal.startswith("КТ-"):
@@ -209,14 +208,6 @@ def fact_answer(title: str, hits: list[Row]) -> Row:
 Generator = Callable[[str, dict[str, str]], list[str]]
 
 
-def generator(q: Question, active: bool, key: str | None) -> Generator | None:
-    if q.mode == "text":
-        return None
-    if q.provider == "openrouter":
-        return partial(openrouter.generate, model=q.model, key=openrouter.authorize(q, key))
-    return ai.generate if active else None
-
-
 def candidates(q: Question, hits: list[Row], timeline: bool) -> list[Row]:
     eligible = [
         h
@@ -233,11 +224,11 @@ def candidates(q: Question, hits: list[Row], timeline: bool) -> list[Row]:
     if many:
         return eligible
     # Для одиночного вопроса внешний ранжировщик может выбрать из трёх совпадений.
-    return eligible[: 3 if q.provider == "openrouter" and q.mode == "hybrid" else 1]
+    return eligible[: 3 if openrouter.settings().remote and q.mode == "hybrid" else 1]
 
 
 def model_question(q: Question) -> str:
-    if q.provider == "openrouter":
+    if openrouter.settings().remote:
         return q.question
     gloss = [w for w in terms(q.question) if w.isascii() and w not in q.question.lower()]
     return q.question + (" (" + " ".join(gloss) + ")" if gloss else "")
@@ -251,12 +242,15 @@ def excerpts(q: Question, hits: list[Row], asking: bool, generate: Generator | N
     warn = []
     status = "answered"
     used_model = False
-    if asking and allowed and generate:
+    if allowed and generate:
         try:
             chosen = generate(model_question(q), {k: v["quote"][:180] for k, v in allowed.items()})
             if any(k not in allowed for k in chosen):
                 raise RuntimeError("Неверная ссылка")
             used_model = True
+            if not asking:
+                # Полнотекстовый поиск сохраняет все совпадения, включая не выбранные моделью.
+                chosen = list(dict.fromkeys([*chosen, *allowed]))
             allowed = {k: allowed[k] for k in chosen}
         except openrouter.Unavailable as exc:
             status = "degraded"
@@ -339,8 +333,53 @@ def evidence_answer(title: str, field: str, hits: list[Row]) -> Row:
     }
 
 
-def query(user: int, cid: int, q: Question, asking: bool, key: str | None = None) -> Row:
-    active = ai_on and q.mode == "hybrid"
+def _fact_response(q: Question, title: str, field: str, hits: list[Row], remote: bool) -> Row:
+    """Ранжируем только допустимые доказательства. Состояние срока определяет сервер."""
+    result = evidence_answer(title, field, hits)
+    claims = result["claims"]
+    if not remote or not claims:
+        return result
+    quotes = {str(i): cl["text"] for i, cl in enumerate(claims[:8])}
+    try:
+        selected = providers.generate(q.question, quotes)
+    except openrouter.Unavailable as exc:
+        result["warnings"].append(f"{exc} Показаны факты из базы курса.")
+        return result
+    order = list(dict.fromkeys([*map(int, selected), *range(len(claims))]))
+    result["claims"] = [claims[i] for i in order]
+    if field != "deadline":
+        result["answer"] = "\n".join(cl["text"] for cl in result["claims"])
+    result["generated"] = True
+    return result
+
+
+def _find(q: Question, ids: list[int], asking: bool) -> Row:
+    config = openrouter.settings()
+    hybrid = q.mode == "hybrid"
+    remote = hybrid and config.remote
+    title = domain.subject(q.question)
+    field = field_intent(q.question, title) if asking else None
+    if title and field:
+        with engine.begin() as db:
+            evidence = assignment_evidence(db, ids, title)
+        return _fact_response(q, title, field, evidence, remote)
+    vector = None
+    warning = ""
+    if hybrid and ids and config.embedding_provider != "off":
+        try:
+            vector = providers.embed([q.question])[0]
+        except RuntimeError:
+            warning = "Векторный поиск недоступен. Использован поиск по словам."
+    with engine.begin() as db:
+        hits = ranked(db, ids, q.question, vector)
+    local = asking and hybrid and config.llm_provider == "local" and not warning
+    result = excerpts(q, hits, asking, providers.generate if remote or local else None)
+    if warning:
+        result["warnings"].append(warning)
+    return result
+
+
+def query(user: int, cid: int, q: Question, asking: bool) -> Row:
     with engine.begin() as db:
         ids, msg = scope(db, user, cid, q)
         if q.conversation_id:
@@ -352,33 +391,17 @@ def query(user: int, cid: int, q: Question, asking: bool, key: str | None = None
                     c=cid,
                 )
             )
-    before = ids
-    vector = None
-    title = domain.subject(q.question)
-    field = field_intent(q.question, title) if asking else None
-    if active and not field:
-        try:
-            vector = ai.embed([q.question])[0]
-        except RuntimeError:
-            active = False
-    with engine.begin() as db:
-        if field and title:
-            result = evidence_answer(title, field, assignment_evidence(db, ids, title))
-        else:
-            hits = ranked(db, ids, q.question, vector)
-    if not field:
-        result = excerpts(q, hits, asking, generator(q, active, key) if asking else None)
-        if result["generated"]:
-            result["provider"] = q.provider
-            result["model"] = q.model if q.provider == "openrouter" else ai.LLM_MODEL
+    result = _find(q, ids, asking)
+    if result.get("generated"):
+        config = openrouter.settings()
+        result["provider"] = config.llm_provider
+        result["model"] = config.llm_model
     if msg:
         result["warnings"].append(msg)
-    if not active and q.mode == "hybrid":
-        result["warnings"].append("Семантическая модель отключена. Доступны точные совпадения.")
     with engine.begin() as db:
         rows(db, "SELECT id FROM courses WHERE id=:c FOR NO KEY UPDATE", c=cid)
         after, _ = scope(db, user, cid, q)
-        if not set(before).issubset(after):
+        if not set(ids).issubset(after):
             raise Problem(409, "Набор материалов изменился, повторите запрос", "conflict")
         if asking:
             conversation = q.conversation_id
@@ -407,27 +430,8 @@ def query(user: int, cid: int, q: Question, asking: bool, key: str | None = None
 
 
 @router.post("/courses/{cid}/questions")
-def ask(user: User, cid: int, q: Question, key: openrouter.KeyHeader = None) -> Row:
-    return query(user, cid, q, True, key)
-
-
-@router.post("/openrouter/check")
-def check_openrouter(
-    user: User, settings: openrouter.Settings, key: openrouter.KeyHeader = None
-) -> Row:
-    """Проверка выбранной модели на синтетической фразе, без обращения к курсам."""
-    token = openrouter.authorize(settings, key)
-    try:
-        selected = openrouter.generate(
-            "Какого цвета блокнот?", {"1": "Блокнот зелёный."}, model=settings.model, key=token
-        )
-    except openrouter.Unavailable as exc:
-        raise Problem(502, str(exc), "openrouter") from None
-    if selected != ["1"]:
-        raise Problem(
-            502, "Модель не выбрала контрольную цитату. Попробуйте другую модель.", "openrouter"
-        )
-    return {"ok": True, "model": settings.model}
+def ask(user: User, cid: int, q: Question) -> Row:
+    return query(user, cid, q, True)
 
 
 @router.post("/courses/{cid}/search")

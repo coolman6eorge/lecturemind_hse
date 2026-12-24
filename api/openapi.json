@@ -1030,22 +1030,6 @@
               "type": "integer",
               "title": "Cid"
             }
-          },
-          {
-            "name": "X-OpenRouter-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Openrouter-Key"
-            }
           }
         ],
         "requestBody": {
@@ -1067,65 +1051,6 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Ask Api V1 Courses  Cid  Questions Post"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/openrouter/check": {
-      "post": {
-        "summary": "Check Openrouter",
-        "description": "Проверка выбранной модели на синтетической фразе, без обращения к курсам.",
-        "operationId": "check_openrouter_api_v1_openrouter_check_post",
-        "parameters": [
-          {
-            "name": "X-OpenRouter-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Openrouter-Key"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Settings"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Check Openrouter Api V1 Openrouter Check Post"
                 }
               }
             }
@@ -2774,27 +2699,6 @@
       },
       "Question": {
         "properties": {
-          "model": {
-            "type": "string",
-            "maxLength": 128,
-            "pattern": "^(openrouter/free|[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+:free)$",
-            "title": "Model",
-            "default": "openrouter/free"
-          },
-          "external_consent": {
-            "type": "boolean",
-            "title": "External Consent",
-            "default": false
-          },
-          "provider": {
-            "type": "string",
-            "enum": [
-              "local",
-              "openrouter"
-            ],
-            "title": "Provider",
-            "default": "local"
-          },
           "question": {
             "type": "string",
             "maxLength": 500,
@@ -2888,6 +2792,7 @@
             "title": "Assignment Id"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "question"
@@ -2913,24 +2818,6 @@
           "pattern"
         ],
         "title": "Rule"
-      },
-      "Settings": {
-        "properties": {
-          "model": {
-            "type": "string",
-            "maxLength": 128,
-            "pattern": "^(openrouter/free|[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+:free)$",
-            "title": "Model",
-            "default": "openrouter/free"
-          },
-          "external_consent": {
-            "type": "boolean",
-            "title": "External Consent",
-            "default": false
-          }
-        },
-        "type": "object",
-        "title": "Settings"
       },
       "ValidationError": {
         "properties": {
