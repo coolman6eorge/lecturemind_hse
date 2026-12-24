@@ -28,8 +28,28 @@ for file, prefix, total in [
 ]:
     rows = re.findall(r"^\|(" + prefix + r"-\d+)(?: |\|)", file.read_text(), re.M)
     assert len(rows) == len(set(rows)) == total and all(r in trace for r in rows)
-for f in [Path("README.md"), Path("CHANGELOG.md"), *docs.rglob("*.md")]:
-    for link in re.findall(r"\]\(([^)#]+)", f.read_text()):
-        if "://" not in link:
-            assert (f.parent / link).exists(), (f, link)
+
+
+def anchors(file: Path) -> set[str]:
+    text = file.read_text()
+    headings = re.findall(r"^#{1,6} (.+)$", text, re.M)
+    return set(re.findall(r'<a id="([^"]+)"', text)) | {
+        re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-") for title in headings
+    }
+
+
+for f in [
+    Path("README.md"),
+    Path("CHANGELOG.md"),
+    Path("evaluations/README.md"),
+    *docs.rglob("*.md"),
+]:
+    for link in re.findall(r"\]\(([^)]+)\)", f.read_text()):
+        if "://" in link:
+            continue
+        path, _, fragment = link.partition("#")
+        target = f.parent / path if path else f
+        assert target.exists(), (f, link)
+        if fragment and target.suffix == ".md":
+            assert fragment in anchors(target), (f, link)
 print(f"Проверено {len(ids)} историй, {len(checks)} критериев, 3 цели, 14 НФТ и ссылки.")

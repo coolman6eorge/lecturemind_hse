@@ -64,5 +64,5 @@
 |[test_workflows](../../tests/test_workflows.py), [два клиента](../acceptance/dates.py)|AT-003…007, 010…012, 016, 019…021, права, параллельность, версии, состав и канал сдачи|
 |[test_ai](../../tests/test_ai.py), [test_evaluation](../../tests/test_evaluation.py), [живой прогон](../../evaluations/results/eval-3eb5518.json)|AT-008, 011, 017, 018, 022, разделение имитаций и живых вызовов|
 |[Клиент](../../web/tests/app.test.tsx), [Chrome](../../scripts/browser.py), [HTTP](../acceptance/independent.py)|AT-001…010, 016, 018…020 и 022. Переходы к доказательствам, статусы задач и вёрстка|
-|[test_gate](../../tests/test_gate.py), [качество](../quality/report.md), [CD](../quality/deployment.md)|AT-001, 014, 015, инструменты сборки, пороги и операции с данными|
-|[Нагрузка](../quality/load.md), [обрыв и остановка](../quality/recovery.md)|AT-012, 013, 021, длительность и границы восстановления|
+|[test_gate](../../tests/test_gate.py), [качество](../quality/report.md), [CD](../quality/report.md#поставка)|AT-001, 014, 015, инструменты сборки, пороги и операции с данными|
+|[Нагрузка](../quality/report.md#нагрузка), [обрыв и остановка](../quality/report.md#восстановление-очереди)|AT-012, 013, 021, длительность и границы восстановления|

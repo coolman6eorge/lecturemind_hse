@@ -12,8 +12,9 @@ results = {
 }
 Path("artifacts").mkdir(exist_ok=True)
 Path("artifacts/radon.json").write_text(json.dumps(results, indent=2))
+review = Path("docs/quality/test-strategy.md").read_text().partition("## Разбор сложности\n")[2]
 for name, n in results.items():
     if n > 15:
-        if f"`{name}`" not in Path("docs/quality/complexity.md").read_text():
+        if f"`{name}`" not in review:
             raise SystemExit(f"Нужно ревью {name} ({n})")
         print(name, n)
