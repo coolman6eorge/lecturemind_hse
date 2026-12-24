@@ -20,13 +20,28 @@ MAX_ITEMS = 100
 MAX_TOTAL = 32768 * MIB
 TRANSFERS = threading.BoundedSemaphore(int(os.getenv("LM_TRANSFERS", "2")))
 
-# Для старых заданий до появления счётчика известна только строка предупреждения.
-ANALYSIS_FALLBACK = """CASE WHEN j.state='succeeded' AND s.status='ready' AND j.error IS NOT NULL
-  THEN COALESCE(
-    (SELECT (stats->>'fallback_fragments')::int > 0 FROM steps
-     WHERE job_id=j.id AND step='extract' AND stats->>'warning'=j.error ORDER BY id DESC LIMIT 1),
-    j.error LIKE '%Материал дополнительно разобран правилами.')
-  ELSE false END"""
+
+def mark_fallback(db: Connection, records: list[Row], *, key: str = "job_id") -> None:
+    """Проверяем все предупреждения страницы одним запросом по доступным заданиям."""
+    ids = [r[key] for r in records if r["error"] is not None]
+    matches = set()
+    if ids:
+        # У старых заданий вместо счётчика есть только текст предупреждения.
+        found = rows(
+            db,
+            """SELECT j.id, j.error FROM jobs j JOIN sources s ON s.id=j.source_id
+               WHERE j.id=ANY(:ids) AND j.state='succeeded' AND s.status='ready'
+                 AND j.error IS NOT NULL AND COALESCE(
+                   (SELECT (stats->>'fallback_fragments')::int > 0 FROM steps
+                    WHERE job_id=j.id AND step='extract' AND stats->>'warning'=j.error
+                    ORDER BY id DESC LIMIT 1),
+                   j.error LIKE :legacy)""",
+            ids=ids,
+            legacy="%Материал дополнительно разобран правилами.",
+        )
+        matches = {(r["id"], r["error"]) for r in found}
+    for record in records:
+        record["analysis_fallback"] = (record[key], record["error"]) in matches
 
 
 def limits(name: str, size: int) -> str:
@@ -73,12 +88,13 @@ def batch(db: Connection, user: int, bid: int) -> Row:
     record = need(first(db, "SELECT * FROM batches WHERE id=:b AND owner=:u", b=bid, u=user))
     record["items"] = rows(
         db,
-        f"""SELECT i.*,j.id job_id,j.step,j.state job_state,j.error,s.status,j.offset_ms,s.duration_ms,
-        {ANALYSIS_FALLBACK} AS analysis_fallback FROM items i
+        """SELECT i.*,j.id job_id,j.step,j.state job_state,j.error,s.status,j.offset_ms,s.duration_ms
+      FROM items i
       LEFT JOIN sources s ON s.id=i.source_id LEFT JOIN jobs j ON s.id=j.source_id
       WHERE i.batch_id=:b ORDER BY i.id""",
         b=bid,
     )
+    mark_fallback(db, record["items"])
     return record
 
 

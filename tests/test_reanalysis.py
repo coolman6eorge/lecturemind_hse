@@ -7,7 +7,7 @@ import pytest
 import test_core
 from test_core import account, process, send
 
-from lecturemind import openrouter, worker
+from lecturemind import materials, openrouter, worker
 from lecturemind.db import engine, rows
 
 student = test_core.student
@@ -90,6 +90,41 @@ def test_legacy_warning_can_be_retried(degraded):
     process(c, upload)
     assert c.get(path).json()["error"] is None
     remote.assert_called_once()
+
+
+def test_fallback_matches_only_affected_source_in_lesson_and_import(degraded):
+    c, course, upload, path, _, _ = degraded
+    cid = c.get(course).json()["id"]
+    video = send(c, cid, 7)
+    process(c, video)
+    lid = c.get(course + "/lessons").json()[0]["id"]
+    c.put(f"sources/{upload['source_id']}/links", json={"lesson_ids": [lid]}).raise_for_status()
+    batch = f"imports/{upload['batch_id']}"
+    lesson = f"lessons/{lid}"
+    expected = {upload["job_id"]: True, video["job_id"]: False}
+    for data in (c.get(course + "/sources").json(), c.get(lesson).json()["sources"]):
+        assert {r["job_id"]: r["analysis_fallback"] for r in data} == expected
+    assert c.get(batch).json()["items"][0]["analysis_fallback"]
+    c.post(path + "/retry").raise_for_status()
+    assert not c.get(batch).json()["items"][0]["analysis_fallback"]
+    assert not any(r["analysis_fallback"] for r in c.get(lesson).json()["sources"])
+
+
+def test_retry_rechecks_warning_if_another_transaction_changed_it(degraded, monkeypatch):
+    c, _, _, path, _, remote = degraded
+    read_job = materials.job
+
+    def changed(db, user, jid):
+        snapshot = read_job(db, user, jid)
+        assert snapshot["analysis_fallback"]
+        with engine.begin() as other:
+            rows(other, "UPDATE jobs SET error='Нет векторов' WHERE id=:j", j=jid)
+        return snapshot
+
+    monkeypatch.setattr(materials, "job", changed)
+    assert c.post(path + "/retry").status_code == 409
+    assert c.get(path).json()["error"] == "Нет векторов"
+    remote.assert_not_called()
 
 
 def test_cancel_and_failure_keep_material_published(degraded):

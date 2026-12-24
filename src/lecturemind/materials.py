@@ -10,7 +10,7 @@ from . import openrouter
 from .auth import User
 from .catalog import SOURCE_SQL, job
 from .db import Connection, Problem, Row, course, encode, engine, first, need, rows, source, storage
-from .imports import ANALYSIS_FALLBACK, accept, link, organize, preview, reconcile
+from .imports import accept, link, mark_fallback, organize, preview, reconcile
 from .worker import refresh
 
 router = APIRouter()
@@ -126,6 +126,7 @@ def detail(user: User, lid: int) -> Row:
             + " JOIN lesson_sources ls ON s.id=ls.source_id WHERE ls.lesson_id=:l ORDER BY ls.part,s.id",
             l=lid,
         )
+        mark_fallback(db, src)
         summary = rows(
             db,
             """WITH available AS (
@@ -308,14 +309,15 @@ def manage(user: User, jid: int, action: Literal["cancel", "retry"]) -> Row:
         else:
             updated = first(
                 db,
-                f"""UPDATE jobs j SET state='queued',available=now(),attempts=0,error=NULL,finished=NULL,
+                """UPDATE jobs j SET state='queued',available=now(),attempts=0,error=NULL,finished=NULL,
                 step=CASE WHEN j.state='succeeded' THEN 'extract' ELSE j.step END
                 FROM sources s WHERE j.id=:j AND j.source_id=s.id AND (
                     j.state IN ('failed','cancelled') OR
-                    (:remote AND {ANALYSIS_FALLBACK})
+                    (:reanalyze AND j.state='succeeded' AND s.status='ready' AND j.error=:warning)
                 ) RETURNING j.state""",
                 j=jid,
-                remote=openrouter.settings().remote,
+                reanalyze=openrouter.settings().remote and j["analysis_fallback"],
+                warning=j["error"],
             )
         if not updated:
             raise Problem(409, "Действие недоступно для текущего состояния")

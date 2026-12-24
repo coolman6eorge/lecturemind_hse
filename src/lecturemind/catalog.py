@@ -238,8 +238,7 @@ def single(
         }
 
 
-SOURCE_SQL = f"""SELECT s.id,s.kind,s.name,s.status,s.size,s.created,s.language,s.duration_ms,j.id job_id,j.step,j.state,j.error,j.offset_ms,
-{imports.ANALYSIS_FALLBACK} AS analysis_fallback,
+SOURCE_SQL = """SELECT s.id,s.kind,s.name,s.status,s.size,s.created,s.language,s.duration_ms,j.id job_id,j.step,j.state,j.error,j.offset_ms,
 ARRAY(SELECT lesson_id FROM lesson_sources WHERE source_id=s.id) lesson_ids FROM sources s JOIN jobs j ON s.id=j.source_id"""
 
 
@@ -247,13 +246,15 @@ ARRAY(SELECT lesson_id FROM lesson_sources WHERE source_id=s.id) lesson_ids FROM
 def sources(user: User, cid: int, limit: Limit = 200, offset: Offset = 0) -> list[Row]:
     with engine.begin() as db:
         course(db, user, cid)
-        return rows(
+        result = rows(
             db,
             SOURCE_SQL + " WHERE s.course_id=:c ORDER BY s.id DESC LIMIT :l OFFSET :o",
             c=cid,
             l=limit,
             o=offset,
         )
+        imports.mark_fallback(db, result)
+        return result
 
 
 @router.get("/sources/{sid}/content")
@@ -303,16 +304,17 @@ def context(user: User, fid: int) -> Row:
 
 
 def job(db: Connection, user: int, jid: int) -> Row:
-    return need(
+    result = need(
         first(
             db,
-            f"""SELECT j.id,j.source_id,j.state,j.step,j.attempts,j.offset_ms,j.error,j.created,j.finished,j.request_id,
-            {imports.ANALYSIS_FALLBACK} AS analysis_fallback
+            """SELECT j.id,j.source_id,j.state,j.step,j.attempts,j.offset_ms,j.error,j.created,j.finished,j.request_id
     FROM jobs j JOIN sources s ON s.id=j.source_id JOIN courses c ON c.id=s.course_id WHERE j.id=:j AND c.owner=:u""",
             j=jid,
             u=user,
         )
     )
+    imports.mark_fallback(db, [result], key="id")
+    return result
 
 
 @router.get("/jobs/{jid}")
