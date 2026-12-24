@@ -13,6 +13,8 @@ import {
   LogOut,
   MessagesSquare,
   Plus,
+  Archive,
+  ArchiveRestore,
   X,
 } from "lucide-react";
 import {
@@ -264,8 +266,9 @@ type Data = {
 };
 async function all<T>(url: string) {
   let list: T[] = [];
+  const prefix = url + (url.includes("?") ? "&" : "?");
   for (;;) {
-    const page = await api<T[]>(url + "?limit=500&offset=" + list.length);
+    const page = await api<T[]>(prefix + "limit=500&offset=" + list.length);
     list = list.concat(page);
     if (page.length < 500) return list;
   }
@@ -274,7 +277,10 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
   const [courses, setCourses] = useState<Course[]>([]),
     [data, setData] = useState<Data>(),
     [examples, showExamples] = useState(false),
-    [newCourse, create] = useState(false);
+    [newCourse, create] = useState(false),
+    [archive, showArchive] = useState<Course | "list">(),
+    [archived, setArchived] = useState<Course[]>(),
+    [saving, setSaving] = useState<number>();
   const [panel, open] = useState<Panel | null>(null),
     [selected, select] = useState<number[]>([]);
   const [revision, tick] = useState(0),
@@ -289,8 +295,8 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
   function visit(cid: number, page: Page = "Обзор", id = 0) {
     location.hash = [cid, page, id].join("/");
   }
-  const cid =
-    courses.find((c) => c.id === where.cid)?.id || courses.at(-1)?.id || 0;
+  const current = courses.find((c) => c.id === where.cid) ?? courses.at(-1);
+  const cid = current?.id ?? 0;
   const go = (page: Page, id = 0) => visit(cid, page, id);
   useEffect(() => {
     function change() {
@@ -306,12 +312,26 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
     void all<Course>("/courses").then(setCourses).catch(error);
   }, [error]);
   useEffect(() => {
+    if (archive !== "list") return;
+    let alive = true;
+    all<Course>("/courses?archived=true")
+      .then((list) => {
+        if (alive) setArchived(list);
+      })
+      .catch((e) => {
+        if (alive) error(e);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [archive, error]);
+  useEffect(() => {
     select([]);
     open(null);
   }, [cid]);
   useEffect(() => {
     let alive = true;
-    if (cid) {
+    if (cid && !saving) {
       const path = "/courses/" + cid;
       Promise.all([
         api<Course>(path),
@@ -329,15 +349,15 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
     return () => {
       alive = false;
     };
-  }, [cid, revision, error]);
+  }, [cid, revision, error, saving]);
   const processing = data?.sources.some((s) =>
     ["queued", "running", "retry_wait"].includes(s.state),
   );
   useEffect(() => {
-    if (!processing) return;
+    if (!processing || saving) return;
     const id = setInterval(refresh, 2600);
     return () => clearInterval(id);
-  }, [processing, refresh]);
+  }, [processing, refresh, saving]);
   function add(form: HTMLFormElement) {
     run(async () => {
       const c = await api<Course>(
@@ -349,6 +369,44 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
       visit(c.id);
       create(false);
     });
+  }
+  function closeArchive() {
+    showArchive(undefined);
+    setArchived(undefined);
+    notify("");
+  }
+  async function setCourseArchived(course: Course, hidden: boolean) {
+    if (saving) return;
+    setSaving(course.id);
+    notify("");
+    try {
+      const updated = await api<Course>(
+        "/courses/" + course.id + "/archive",
+        "PUT",
+        {
+          archived: hidden,
+        },
+      );
+      const active = courses.filter((c) => c.id !== course.id);
+      if (!hidden) active.push(updated);
+      const next = active.at(-1);
+      setCourses(active);
+      setData(undefined);
+      select([]);
+      open(null);
+      closeArchive();
+      history.replaceState(
+        null,
+        "",
+        next ? "#" + next.id + "/Обзор/0" : location.pathname + location.search,
+      );
+      navigate(route());
+      window.scrollTo(0, 0);
+    } catch (e) {
+      error(e);
+    } finally {
+      setSaving(undefined);
+    }
   }
   const noticeBox = notice && (
     <div role="alert" className="warn">
@@ -388,6 +446,20 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
           >
             <CirclePlus size={20} />
           </button>
+          {current && (
+            <button
+              className="icon"
+              aria-haspopup="dialog"
+              title="Убрать курс в архив"
+              aria-label="Убрать курс в архив"
+              onClick={() => {
+                notify("");
+                showArchive(current);
+              }}
+            >
+              <Archive size={18} />
+            </button>
+          )}
         </div>
         <nav>
           {Object.entries(pages).map(([name, Icon]) => (
@@ -402,12 +474,25 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
             </button>
           ))}
         </nav>
-        {user.demo && (
-          <button className="exampleLink" onClick={() => showExamples(true)}>
-            <GraduationCap size={19} />
-            Примеры предметов
+        <div className="courseTools">
+          <button
+            className="exampleLink"
+            aria-haspopup="dialog"
+            onClick={() => {
+              notify("");
+              showArchive("list");
+            }}
+          >
+            <ArchiveRestore size={18} />
+            Архив курсов
           </button>
-        )}
+          {user.demo && (
+            <button className="exampleLink" onClick={() => showExamples(true)}>
+              <GraduationCap size={19} />
+              Примеры предметов
+            </button>
+          )}
+        </div>
         <div className="account">
           <span className="avatar">{user.login[0].toUpperCase()}</span>
           <div>
@@ -434,14 +519,12 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
           <h1>{where.page}</h1>
           <ServerMode user={user} />
         </div>
-        {!newCourse && !panel && noticeBox}
+        {!newCourse && !archive && !panel && noticeBox}
         {!cid ? (
           <div className="hero">
             <div>
-              <h1>Создайте первый курс</h1>
-              <p>
-                В нём будут храниться материалы, задания и история вопросов.
-              </p>
+              <h1>Нет активных курсов</h1>
+              <p>Создайте новый курс или верните один из архива.</p>
               <div className="row">
                 <button onClick={() => create(true)}>
                   <Plus size={18} />
@@ -550,6 +633,60 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
             <button className="primary">Создать курс</button>
           </form>
         </Dialog>
+      )}
+      {archive === "list" ? (
+        <Dialog title="Архив курсов" busy={!!saving} close={closeArchive}>
+          {archived ? noticeBox : notice && <p role="alert">{notice}</p>}
+          {!archived && !notice && <p role="status">Загружаем архив…</p>}
+          {archived?.length === 0 && <p>В архиве пока нет курсов.</p>}
+          {archived?.map((course) => (
+            <div className="between archivedCourse" key={course.id}>
+              <div>
+                <strong>{course.name}</strong>
+                <small>{course.semester}</small>
+              </div>
+              <button
+                className="thin"
+                aria-label={`Вернуть курс «${course.name}» · ${course.semester}`}
+                disabled={!!saving}
+                onClick={() => void setCourseArchived(course, false)}
+              >
+                <ArchiveRestore size={16} />
+                {saving === course.id ? "Возвращаем…" : "Вернуть"}
+              </button>
+            </div>
+          ))}
+        </Dialog>
+      ) : (
+        archive && (
+          <Dialog
+            title="Убрать курс в архив?"
+            busy={!!saving}
+            close={closeArchive}
+          >
+            <strong>
+              {archive.name} · {archive.semester}
+            </strong>
+            <p>
+              Файлы, задания и история сохранятся. Обработка записей
+              продолжится. Курс можно вернуть из раздела «Архив курсов».
+            </p>
+            {noticeBox}
+            <div className="row courseActions">
+              <button disabled={!!saving} onClick={closeArchive}>
+                Отмена
+              </button>
+              <button
+                className="primary"
+                disabled={!!saving}
+                onClick={() => void setCourseArchived(archive, true)}
+              >
+                <Archive size={17} />
+                {saving ? "Архивируем…" : "В архив"}
+              </button>
+            </div>
+          </Dialog>
+        )
       )}
     </div>
   );

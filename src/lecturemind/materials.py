@@ -41,7 +41,7 @@ def rules(user: User) -> list[Row]:
     with engine.begin() as db:
         return rows(
             db,
-            "SELECT r.* FROM rules r JOIN courses c ON c.id=r.course_id WHERE c.owner=:u ORDER BY r.id",
+            "SELECT r.* FROM rules r JOIN courses c ON c.id=r.course_id WHERE c.owner=:u AND NOT c.archived ORDER BY r.id",
             u=user,
         )
 

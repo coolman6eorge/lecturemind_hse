@@ -151,6 +151,16 @@
               "default": 0,
               "title": "Offset"
             }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Archived"
+            }
           }
         ],
         "responses": {
@@ -206,6 +216,58 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Details Api V1 Courses  Cid  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/courses/{cid}/archive": {
+      "put": {
+        "summary": "Убрать курс в архив или вернуть его",
+        "description": "Изменяет видимость курса у владельца, сохраняя файлы и очередь обработки.",
+        "operationId": "archive_course_api_v1_courses__cid__archive_put",
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Cid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveCourse"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Archive Course Api V1 Courses  Cid  Archive Put"
                 }
               }
             }
@@ -1446,7 +1508,7 @@
     "/api/v1/calendar": {
       "get": {
         "summary": "Personal Calendar",
-        "description": "Только подтверждённые сроки по всем предметам текущего владельца.",
+        "description": "Подтверждённые сроки по активным предметам текущего владельца.",
         "operationId": "personal_calendar_api_v1_calendar_get",
         "responses": {
           "200": {
@@ -2213,6 +2275,19 @@
   },
   "components": {
     "schemas": {
+      "ArchiveCourse": {
+        "properties": {
+          "archived": {
+            "type": "boolean",
+            "title": "Archived"
+          }
+        },
+        "type": "object",
+        "required": [
+          "archived"
+        ],
+        "title": "ArchiveCourse"
+      },
       "Author": {
         "properties": {
           "chat_id": {

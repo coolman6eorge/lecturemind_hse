@@ -37,6 +37,8 @@ NOTES = {
     "evidence": "NFR-011 · цитата из фрагмента",
 }
 TABLES = dict(re.findall(r"CREATE TABLE (\w+) \((.+?)\);", DDL, re.S))
+# Дополнение исходной схемы из migrations/versions/course_archive.py (lm_002).
+TABLES["courses"] += ", archived boolean NOT NULL DEFAULT false"
 ORDER = [name for _, names in COLUMNS for name in names]
 if sorted(ORDER) != sorted(TABLES):
     raise ValueError("Сверьте состав таблиц с миграцией")
@@ -150,7 +152,7 @@ for position, (heading, names) in enumerate(COLUMNS):
 text(
     24,
     bottom + 24,
-    "Владелец — автор проекта    •    Проектное решение    •    Миграция initial.sql",
+    "Владелец — автор проекта    •    Проектное решение    •    Схема lm_002",
     16,
     MUTED,
 )

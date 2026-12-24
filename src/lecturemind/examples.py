@@ -206,6 +206,13 @@ def import_example(user: User, slug: str, request: Request, response: Response) 
                 slug=slug,
             )
             if previous:
+                # Повторный выбор примера возвращает сохранённый курс без повторной обработки.
+                rows(
+                    db,
+                    "UPDATE courses SET archived=false WHERE id=:c AND owner=:u AND archived",
+                    c=previous["course_id"],
+                    u=user,
+                )
                 return Imported(**previous)
             result = _accept(db, user, example, request.state.rid, cleanup)
         # Файлы остаются только после успешной фиксации партии и заданий в БД.

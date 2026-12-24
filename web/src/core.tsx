@@ -322,11 +322,13 @@ export function Dialog({
   children,
   close,
   drawer = false,
+  busy = false,
 }: {
   title: string;
   children: ReactNode;
   close: () => void;
   drawer?: boolean;
+  busy?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -339,15 +341,23 @@ export function Dialog({
       ref={ref}
       className={drawer ? "drawer" : ""}
       aria-label={title}
-      onCancel={close}
+      onCancel={(e) => {
+        if (busy) e.preventDefault();
+        else close();
+      }}
       onClick={(e) => {
-        if (e.target === ref.current) close();
+        if (!busy && e.target === ref.current) close();
       }}
     >
       <div className="dialogBody">
         <header className="between">
           <h2>{title}</h2>
-          <button className="icon" aria-label="Закрыть" onClick={close}>
+          <button
+            className="icon"
+            aria-label="Закрыть"
+            disabled={busy}
+            onClick={close}
+          >
             <X size={20} />
           </button>
         </header>

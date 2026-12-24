@@ -150,7 +150,7 @@ def history(user: User, aid: int) -> list[Row]:
 
 @router.get("/calendar")
 def personal_calendar(user: User) -> list[Row]:
-    """Только подтверждённые сроки по всем предметам текущего владельца."""
+    """Подтверждённые сроки по активным предметам текущего владельца."""
     with engine.begin() as db:
         return rows(
             db,
@@ -158,7 +158,7 @@ def personal_calendar(user: User) -> list[Row]:
                       cl.value deadline,cl.precision,'[]'::jsonb claims
                FROM courses c JOIN assignments a ON a.course_id=c.id
                JOIN claims cl ON cl.assignment_id=a.id
-               WHERE c.owner=:u AND cl.state='confirmed' AND cl.attribute='deadline'
+               WHERE c.owner=:u AND NOT c.archived AND cl.state='confirmed' AND cl.attribute='deadline'
                  AND cl.value IS NOT NULL ORDER BY cl.value,a.id""",
             u=user,
         )

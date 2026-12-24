@@ -354,6 +354,22 @@ aside .brand {
   padding: 12px 6px 12px 10px;
   font-weight: 690;
 }
+.courseTools {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1/-1;
+  gap: 8px;
+}
+.courseActions {
+  justify-content: flex-end;
+}
+.archivedCourse + .archivedCourse {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.archivedCourse > div {
+  flex: 1 1 155px;
+}
 nav {
   display: flex;
   flex-direction: column;
@@ -841,6 +857,15 @@ iframe {
   .courseSelector,
   nav {
     grid-column: 1/-1;
+  }
+  .courseTools {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .courseTools button {
+    flex: 1 1 154px;
+    padding: 8px 6px;
+    font-size: 13px;
   }
   nav {
     flex-direction: row;

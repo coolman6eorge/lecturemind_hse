@@ -143,6 +143,8 @@ beforeEach(() => {
     "/health/live": { demo: true },
     "/me": student,
     "/courses": [course],
+    "/courses?archived=true": [],
+    "/courses/1/archive": course,
     "/courses/1": course,
     "/courses/1/lessons": [lesson],
     "/courses/1/sources": [source, doc],
@@ -173,6 +175,7 @@ beforeEach(() => {
     "fetch",
     vi.fn(async (url: string, options: RequestInit) => {
       const path = url.replace("/api/v1", "").split("?")[0];
+      const query = new URL(url, "http://localhost").searchParams;
       calls.push({
         path,
         body: options.body && JSON.parse(String(options.body)),
@@ -188,7 +191,12 @@ beforeEach(() => {
                   { ...item, ...(data["/imports/preview"] as object[])[0] },
                 ],
               }
-            : data[path] || {};
+            : path === "/courses" && query.get("archived") === "true"
+              ? (data["/courses?archived=true"] as unknown[]).slice(
+                  Number(query.get("offset")),
+                  Number(query.get("offset")) + Number(query.get("limit")),
+                )
+              : data[path] || {};
       return {
         ok: path !== failure,
         status: path === failure ? 409 : 200,
@@ -236,6 +244,97 @@ it("показывает ошибки входа, создаёт первый к
   await button("Выйти");
   await screen.findByText("Вход в кабинет");
   expect(has("/sessions/current")).toBe(true);
+});
+it("перед отправкой в архив показывает курс и условия, при отмене ничего не меняет", async () => {
+  await start("Материалы");
+  await screen.findByLabelText("Найти материал");
+  await button("Убрать курс в архив");
+  const dialog = within(
+    screen.getByRole("dialog", { name: "Убрать курс в архив?" }),
+  );
+  expect(dialog.getByText("Теория · Осень 2026")).toBeTruthy();
+  expect(
+    dialog.getByText(/Файлы.*сохранятся.*Обработка записей продолжится/),
+  ).toBeTruthy();
+  fireEvent.click(dialog.getByRole("button", { name: "Отмена" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByLabelText("Найти материал")).toBeTruthy();
+  expect(calls.every((c) => c.method === "GET")).toBe(true);
+});
+it("архивирует выбранный курс, открывает оставшийся, при возврате переключается на восстановленный", async () => {
+  const other = { ...course, id: 2, name: "Практика" };
+  data["/courses"] = [course, other];
+  data["/courses/2"] = other;
+  for (const list of ["lessons", "sources", "assignments"])
+    data["/courses/2/" + list] = [];
+  history.replaceState(null, "", "/#1/Обзор/0");
+  await start("Занятия");
+  fireEvent.click(await screen.findByLabelText("Выбрать Семинар"));
+  await button("Убрать курс в архив");
+  const confirm = screen.getByRole("button", { name: "В архив" });
+  fireEvent.click(confirm);
+  fireEvent.click(confirm);
+  await screen.findByRole("heading", { name: "Практика" });
+  expect(decodeURIComponent(location.hash)).toBe("#2/Обзор/0");
+  expect(screen.queryByRole("option", { name: /Теория/ })).toBeNull();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  data["/courses?archived=true"] = [course];
+  await button("Архив курсов");
+  await button(/Вернуть курс «Теория»/);
+  await screen.findByRole("heading", { name: "Теория" });
+  expect(decodeURIComponent(location.hash)).toBe("#1/Обзор/0");
+  await button("Занятия");
+  expect(
+    ((await screen.findByLabelText("Выбрать Семинар")) as HTMLInputElement)
+      .checked,
+  ).toBe(false);
+  expect(calls.filter((c) => c.method !== "GET")).toEqual([
+    { path: "/courses/1/archive", method: "PUT", body: { archived: true } },
+    { path: "/courses/1/archive", method: "PUT", body: { archived: false } },
+  ]);
+});
+it("оставляет курс при ошибке и даёт вернуть его даже без активных курсов", async () => {
+  data["/courses/1/sources"] = [{ ...source, state: "running" }];
+  await start();
+  await button("Убрать курс в архив");
+  const dialog = within(screen.getByRole("dialog"));
+  failure = "/courses/1/archive";
+  await button("В архив");
+  await dialog.findByText("Обновите карточку");
+  expect(screen.getByRole("option", { name: /Теория/ })).toBeTruthy();
+  failure = "";
+  await button("В архив");
+  await screen.findByText("Нет активных курсов");
+  expect(location.hash).toBe("");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Убрать курс в архив" }),
+  ).toBeNull();
+  data["/courses?archived=true"] = [course];
+  await button("Архив курсов");
+  failure = "/courses/1/archive";
+  await button(/Вернуть курс «Теория»/);
+  await screen.findByText("Обновите карточку");
+  failure = "";
+  await button(/Вернуть курс «Теория»/);
+  await screen.findByRole("heading", { name: "Теория" });
+  expect(screen.getByRole("option", { name: /Теория/ })).toBeTruthy();
+});
+it("открывает пустой архив и получает все страницы при следующем открытии", async () => {
+  data["/courses"] = [];
+  data["/me"] = { ...student, demo: false };
+  render(<App />);
+  await button("Архив курсов");
+  await screen.findByText("В архиве пока нет курсов.");
+  await button("Закрыть");
+  data["/courses?archived=true"] = Array.from({ length: 501 }, (_, n) => ({
+    ...course,
+    id: n + 1,
+    name: "Предмет " + (n + 1),
+  }));
+  await button("Архив курсов");
+  await screen.findByText("Предмет 501");
+  expect(screen.getByText("Предмет 1")).toBeTruthy();
 });
 it("передаёт версию, обрабатывает конфликт и исправление", async () => {
   await start("Задания");

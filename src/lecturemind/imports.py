@@ -47,7 +47,8 @@ def preview(db: Connection, user: int, cid: int | None, opt: Row) -> Row:
     if not match:
         possible = rows(
             db,
-            "SELECT DISTINCT r.course_id FROM rules r JOIN courses c ON r.course_id=c.id WHERE c.owner=:u AND lower(r.pattern)=ANY(:names)",
+            """SELECT DISTINCT r.course_id FROM rules r JOIN courses c ON r.course_id=c.id
+            WHERE c.owner=:u AND NOT c.archived AND lower(r.pattern)=ANY(:names)""",
             u=user,
             names=[s.casefold() for s in Path(name).parts] + Path(name).stem.casefold().split(),
         )

@@ -34,6 +34,16 @@ def add_course(user: User, data: NewCourse) -> Row:
     except (ZoneInfoNotFoundError, ValueError) as e:
         raise Problem(422, "Неизвестный часовой пояс") from e
     with engine.begin() as db:
+        if first(
+            db,
+            "SELECT id FROM courses WHERE owner=:u AND name=:n AND semester=:s AND archived",
+            u=user,
+            n=data.name,
+            s=data.semester,
+        ):
+            raise Problem(
+                409, "Такой курс уже есть в архиве. Откройте «Архив курсов» и верните его."
+            )
         return first(
             db,
             "INSERT INTO courses(owner,name,semester,timezone) VALUES(:u,:name,:semester,:timezone) RETURNING *",
@@ -43,11 +53,14 @@ def add_course(user: User, data: NewCourse) -> Row:
 
 
 @router.get("/courses")
-def courses(user: User, limit: Limit = 100, offset: Offset = 0) -> list[Row]:
+def courses(
+    user: User, limit: Limit = 100, offset: Offset = 0, archived: bool = False
+) -> list[Row]:
     with engine.begin() as db:
         return rows(
             db,
-            "SELECT * FROM courses WHERE owner=:u ORDER BY id LIMIT :l OFFSET :o",
+            "SELECT * FROM courses WHERE owner=:u AND archived=:a ORDER BY id LIMIT :l OFFSET :o",
+            a=archived,
             u=user,
             l=limit,
             o=offset,
@@ -61,6 +74,25 @@ def details(user: User, cid: int) -> Row:
             **course(db, user, cid),
             "trusted": rows(db, "SELECT * FROM trusted_authors WHERE course_id=:c", c=cid),
         }
+
+
+class ArchiveCourse(BaseModel):
+    archived: bool = Field(strict=True)
+
+
+@router.put("/courses/{cid}/archive", summary="Убрать курс в архив или вернуть его")
+def archive_course(user: User, cid: int, data: ArchiveCourse) -> Row:
+    """Изменяет видимость курса у владельца, сохраняя файлы и очередь обработки."""
+    with engine.begin() as db:
+        return need(
+            first(
+                db,
+                "UPDATE courses SET archived=:a WHERE id=:c AND owner=:u RETURNING *",
+                a=data.archived,
+                c=cid,
+                u=user,
+            )
+        )
 
 
 @router.put("/courses/{cid}/trusted-authors")
@@ -129,7 +161,9 @@ def list_imports(user: User, limit: Limit = 10, offset: Offset = 0) -> list[Row]
             imports.batch(db, user, b["id"])
             for b in rows(
                 db,
-                "SELECT id FROM batches WHERE owner=:u ORDER BY id DESC LIMIT :l OFFSET :o",
+                """SELECT b.id FROM batches b LEFT JOIN courses c ON c.id=b.course_id
+                WHERE b.owner=:u AND c.archived IS NOT TRUE
+                ORDER BY b.id DESC LIMIT :l OFFSET :o""",
                 u=user,
                 l=limit,
                 o=offset,
