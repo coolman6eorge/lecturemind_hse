@@ -1,0 +1,10 @@
+PASS Compose: ключ только в API и воркере
+{"ok":true,"version":"be08b83f3061c6a65b1a22225c76711a55f95845","demo":true,"migration":"lm_001"}
+LectureMind • http://127.0.0.1:18096/ • http://127.0.0.1:18096/docs
+Языковая модель: openrouter openrouter/free. Речь: openrouter. Векторы: off.
+Языковая модель: openrouter openrouter/free. Речь: openrouter. Векторы: off.
+PASS /me: OpenRouter, ключ не передаётся
+PASS Старый маршрут отключён
+PASS В клиентской сборке нет настроек API-ключа
+PASS Chrome: предупреждение перед импортом
+PASS Chrome: OpenRouter включён без настройки в интерфейсе, ключ отсутствует

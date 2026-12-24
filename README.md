@@ -4,7 +4,7 @@
 
 **Архив проверки КТ-4 · cp4-r2 от 22.12.2026.** [Проверка всех 16 страниц регламента](docs/requirements/regulation-audit.md) · [Протокол приёмки](docs/acceptance/protocol.md) · [Качество](docs/quality/report.md) · [Эксплуатация](docs/operations/runbook.md) · [Демонстрация](docs/defense/live-demo.md)
 
-**Обновление от 23.12.2026** · [Запись русского примера](docs/defense/demo-ru.mp4) · [Протокол и повтор проверки](docs/quality/russian-courses.md) · [Комплекты для ручной загрузки](examples/ru/README.md)
+**Обновление от 24.12.2026** · [Серверный OpenRouter и проверка](docs/quality/server-provider.md) · [Запись русского примера](docs/defense/demo-server.mp4) · [Комплекты для ручной загрузки](examples/ru/README.md)
 
 ## Быстрый старт
 

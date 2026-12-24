@@ -1,0 +1,29 @@
+LM_IMAGE=lecturemind:ai docker compose -f compose.yaml -f compose.ai.yaml exec -T worker python -m lecturemind.check_models
+Языковая модель: local Qwen2.5-1.5B-Instruct@91cad511-Q4_K_M. Речь: local. Векторы: local.
+2026-12-24 14:35:19.825673294 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+Проверка языковой модели пройдена.
+{"ok":true,"version":"be08b83f3061c6a65b1a22225c76711a55f95845","demo":true,"migration":"lm_001"}
+LectureMind • http://127.0.0.1:18097/ • http://127.0.0.1:18097/docs
+.venv/bin/python scripts/demo_ru.py --show-calendar
+«Алгоритмы» загружен. В календарь добавлены четыре учебных срока.
+«Базы данных» загружен. В календарь добавлены четыре учебных срока.
+«Дизайн интерфейсов» загружен. В календарь добавлены четыре учебных срока.
+.venv/bin/python scripts/browser_ru.py --record
+PASS Вёрстка · каталог
+PASS Вёрстка · календарь
+PASS Вёрстка · телефон
+PASS Вёрстка · два-предмета
+PASS Общий календарь открывает правильный предмет
+PASS Вёрстка · семестр
+PASS Алгоритмы · 5 файлов, 2 занятия, 4 срока и 4 ответа
+PASS Базы данных · 5 файлов, 2 занятия, 4 срока и 4 ответа
+PASS Дизайн интерфейсов · 5 файлов, 2 занятия, 4 срока и 4 ответа
+PASS Настройки модели заданы на сервере
+PASS Вёрстка · режим
+PASS Вёрстка · пять-файлов
+PASS После ручной загрузки сроки ожидают решения
+PASS Серверная модель выбрала фрагмент русской записи
+PASS Вёрстка · видео
+PASS Вёрстка · перенос
+PASS Перенос 24 → 26 декабря после решения
+PASS Ошибок браузера и HTTP нет

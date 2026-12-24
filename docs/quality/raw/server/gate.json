@@ -1,0 +1,176 @@
+{
+  "modules": {
+    "src/lecturemind/catalog.py": [
+      151,
+      154,
+      false
+    ],
+    "src/lecturemind/worker.py": [
+      174,
+      204,
+      true
+    ],
+    "src/lecturemind/auth.py": [
+      44,
+      45,
+      false
+    ],
+    "src/lecturemind/ingestion.py": [
+      255,
+      275,
+      true
+    ],
+    "src/lecturemind/db.py": [
+      35,
+      35,
+      false
+    ],
+    "src/lecturemind/analysis.py": [
+      76,
+      76,
+      true
+    ],
+    "src/lecturemind/domain.py": [
+      127,
+      127,
+      true
+    ],
+    "src/lecturemind/openrouter.py": [
+      93,
+      98,
+      true
+    ],
+    "src/lecturemind/monitoring.py": [
+      20,
+      20,
+      false
+    ],
+    "src/lecturemind/decisions.py": [
+      83,
+      90,
+      true
+    ],
+    "src/lecturemind/ai.py": [
+      180,
+      185,
+      true
+    ],
+    "src/lecturemind/check_models.py": [
+      15,
+      24,
+      false
+    ],
+    "src/lecturemind/materials.py": [
+      129,
+      134,
+      true
+    ],
+    "src/lecturemind/__init__.py": [
+      0,
+      0,
+      false
+    ],
+    "src/lecturemind/imports.py": [
+      145,
+      164,
+      true
+    ],
+    "src/lecturemind/api.py": [
+      80,
+      90,
+      false
+    ],
+    "src/lecturemind/providers.py": [
+      18,
+      20,
+      true
+    ],
+    "src/lecturemind/seed.py": [
+      8,
+      10,
+      false
+    ],
+    "src/lecturemind/examples.py": [
+      98,
+      101,
+      true
+    ],
+    "src/lecturemind/retrieval.py": [
+      214,
+      225,
+      true
+    ],
+    "src/lecturemind/remote_media.py": [
+      106,
+      106,
+      true
+    ],
+    "src/lecturemind/schedule.py": [
+      27,
+      28,
+      true
+    ],
+    "web/src/App.tsx": [
+      109,
+      121,
+      true
+    ],
+    "web/src/main.tsx": [
+      0,
+      1,
+      true
+    ],
+    "web/src/Questions.tsx": [
+      46,
+      55,
+      true
+    ],
+    "web/src/Examples.tsx": [
+      21,
+      25,
+      true
+    ],
+    "web/src/Imports.tsx": [
+      118,
+      155,
+      true
+    ],
+    "web/src/Library.tsx": [
+      88,
+      104,
+      true
+    ],
+    "web/src/Tasks.tsx": [
+      44,
+      47,
+      true
+    ],
+    "web/src/Calendar.tsx": [
+      79,
+      79,
+      true
+    ],
+    "web/src/core.tsx": [
+      48,
+      51,
+      true
+    ],
+    "web/src/Processing.tsx": [
+      20,
+      20,
+      true
+    ]
+  },
+  "all": {
+    "covered": 2651,
+    "total": 2869,
+    "percent": 92.402,
+    "pass": true
+  },
+  "business": {
+    "covered": 2298,
+    "total": 2491,
+    "percent": 92.252,
+    "pass": true
+  }
+}
