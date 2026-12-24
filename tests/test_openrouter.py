@@ -29,11 +29,11 @@ def reply(body):
         assert schema["strict"]
         if schema["name"] == "source_analysis":
             sources = json.loads(body["messages"][1]["content"])["sources"]
-            evidence = [s for s in sources if s["text"] == TRANSCRIPT]
+            evidence = [s["id"] for group in sources for s in group if s["text"] == TRANSCRIPT]
             content = json.dumps(
                 {
                     "summary": [1],
-                    "evidence": [{"id": s["id"], "quote": s["text"]} for s in evidence],
+                    "evidence": evidence,
                 }
             )
         else:
@@ -276,6 +276,7 @@ def test_deepseek_needs_explicit_server_approval(upstream, monkeypatch):
     monkeypatch.setenv("OPENROUTER_ALLOW_PAID_DEEPSEEK", "1")
     assert providers.generate("Вопрос", {"1": "ответ"}) == ["1"]
     assert upstream[0]["model"] == "deepseek/deepseek-v4.1-flash-1214"
+    assert upstream[0]["reasoning"] == {"effort": "none"}
     monkeypatch.setenv("OPENROUTER_MODEL", "deepseek/another-model")
     with pytest.raises(ValueError, match="OPENROUTER_MODEL"):
         openrouter.settings()
@@ -284,3 +285,87 @@ def test_deepseek_needs_explicit_server_approval(upstream, monkeypatch):
     monkeypatch.setenv("OPENROUTER_AUDIO_MODEL", openrouter.DEEPSEEK)
     with pytest.raises(ValueError, match="OPENROUTER_AUDIO_MODEL"):
         openrouter.settings()
+
+
+def test_deepseek_recovers_once_after_token_limit(student, upstream, monkeypatch):
+    c, cid = student
+    monkeypatch.setenv("OPENROUTER_MODEL", openrouter.DEEPSEEK)
+    monkeypatch.setenv("OPENROUTER_ALLOW_PAID_DEEPSEEK", "1")
+    original = reply
+
+    def exhausted(body):
+        if len(upstream) == 1:
+            return {"choices": [{"finish_reason": "length", "message": {"content": None}}]}
+        return original(body)
+
+    monkeypatch.setattr("test_openrouter.reply", exhausted)
+    upload = send(c, cid, 1)
+    fragments = process(c, upload)
+    assert len(upstream) == 2
+    assert all(req["reasoning"] == {"effort": "none"} for req in upstream)
+    assert upstream[0]["messages"][1] == upstream[1]["messages"][1]
+    assert upstream[0]["messages"][0] != upstream[1]["messages"][0]
+    assert c.get(f"jobs/{upload['job_id']}").json()["error"] is None
+    assert fragments[0]["locator"]["summary_rank"] == 0
+
+
+@pytest.mark.parametrize("bad", [None, "{}", '{"summary":[],"evidence":[901]}', '{"summary":['])
+def test_bad_middle_batch_does_not_disable_later_batches(student, upstream, monkeypatch, bad):
+    c, cid = student
+    monkeypatch.setattr("lecturemind.analysis.BATCH_SIZE", 3)
+    original = reply
+
+    def broken(body):
+        if len(upstream) in (2, 3):
+            return {"choices": [{"message": {"content": bad}}]}
+        return original(body)
+
+    monkeypatch.setattr("test_openrouter.reply", broken)
+    upload = send(c, cid, 1)
+    fragments = process(c, upload)
+    assert len(upstream) == 4 and all("reasoning" not in req for req in upstream)
+    assert fragments[0]["locator"]["summary_rank"] == 0
+    assert fragments[-1]["locator"]["summary_rank"] == 1
+    job = c.get(f"jobs/{upload['job_id']}").json()
+    assert "3 из 7" in job["error"] and job["state"] == "succeeded"
+    with engine.begin() as db:
+        (step,) = rows(
+            db, "SELECT stats FROM steps WHERE job_id=:j AND step='extract'", j=job["id"]
+        )
+    assert step["stats"]["fallback_fragments"] == 3
+
+
+@pytest.mark.parametrize("error", [401, 429, 503, "refusal", "tool_calls"])
+def test_no_extra_requests_after_provider_rejection(student, upstream, monkeypatch, error):
+    c, cid = student
+    monkeypatch.setattr("lecturemind.analysis.BATCH_SIZE", 3)
+
+    def rejected(self, request):
+        upstream.append(request)
+        if isinstance(error, int):
+            return httpx.Response(error)
+        message = {"content": '{"summary":[1],"evidence":[]}', error: "blocked"}
+        return httpx.Response(200, json={"choices": [{"message": message}]})
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", rejected)
+    upload = send(c, cid, 1)
+    process(c, upload)
+    assert len(upstream) == 1
+    assert "7 из 7" in c.get(f"jobs/{upload['job_id']}").json()["error"]
+
+
+def test_cancellation_prevents_billable_repair(student, upstream, monkeypatch):
+    from lecturemind import worker
+
+    c, cid = student
+    upload = send(c, cid, 1)
+    path = f"jobs/{upload['job_id']}"
+
+    def cancel(body):
+        c.post(path + "/cancel").raise_for_status()
+        return {"choices": [{"finish_reason": "length", "message": {"content": None}}]}
+
+    monkeypatch.setattr("test_openrouter.reply", cancel)
+    assert worker.tick()
+    assert len(upstream) == 1
+    assert c.get(path).json()["state"] == "cancelled"

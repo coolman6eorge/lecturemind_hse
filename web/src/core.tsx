@@ -54,6 +54,7 @@ export type Source = {
   state: string;
   step: string;
   error?: string;
+  analysis_fallback?: boolean;
 };
 export type Locator = {
   type: string;
@@ -200,6 +201,7 @@ export function date(value: string | null, long = false) {
 }
 export const names: Record<string, string> = {
   succeeded: "Готово",
+  partial: "Неполный анализ",
   ready: "Готово",
   validate: "Проверка",
   parse: "Разбор",

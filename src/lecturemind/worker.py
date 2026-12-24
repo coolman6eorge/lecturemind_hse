@@ -212,27 +212,46 @@ def refresh(db: Connection, cid: int) -> None:
     )
 
 
+def _remote_batch(j: Row, batch: list[Row], stop: threading.Event) -> analysis.Analysis:
+    """Проверяем аренду и отмену также перед единственным исправлением ответа."""
+
+    def attempt(repair: bool) -> analysis.Analysis:
+        if stop.is_set():
+            raise RuntimeError("Обработка отменена.")
+        with engine.begin() as db:
+            guard(db, j)
+        return analysis.analyze(batch, repair=repair)
+
+    try:
+        return attempt(False)
+    except openrouter.InvalidAnswer:
+        return attempt(True)
+
+
 def _analyze(j: Row, fragments: list[Row], stop: threading.Event) -> analysis.Analysis:
     """Инференс между транзакциями. Сверяем аренду перед каждой следующей пачкой."""
     result = analysis.Analysis([], [])
     configured = openrouter.settings().remote
     remote = configured
+    fallback = 0
+    warning = ""
     summaries: list[list[int]] = []
     for start in range(0, len(fragments), analysis.BATCH_SIZE):
         if stop.is_set():
             raise RuntimeError("Обработка отменена.")
         batch = fragments[start : start + analysis.BATCH_SIZE]
         if remote:
-            with engine.begin() as db:
-                guard(db, j)
             try:
-                selected = analysis.analyze(batch)
+                selected = _remote_batch(j, batch, stop)
                 result.facts.extend(selected.facts)
                 summaries.append(selected.summary)
                 continue
             except openrouter.Unavailable as exc:
-                j["warning"] = f"{exc} Материал дополнительно разобран правилами."
-                remote = False
+                warning = str(exc)
+                # Сбой формата относится к конкретной пачке. При отказе сервиса останавливаем запросы.
+                remote = isinstance(exc, openrouter.InvalidAnswer)
+        if configured:
+            fallback += len(batch)
         for f in batch:
             facts = (
                 analysis.verified_facts(f, set())
@@ -240,6 +259,11 @@ def _analyze(j: Row, fragments: list[Row], stop: threading.Event) -> analysis.An
                 else domain.extract(f["text"], f["locator"])
             )
             result.facts.extend((f["id"], fact) for fact in facts)
+    if fallback:
+        j["warning"] = (
+            f"{warning} Только правилами обработано {fallback} из {len(fragments)} фрагментов."
+        )
+        j["fallback_fragments"] = fallback
     # Сначала по одной опорной цитате из разных частей длинной записи.
     for rank in range(analysis.SUMMARY_LIMIT):
         result.summary.extend(ids[rank] for ids in summaries if rank < len(ids))
@@ -288,11 +312,13 @@ def publish(j: Row, stop: threading.Event) -> None:
             provider=config.llm_provider if config.remote else "rules",
             model=config.llm_model if config.remote else "",
             summary=len(result.summary),
+            fallback_fragments=j.get("fallback_fragments", 0),
             warning=j.get("warning"),
         )
         for fid, fact in result.facts:
             link_fact(db, cid, by_id[fid], fact)
-        _save_summary(db, s["id"], result.summary)
+        if result.summary or not j.get("fallback_fragments"):
+            _save_summary(db, s["id"], result.summary)
         step(db, j, "publish", fragments=len(fragments))
         status = "NO_SPEECH" if not fragments and s["kind"] == "mp4" else "ready"
         rows(db, "UPDATE sources SET status=:st WHERE id=:s", st=status, s=s["id"])
@@ -333,7 +359,12 @@ def fail(j: Row, reason: str, retry: bool) -> None:
             delay=2 ** min(3, j["attempts"]) + random.random(),
         )
         if record:
-            rows(db, "UPDATE sources SET status=:st WHERE id=:s", st=state, s=record["source_id"])
+            rows(
+                db,
+                "UPDATE sources SET status=:st WHERE id=:s AND status<>'ready'",
+                st=state,
+                s=record["source_id"],
+            )
 
 
 def process(j: Row) -> None:

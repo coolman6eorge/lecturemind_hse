@@ -204,7 +204,8 @@ def single(
         }
 
 
-SOURCE_SQL = """SELECT s.id,s.kind,s.name,s.status,s.size,s.created,s.language,s.duration_ms,j.id job_id,j.step,j.state,j.error,
+SOURCE_SQL = f"""SELECT s.id,s.kind,s.name,s.status,s.size,s.created,s.language,s.duration_ms,j.id job_id,j.step,j.state,j.error,
+{imports.ANALYSIS_FALLBACK} AS analysis_fallback,
 ARRAY(SELECT lesson_id FROM lesson_sources WHERE source_id=s.id) lesson_ids FROM sources s JOIN jobs j ON s.id=j.source_id"""
 
 
@@ -271,7 +272,8 @@ def job(db: Connection, user: int, jid: int) -> Row:
     return need(
         first(
             db,
-            """SELECT j.id,j.source_id,j.state,j.step,j.attempts,j.offset_ms,j.error,j.created,j.finished,j.request_id
+            f"""SELECT j.id,j.source_id,j.state,j.step,j.attempts,j.offset_ms,j.error,j.created,j.finished,j.request_id,
+            {imports.ANALYSIS_FALLBACK} AS analysis_fallback
     FROM jobs j JOIN sources s ON s.id=j.source_id JOIN courses c ON c.id=s.course_id WHERE j.id=:j AND c.owner=:u""",
             j=jid,
             u=user,

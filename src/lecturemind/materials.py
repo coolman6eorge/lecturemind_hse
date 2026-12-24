@@ -6,10 +6,11 @@ from typing import Literal
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
+from . import openrouter
 from .auth import User
 from .catalog import SOURCE_SQL, job
 from .db import Connection, Problem, Row, course, encode, engine, first, need, rows, source, storage
-from .imports import accept, link, organize, preview, reconcile
+from .imports import ANALYSIS_FALLBACK, accept, link, organize, preview, reconcile
 from .worker import refresh
 
 router = APIRouter()
@@ -211,7 +212,11 @@ def forget(db: Connection, cid: int, sid: int) -> None:
 def relocate(db: Connection, user: int, s: Row, cid: int) -> None:
     sid = s["id"]
     course(db, user, cid)
-    if s["status"] not in ("ready", "NO_SPEECH"):
+    if s["status"] not in ("ready", "NO_SPEECH") or s["job_state"] in (
+        "queued",
+        "running",
+        "retry_wait",
+    ):
         raise Problem(409, "Дождитесь обработки перед переносом")
     forget(db, s["course_id"], sid)
     rows(
@@ -236,7 +241,16 @@ def relocate(db: Connection, user: int, s: Row, cid: int) -> None:
 @router.put("/sources/{sid}/links")
 def links(user: User, sid: int, data: Links) -> Row:
     with engine.begin() as db:
-        s = source(db, user, sid)
+        # При повторном анализе материал остаётся доступен, но переносить его пока нельзя.
+        s = need(
+            first(
+                db,
+                """SELECT s.*,j.state AS job_state FROM jobs j JOIN sources s ON s.id=j.source_id
+                JOIN courses c ON c.id=s.course_id WHERE s.id=:s AND c.owner=:u FOR UPDATE OF j,s""",
+                s=sid,
+                u=user,
+            )
+        )
         cid = data.course_id or s["course_id"]
         for lid in data.lesson_ids:
             if lesson(db, user, lid)["course_id"] != cid:
@@ -294,10 +308,21 @@ def manage(user: User, jid: int, action: Literal["cancel", "retry"]) -> Row:
         else:
             updated = first(
                 db,
-                "UPDATE jobs SET state='queued',available=now(),attempts=0,error=NULL WHERE id=:j AND state IN ('failed','cancelled') RETURNING *",
+                f"""UPDATE jobs j SET state='queued',available=now(),attempts=0,error=NULL,finished=NULL,
+                step=CASE WHEN j.state='succeeded' THEN 'extract' ELSE j.step END
+                FROM sources s WHERE j.id=:j AND j.source_id=s.id AND (
+                    j.state IN ('failed','cancelled') OR
+                    (:remote AND {ANALYSIS_FALLBACK})
+                ) RETURNING j.state""",
                 j=jid,
+                remote=openrouter.settings().remote,
             )
         if not updated:
             raise Problem(409, "Действие недоступно для текущего состояния")
-        rows(db, "UPDATE sources SET status=:st WHERE id=:s", st=updated["state"], s=j["source_id"])
+        rows(
+            db,
+            "UPDATE sources SET status=:st WHERE id=:s AND status<>'ready'",
+            st=updated["state"],
+            s=j["source_id"],
+        )
         return job(db, user, jid)

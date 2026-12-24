@@ -561,6 +561,7 @@ button.line {
   color: #9e3828;
 }
 .pending,
+.badge.partial,
 .review,
 .warning,
 .NO_SPEECH,

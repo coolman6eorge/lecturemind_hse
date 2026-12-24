@@ -31,6 +31,11 @@ import {
 } from "./core";
 import { Imports, Job } from "./Imports";
 
+function sourceState(s: Source) {
+  if (s.analysis_fallback) return "partial";
+  return s.state === "succeeded" ? s.status : s.state;
+}
+
 function FileRow({ s }: { s: Source }) {
   const { open } = useApp();
   return (
@@ -45,8 +50,8 @@ function FileRow({ s }: { s: Source }) {
           </small>
         </span>
       </button>
-      <Badge state={s.status} />
-      <Job state={s.state} id={s.job_id} />
+      <Badge state={sourceState(s)} />
+      <Job state={s.state} id={s.job_id} fallback={s.analysis_fallback} />
       {s.error && <small className="issue">{s.error}</small>}
     </div>
   );
@@ -302,8 +307,8 @@ export function Reader({
       {s && (
         <>
           <div className="between">
-            <Badge state={s.status} />
-            <Job state={s.state} id={s.job_id} />
+            <Badge state={sourceState(s)} />
+            <Job state={s.state} id={s.job_id} fallback={s.analysis_fallback} />
             <button
               className="link danger"
               onClick={() => {
@@ -526,7 +531,7 @@ export function Lessons({ id }: { id: number }) {
                         )}
                       </small>
                     </span>
-                    {video && <Badge state={video.status} />}
+                    {video && <Badge state={sourceState(video)} />}
                     <ChevronRight size={18} />
                   </button>
                 </div>

@@ -27,6 +27,10 @@ class Unavailable(RuntimeError):
     """Только локальные сообщения, без ответа сервиса и заголовков."""
 
 
+class InvalidAnswer(Unavailable):
+    """Модель дала неполный или некорректный ответ на конкретный запрос."""
+
+
 @dataclass(frozen=True)
 class Settings:
     llm_provider: str
@@ -133,10 +137,13 @@ def structured(
     body = json.dumps(data, ensure_ascii=False)
     if len(body.encode()) > 65536:
         raise Unavailable("Превышен размер контекста OpenRouter.")
+    model = settings().llm_model
     result = post(
         "chat/completions",
         {
-            "model": settings().llm_model,
+            "model": model,
+            # Иначе DeepSeek может израсходовать весь лимит ответа на рассуждение.
+            **({"reasoning": {"effort": "none"}} if model == DEEPSEEK else {}),
             "messages": [
                 {"role": "system", "content": instructions},
                 {"role": "user", "content": body},
@@ -153,18 +160,18 @@ def structured(
     try:
         choice = result["choices"][0]
         message = choice["message"]
-        if (
-            choice.get("finish_reason") not in (None, "stop")
-            or message.get("tool_calls")
-            or message.get("refusal")
-        ):
-            raise ValueError
+        if message.get("tool_calls") or message.get("refusal"):
+            raise Unavailable("OpenRouter не вернул запрошенные данные.")
+        if choice.get("finish_reason") == "length":
+            raise InvalidAnswer("OpenRouter прервал ответ из-за лимита токенов.")
+        if choice.get("finish_reason") not in (None, "stop"):
+            raise Unavailable("OpenRouter прервал обработку запроса.")
         obj = json.loads(message["content"])
         if not isinstance(obj, dict):
             raise ValueError
         return obj
     except (ValueError, KeyError, TypeError, IndexError, AttributeError, RecursionError):
-        raise Unavailable("Ответ OpenRouter не прошёл проверку формата.") from None
+        raise InvalidAnswer("Ответ OpenRouter не прошёл проверку формата.") from None
 
 
 def generate(question: str, excerpts: dict[str, str]) -> list[str]:

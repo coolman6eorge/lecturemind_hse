@@ -20,6 +20,14 @@ MAX_ITEMS = 100
 MAX_TOTAL = 32768 * MIB
 TRANSFERS = threading.BoundedSemaphore(int(os.getenv("LM_TRANSFERS", "2")))
 
+# Для старых заданий до появления счётчика известна только строка предупреждения.
+ANALYSIS_FALLBACK = """CASE WHEN j.state='succeeded' AND s.status='ready' AND j.error IS NOT NULL
+  THEN COALESCE(
+    (SELECT (stats->>'fallback_fragments')::int > 0 FROM steps
+     WHERE job_id=j.id AND step='extract' AND stats->>'warning'=j.error ORDER BY id DESC LIMIT 1),
+    j.error LIKE '%Материал дополнительно разобран правилами.')
+  ELSE false END"""
+
 
 def limits(name: str, size: int) -> str:
     ext = Path(name).suffix.lower()[1:]
@@ -64,7 +72,8 @@ def batch(db: Connection, user: int, bid: int) -> Row:
     record = need(first(db, "SELECT * FROM batches WHERE id=:b AND owner=:u", b=bid, u=user))
     record["items"] = rows(
         db,
-        """SELECT i.*,j.id job_id,j.step,j.state job_state,j.error,s.status FROM items i
+        f"""SELECT i.*,j.id job_id,j.step,j.state job_state,j.error,s.status,
+        {ANALYSIS_FALLBACK} AS analysis_fallback FROM items i
       LEFT JOIN sources s ON s.id=i.source_id LEFT JOIN jobs j ON s.id=j.source_id
       WHERE i.batch_id=:b ORDER BY i.id""",
         b=bid,

@@ -284,6 +284,67 @@ it("открывает контекст, удостоверяет автора �
   await button("Удалить");
   expect(has("/sources/4")).toBe(true);
 });
+const analysisWarning =
+  "Ответ OpenRouter не прошёл проверку формата. Материал дополнительно разобран правилами.";
+it("повторяет анализ сохранённого текста один раз и показывает состояние задачи", async () => {
+  data["/me"] = cloud;
+  data["/courses/1/sources"] = [
+    { ...doc, error: analysisWarning, analysis_fallback: true },
+    { ...source, error: "Векторный поиск недоступен." },
+  ];
+  await start("Материалы");
+  const retry = await screen.findByRole("button", {
+    name: "Повторить анализ",
+    description: /Фрагменты текста снова отправятся в OpenRouter/,
+  });
+  expect(screen.getByText("Неполный анализ")).toBeTruthy();
+  expect(has("/jobs/2/retry")).toBe(false);
+  data["/courses/1/sources"] = [{ ...doc, state: "queued" }];
+  fireEvent.click(retry);
+  fireEvent.click(retry);
+  await screen.findByText("В очереди");
+  expect(calls.filter((c) => c.path === "/jobs/2/retry")).toEqual([
+    { path: "/jobs/2/retry", method: "POST", body: undefined },
+  ]);
+  expect(screen.queryByText(analysisWarning)).toBeNull();
+  expect(screen.queryByText("Неполный анализ")).toBeNull();
+  await button("Отменить");
+  expect(has("/jobs/2/cancel")).toBe(true);
+});
+it("повторяет анализ из очереди загрузок и убирает предупреждение после успеха", async () => {
+  data["/me"] = cloud;
+  const file = {
+    ...item,
+    state: "accepted",
+    job_state: "succeeded",
+    job_id: 8,
+  };
+  const batch = { id: 21, course_id: 1 };
+  data["/imports"] = [
+    {
+      ...batch,
+      items: [{ ...file, error: analysisWarning, analysis_fallback: true }],
+    },
+  ];
+  await start("Занятия");
+  await screen.findByText(analysisWarning);
+  data["/imports"] = [{ ...batch, items: [file] }];
+  await button("Повторить анализ");
+  await waitFor(() => expect(screen.queryByText(analysisWarning)).toBeNull());
+  expect(has("/jobs/8/retry")).toBe(true);
+  expect(screen.queryByText("Повторить анализ")).toBeNull();
+});
+it("без OpenRouter позволяет повторить только неудачные или отменённые задачи", async () => {
+  data["/courses/1/sources"] = [
+    { ...doc, error: analysisWarning, analysis_fallback: true },
+    { ...source, state: "failed", status: "failed" },
+  ];
+  await start("Материалы");
+  await screen.findByText(analysisWarning);
+  expect(screen.queryByText("Повторить анализ")).toBeNull();
+  await button("Повторить");
+  expect(has("/jobs/2/retry")).toBe(true);
+});
 it("показывает конспект и ограничивает запрос выбранной парой", async () => {
   await start("Занятия");
   fireEvent.click(await screen.findByLabelText("Выбрать Семинар"));

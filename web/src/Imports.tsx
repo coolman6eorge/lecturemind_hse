@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   Archive,
   CloudUpload,
@@ -46,6 +46,7 @@ type Item = Draft & {
   step?: string;
   status?: string;
   error?: string;
+  analysis_fallback?: boolean;
 };
 type Batch = { id: number; items: Item[]; course_id: number | null };
 type Rule = { id: number; course_id: number; pattern: string };
@@ -183,25 +184,58 @@ function Options({
     </details>
   );
 }
-export function Job({ id, state }: { id: number; state: string }) {
-  const { refresh, run } = useApp();
-  if (!id || state === "succeeded") return null;
-  const retry = state === "cancelled" || state === "failed";
-  return (
+export function Job({
+  id,
+  state,
+  fallback,
+}: {
+  id: number;
+  state: string;
+  fallback?: boolean;
+}) {
+  const { refresh, run, user } = useApp();
+  const [busy, setBusy] = useState(false);
+  const hint = useId();
+  const reanalyze =
+    state === "succeeded" && user.llm_provider === "openrouter" && fallback;
+  if (!id || (state === "succeeded" && !reanalyze)) return null;
+  const retry = reanalyze || state === "cancelled" || state === "failed";
+  const action = (
     <button
       className="thin"
+      disabled={busy}
+      aria-describedby={reanalyze ? hint : undefined}
       onClick={() =>
         run(async () => {
-          await api("/jobs/" + id + "/" + (retry ? "retry" : "cancel"), "POST");
-          refresh();
+          setBusy(true);
+          try {
+            await api(
+              "/jobs/" + id + "/" + (retry ? "retry" : "cancel"),
+              "POST",
+            );
+            refresh();
+          } finally {
+            setBusy(false);
+          }
         })
       }
     >
-      {retry ? "Повторить" : "Отменить"}
+      {reanalyze ? "Повторить анализ" : retry ? "Повторить" : "Отменить"}
     </button>
+  );
+  if (!reanalyze) return action;
+  return (
+    <div className="row">
+      {action}
+      <small id={hint} className="grow">
+        Фрагменты текста снова отправятся в OpenRouter. Возможна плата за
+        запросы.
+      </small>
+    </div>
   );
 }
 function state(i: Item) {
+  if (i.analysis_fallback) return "partial";
   return i.state !== "accepted"
     ? i.state
     : i.status === "NO_SPEECH"
@@ -279,7 +313,11 @@ function Queue({
                   </div>
                   <Badge state={displayState(i)} />
                   {i.job_id && i.state === "accepted" && (
-                    <Job id={i.job_id} state={i.job_state!} />
+                    <Job
+                      id={i.job_id}
+                      state={i.job_state!}
+                      fallback={i.analysis_fallback}
+                    />
                   )}
                   {i.state === "review" && (
                     <select
