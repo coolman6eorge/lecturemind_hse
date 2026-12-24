@@ -267,3 +267,20 @@ def test_russian_announcement_dates(student, upstream, index):
         "source_analysis",
         "selected_evidence",
     ]
+
+
+def test_deepseek_needs_explicit_server_approval(upstream, monkeypatch):
+    monkeypatch.setenv("OPENROUTER_MODEL", openrouter.DEEPSEEK)
+    with pytest.raises(ValueError, match="OPENROUTER_MODEL"):
+        openrouter.settings()
+    monkeypatch.setenv("OPENROUTER_ALLOW_PAID_DEEPSEEK", "1")
+    assert providers.generate("Вопрос", {"1": "ответ"}) == ["1"]
+    assert upstream[0]["model"] == "deepseek/deepseek-v4.1-flash-1214"
+    monkeypatch.setenv("OPENROUTER_MODEL", "deepseek/another-model")
+    with pytest.raises(ValueError, match="OPENROUTER_MODEL"):
+        openrouter.settings()
+    monkeypatch.setenv("OPENROUTER_MODEL", openrouter.FREE)
+    assert openrouter.settings().llm_model == openrouter.FREE
+    monkeypatch.setenv("OPENROUTER_AUDIO_MODEL", openrouter.DEEPSEEK)
+    with pytest.raises(ValueError, match="OPENROUTER_AUDIO_MODEL"):
+        openrouter.settings()

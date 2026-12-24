@@ -12,10 +12,11 @@ from . import ai
 
 BASE = "https://openrouter.ai/api/v1/"
 FREE = "openrouter/free"
+DEEPSEEK = "deepseek/deepseek-v4.1-flash-1214"
 ERRORS = {
     400: "OpenRouter не принял формат запроса. Проверьте возможности модели.",
     401: "OpenRouter не принял серверный ключ.",
-    402: "OpenRouter отклонил запрос. Проверьте доступ к бесплатной модели.",
+    402: "OpenRouter отклонил запрос. Проверьте баланс и лимит ключа.",
     403: "OpenRouter отклонил запрос. Проверьте разрешения сервера.",
     404: "В OpenRouter нет доступной модели с нужными возможностями.",
     429: "Исчерпан лимит OpenRouter. Повторите позже.",
@@ -50,6 +51,13 @@ def _free(variable: str, default: str) -> str:
     return value
 
 
+def _text_model() -> str:
+    model = os.getenv("OPENROUTER_MODEL", "").strip()
+    if model == DEEPSEEK and os.getenv("OPENROUTER_ALLOW_PAID_DEEPSEEK") == "1":
+        return model
+    return _free("OPENROUTER_MODEL", FREE)
+
+
 def settings() -> Settings:
     provider = os.getenv("LM_LLM_PROVIDER", "local").strip().lower()
     full = os.getenv("LM_AI") == "1"
@@ -62,7 +70,7 @@ def settings() -> Settings:
     key = os.getenv("OPENROUTER_API_KEY", "").strip()
     if not re.fullmatch(r"[a-zA-Z0-9._-]{8,512}", key):
         raise ValueError("Для LM_LLM_PROVIDER=openrouter задайте OPENROUTER_API_KEY на сервере.")
-    model = _free("OPENROUTER_MODEL", FREE)
+    model = _text_model()
     local_media = os.getenv("LM_LOCAL_MEDIA", "0")
     if local_media not in ("0", "1"):
         raise ValueError("LM_LOCAL_MEDIA должен быть 0 или 1.")
